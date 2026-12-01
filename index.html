@@ -1,2221 +1,1506 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Notificaciones Administrativas · Diputación de León</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Notificaciones Administrativas · Diputación de León</title>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #172554;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
 
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-user {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .badge-admin {
+      background: #f59e0b;
+      color: #111827;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-pill {
+      background: var(--primary);
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    /* Fila específica: CP (estrecho) + Población (amplio) + Provincia (compacto) + País (compacto) */
+    .grid-address-bottom {
+      display: grid;
+      grid-template-columns: 140px 1.6fr 1fr 145px;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-3, .grid-2, .grid-address-bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #334155;
+      letter-spacing: 0.02em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #991b1b; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    .status-banner.ok {
+      background: var(--success-bg);
+      border-color: #86efac;
+      color: var(--success);
+    }
+
+    .status-banner.warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+      color: var(--warn);
+    }
+
+    .status-banner.err {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+
+    .locality-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border: 1px solid #93c5fd;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover { background: #bfdbfe; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    .auth-wrapper {
+      max-width: 480px;
+      margin: 40px auto;
+    }
+
+    .auth-toggle {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .auth-toggle button {
+      flex: 1;
+      padding: 12px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .auth-toggle button.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .hidden { display: none !important; }
+
+    .pill-state {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .pill-pendiente { background: #fef3c7; color: #92400e; }
+    .pill-tramitado { background: #dcfce7; color: #166534; }
+    .pill-anulado { background: #fee2e2; color: #991b1b; }
+    .pill-activo { background: #dbeafe; color: #1e40af; }
+
+    .barcode-cell {
+      text-align: center;
+      background: #fff !important;
+      padding: 6px 8px;
+      min-width: 210px;
+    }
+
+    .barcode-label {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
     }
 
     @media print {
-      @page {
-        size: A4;
-        margin: 12mm;
-      }
-
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      .no-print {
-        display: none !important;
-      }
-
-      body.print-mode-official #print-official-container {
-        display: block !important;
-      }
-      body.print-mode-official #print-labels-container {
-        display: none !important;
-      }
-
-      body.print-mode-labels #print-labels-container {
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 7mm;
-      }
-      body.print-mode-labels #print-official-container {
-        display: none !important;
-      }
-
-      .label-card {
-        break-inside: avoid;
-        page-break-inside: avoid;
-        border: 1.5px solid #0f172a !important;
-      }
-
-      table.official-print-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 9.5pt;
-      }
-      table.official-print-table th,
-      table.official-print-table td {
-        border: 1px solid #64748b;
-        padding: 6px 8px;
-        text-align: left;
-        vertical-align: middle;
-      }
-      table.official-print-table th {
-        background-color: #f1f5f9 !important;
-        font-weight: 700;
-        color: #0f172a !important;
-      }
-      table.official-print-table tr {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
+      header, .no-print, .tabs { display: none !important; }
+      body { background: #fff; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      table { font-size: 11px; }
+      th, td { border: 1px solid #000; padding: 5px 6px; }
+      tr { page-break-inside: avoid; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body>
 
-  <!-- ===================================================================== -->
-  <!-- PANTALLA DE CARGA INICIAL                                             -->
-  <!-- ===================================================================== -->
-  <div id="loading-screen" class="no-print fixed inset-0 bg-slate-900 text-white z-50 flex flex-col items-center justify-center p-4">
-    <div class="w-11 h-11 border-4 border-slate-600 border-t-amber-400 rounded-full animate-spin mb-4"></div>
-    <p class="text-sm font-semibold tracking-wide">Conectando con Notificaciones Administrativas...</p>
+<header>
+  <div>
+    <h1>Notificaciones Administrativas · Diputación de León</h1>
+    <p>Registro departamental, control de remesas y generación de códigos NA</p>
   </div>
+  <div class="user-bar" id="userBar" style="display:none;">
+    <span class="badge-user" id="userInfoBadge"></span>
+    <span class="badge-admin hidden" id="adminBadge">Administrador</span>
+    <button class="btn btn-outline btn-sm" id="btnLogout">Cerrar sesión</button>
+  </div>
+</header>
 
-  <!-- ===================================================================== -->
-  <!-- PANTALLA DE ACCESO (LOGIN / CREAR CUENTA CON SERVICIO Y SECCIÓN)      -->
-  <!-- ===================================================================== -->
-  <div id="auth-screen" class="no-print hidden flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+<div class="container">
 
-      <!-- Cabecera Institucional -->
-      <div class="bg-slate-900 text-white px-6 py-5 border-b-4 border-rose-700">
-        <div class="flex items-center gap-3">
-          <div class="bg-rose-700 p-2.5 rounded-xl shrink-0">
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-            </svg>
-          </div>
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-widest text-rose-300">Diputación de León</span>
-            <h1 class="text-lg font-extrabold tracking-tight text-white">Notificaciones Administrativas</h1>
-          </div>
-        </div>
+  <!-- PANTALLA DE ACCESO Y REGISTRO -->
+  <div id="authSection" class="auth-wrapper">
+    <div class="card">
+      <div class="auth-toggle">
+        <button id="tabLogin" class="active" type="button">Iniciar Sesión</button>
+        <button id="tabRegister" type="button">Crear Cuenta Nueva</button>
       </div>
 
-      <!-- Pestañas Iniciar Sesión / Crear Cuenta -->
-      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
-        <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')"
-          class="py-3 text-xs sm:text-sm font-bold text-blue-900 border-b-2 border-blue-700 bg-white transition">
-          Iniciar Sesión
-        </button>
-        <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')"
-          class="py-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition">
-          Crear Cuenta Nueva
-        </button>
-      </div>
-
-      <!-- Formulario de Acceso y Alta -->
-      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
-        <div id="auth-alert" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
-
-        <!-- Campos exclusivos de Crear Cuenta Nueva -->
-        <div id="register-profile-fields" class="hidden space-y-3.5 pb-3 border-b border-slate-200">
-          <div>
-            <label for="reg-fullname" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Nombre y Apellidos *
-            </label>
-            <input type="text" id="reg-fullname" placeholder="Ej. Laura Martínez Gómez"
-              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
-          </div>
-
-          <div>
-            <label for="reg-service" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Servicio *
-            </label>
-            <select id="reg-service" onchange="populateSectionDropdown('reg-service', 'reg-section')"
-              class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
-              <option value="">— Seleccione su servicio —</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="reg-section" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Sección *
-            </label>
-            <select id="reg-section"
-              class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
-              <option value="">— Seleccione primero un servicio —</option>
-            </select>
-          </div>
+      <!-- FORMULARIO LOGIN -->
+      <form id="loginForm">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="loginEmail">Correo electrónico</label>
+          <input type="email" id="loginEmail" required placeholder="usuario@dipuleon.es" />
         </div>
-
-        <!-- Correo y Contraseña -->
-        <div>
-          <label for="auth-email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-            Correo Electrónico *
-          </label>
-          <input type="email" id="auth-email" required autocomplete="email"
-            placeholder="usuario@dipuleon.es"
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
+        <div class="field" style="margin-bottom:16px;">
+          <label for="loginPass">Contraseña</label>
+          <input type="password" id="loginPass" required placeholder="••••••••" />
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="password-grid">
-          <div id="password-col" class="sm:col-span-2">
-            <label for="auth-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Contraseña *
-            </label>
-            <input type="password" id="auth-password" required minlength="6" autocomplete="current-password"
-              placeholder="Mínimo 6 caracteres"
-              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
-          </div>
-
-          <div id="auth-confirm-group" class="hidden">
-            <label for="auth-password-confirm" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Repetir Contraseña *
-            </label>
-            <input type="password" id="auth-password-confirm" minlength="6" autocomplete="new-password"
-              placeholder="Repite contraseña"
-              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
-          </div>
-        </div>
-
-        <button type="submit" id="auth-submit-btn"
-          class="w-full py-3 bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm rounded-xl shadow-sm transition">
-          Entrar en la aplicación
-        </button>
-
-        <p id="auth-helper-text" class="text-[11px] text-slate-500 text-center leading-relaxed">
-          ¿Es tu primera vez? Pulsa en <strong>Crear Cuenta Nueva</strong> para registrar tu nombre, servicio y sección.
-        </p>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Entrar en la aplicación</button>
       </form>
+
+      <!-- FORMULARIO ALTA DE NUEVO USUARIO -->
+      <form id="registerForm" class="hidden">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="regNombre">Nombre y apellidos *</label>
+          <input type="text" id="regNombre" required placeholder="Ej. Laura Martínez Gómez" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="regServicio">Servicio *</label>
+          <select id="regServicio" required></select>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="regSeccion">Sección *</label>
+          <select id="regSeccion" required></select>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="regEmail">Correo electrónico *</label>
+          <input type="email" id="regEmail" required placeholder="nombre.apellido@dipuleon.es" />
+        </div>
+        <div class="field" style="margin-bottom:16px;">
+          <label for="regPass">Contraseña (mínimo 6 caracteres) *</label>
+          <input type="password" id="regPass" minlength="6" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%;">Darme de alta y entrar</button>
+      </form>
+
+      <div id="authMsg" class="status-banner hidden"></div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- APLICACIÓN PRINCIPAL (USUARIOS Y ADMINISTRADOR)                       -->
-  <!-- ===================================================================== -->
-  <div id="main-app" class="no-print hidden flex-1 flex flex-col">
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="appSection" class="hidden">
 
-    <!-- Barra Superior -->
-    <header class="bg-slate-900 text-white shadow-md border-b-4 border-rose-700">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <div class="tabs no-print">
+      <button class="tab-btn active" data-view="viewSolicitud">Nueva Solicitud de Envío</button>
+      <button class="tab-btn" data-view="viewMisEnvios">Mis Remesas Enviadas</button>
+      <button class="tab-btn hidden" id="tabAdminConsolidar" data-view="viewAdminConsolidar">Consolidación Diaria y Códigos NA</button>
+      <button class="tab-btn hidden" id="tabAdminUsuarios" data-view="viewAdminUsuarios">Gestión de Usuarios</button>
+    </div>
 
-        <div class="flex items-center gap-3">
-          <div class="bg-rose-700 p-2 rounded-xl shrink-0">
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-            </svg>
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Notificaciones Administrativas</h1>
-              <span class="text-[11px] font-semibold bg-rose-950 text-rose-200 border border-rose-800 px-2 py-0.5 rounded-full">Diputación de León</span>
-            </div>
-            <p class="text-xs text-slate-300 mt-0.5">
-              Usuario: <strong id="header-user-name" class="text-white"></strong>
-              <span class="text-slate-400">(<span id="header-user-email" class="font-mono text-amber-300"></span>)</span>
-              <span id="header-admin-badge" class="hidden ml-2 bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Administrador</span>
-            </p>
-          </div>
+    <!-- VISTA 1: NUEVA SOLICITUD DE ENVÍO -->
+    <div id="viewSolicitud">
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="step-pill">1</span> Identificación del Servicio Remitente</h2>
+          <span style="font-size:0.82rem; color:var(--muted);">Estos datos se aplicarán a todos los destinatarios de la remesa</span>
         </div>
-
-        <!-- Navegación y Cierre de Sesión -->
-        <div class="flex flex-wrap items-center gap-2">
-          <nav class="flex flex-wrap bg-slate-800 p-1 rounded-xl border border-slate-700 gap-1">
-            <button type="button" id="nav-btn-user" onclick="switchAppView('user')"
-              class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow-xs">
-              Nueva Solicitud y Mis Envíos
-            </button>
-
-            <button type="button" id="nav-btn-admin" onclick="switchAppView('admin')"
-              class="hidden px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
-              <span>Consolidación y Listado Conjunto</span>
-              <span id="admin-pending-badge" class="bg-amber-400 text-slate-950 font-mono text-[11px] px-1.5 rounded-full font-extrabold">0</span>
-            </button>
-
-            <button type="button" id="nav-btn-users-mgmt" onclick="switchAppView('users-mgmt')"
-              class="hidden px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
-              <span>Gestión de Usuarios</span>
-              <span id="admin-users-badge" class="bg-slate-600 text-white font-mono text-[11px] px-1.5 rounded-full font-bold">0</span>
-            </button>
-          </nav>
-
-          <button type="button" onclick="handleLogout()"
-            class="px-3 py-2 bg-slate-800 hover:bg-rose-800 text-slate-200 hover:text-white border border-slate-700 rounded-xl text-xs font-semibold transition">
-            Cerrar sesión
-          </button>
+        <div class="grid-3">
+          <div class="field">
+            <label for="solServicio">Servicio *</label>
+            <select id="solServicio" required></select>
+          </div>
+          <div class="field">
+            <label for="solSeccion">Sección *</label>
+            <select id="solSeccion" required></select>
+          </div>
+          <div class="field">
+            <label for="solNombre">Nombre de quien lo manda *</label>
+            <input type="text" id="solNombre" required placeholder="Nombre y apellidos" />
+          </div>
         </div>
       </div>
-    </header>
 
-    <!-- =================================================================== -->
-    <!-- VISTA 1: NUEVA SOLICITUD DE ENVÍO Y MIS ENVÍOS (AUTORRELLENADO)     -->
-    <!-- =================================================================== -->
-    <main id="view-user" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
-
-      <!-- Paso 1: Identificación del Servicio Remitente (Autorrellenado desde Perfil) -->
-      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-blue-800 text-white text-xs font-bold flex items-center justify-center">1</span>
-            <h2 class="text-sm font-bold text-slate-900">Identificación del Servicio Remitente</h2>
-          </div>
-          <span class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-            Datos cargados desde tu ficha de usuario (editables si es necesario)
-          </span>
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="step-pill">2</span> Añadir Destinatario a la Remesa</h2>
+          <span style="font-size:0.82rem; color:var(--primary); font-weight:600;">Detección automática de población, provincia y país por CP</span>
         </div>
 
-        <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4">
-          <div class="md:col-span-4">
-            <label for="user-service" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Servicio *
-            </label>
-            <select id="user-service" required onchange="populateSectionDropdown('user-service', 'user-section')"
-              class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
-              <option value="">— Seleccione un servicio —</option>
-            </select>
+        <div class="grid-2">
+          <div class="field">
+            <label for="destNombre">Nombre del destinatario *</label>
+            <input type="text" id="destNombre" placeholder="Nombre y apellidos o entidad" />
           </div>
-
-          <div class="md:col-span-4">
-            <label for="user-section" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Sección *
-            </label>
-            <select id="user-section" required
-              class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
-              <option value="">— Seleccione primero un servicio —</option>
-            </select>
-          </div>
-
-          <div class="md:col-span-4">
-            <label for="user-sender" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Nombre de quien lo manda *
-            </label>
-            <input type="text" id="user-sender" required
-              placeholder="Nombre y apellidos"
-              class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
+          <div class="field">
+            <label for="destDireccion">Dirección *</label>
+            <input type="text" id="destDireccion" placeholder="Calle, número, piso, puerta..." />
           </div>
         </div>
-      </section>
 
-      <!-- Paso 2: Añadir Destinatarios a la Remesa Actual -->
-      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center">2</span>
-            <h2 class="text-sm font-bold text-slate-900">Añadir Destinatario a la Remesa</h2>
+        <div class="grid-address-bottom">
+          <div class="field">
+            <label for="destCP">Código Postal *</label>
+            <input type="text" id="destCP" maxlength="10" placeholder="Ej. 24115" />
           </div>
-          <span class="text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
-            Detección automática de provincia y país por los 2 primeros dígitos del CP
-          </span>
+          <div class="field">
+            <label for="destPoblacion">Población *</label>
+            <input type="text" id="destPoblacion" placeholder="Localidad / municipio" />
+          </div>
+          <div class="field">
+            <label for="destProvincia">Provincia *</label>
+            <input type="text" id="destProvincia" placeholder="Provincia" />
+          </div>
+          <div class="field">
+            <label for="destPais">País *</label>
+            <input type="text" id="destPais" placeholder="España" />
+          </div>
         </div>
 
-        <form id="draft-recipient-form" onsubmit="addRecipientToDraft(event)" class="p-5 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div id="cpHelperBanner" class="status-banner">
+          Introduce el Código Postal para detectar automáticamente la población, la provincia y el país.
+        </div>
+        <div id="cpLocalitiesContainer" class="locality-chips hidden"></div>
 
-            <div class="md:col-span-6">
-              <label for="dest-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                Nombre del Destinatario *
-              </label>
-              <input type="text" id="dest-name" required
-                placeholder="Ej. D. Antonio López / Ayuntamiento de..."
-                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
-            </div>
+        <div style="margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <button type="button" id="btnAddDestinatario" class="btn btn-primary">+ Añadir y pedir siguiente</button>
+          <span style="font-size:0.83rem; color:var(--muted);">Añade todos tus destinatarios y después pulsa <strong>"Finalizar remesa y enviar"</strong> debajo.</span>
+        </div>
+      </div>
 
-            <div class="md:col-span-6">
-              <label for="dest-address" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                Dirección *
-              </label>
-              <input type="text" id="dest-address" required
-                placeholder="Ej. Avda. Ordoño II, 14, 3º Izda."
-                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
-            </div>
-
-            <div class="md:col-span-3">
-              <label for="dest-cp" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                Código Postal *
-              </label>
-              <input type="text" id="dest-cp" required maxlength="10"
-                oninput="analyzePostalCode()" onblur="analyzePostalCode(true)"
-                placeholder="Ej. 24001"
-                class="w-full px-3.5 py-2.5 text-base font-mono font-bold border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
-            </div>
-
-            <div class="md:col-span-5">
-              <label for="dest-city" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                Ciudad / Provincia *
-              </label>
-              <input type="text" id="dest-city" required
-                placeholder="Se completa automáticamente o escriba ciudad"
-                class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
-            </div>
-
-            <div class="md:col-span-4">
-              <label for="dest-country" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                País *
-              </label>
-              <input type="text" id="dest-country" required value="España"
-                placeholder="Indique el país de destino"
-                class="w-full px-3.5 py-2.5 text-sm font-semibold border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-700">
-            </div>
-          </div>
-
-          <!-- Aviso Dinámico de Reconocimiento de Código Postal -->
-          <div id="cp-feedback-box" class="hidden rounded-xl p-3 border text-xs flex items-center gap-2.5"></div>
-
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
-            <button type="submit"
-              class="px-5 py-2.5 bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-              </svg>
-              Añadir y pedir siguiente
-            </button>
-
-            <span class="text-xs text-slate-500">Añade todos tus destinatarios y después pulsa <strong>"Finalizar remesa y enviar"</strong> debajo.</span>
-          </div>
-        </form>
-      </section>
-
-      <!-- Paso 3: Borrador de la Remesa Actual -->
-      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-sm font-bold">Destinatarios preparados en esta remesa (<span id="draft-count" class="text-amber-400">0</span>)</h3>
-            <p class="text-xs text-slate-300">Revisa los datos antes de guardarlos y notificar a administración.</p>
-          </div>
-
-          <button type="button" id="btn-submit-batch" onclick="submitDraftBatchToFirebase()"
-            class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
-            <span id="btn-submit-batch-text">Finalizar remesa y enviar</span>
-          </button>
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="step-pill">3</span> Destinatarios en la Remesa Actual (<span id="remesaCount">0</span>)</h2>
+          <button type="button" id="btnVaciarBorrador" class="btn btn-outline btn-sm">Vaciar lista</button>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
+        <div style="overflow-x:auto;">
+          <table>
             <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                <th class="py-2.5 px-4 w-10">#</th>
-                <th class="py-2.5 px-4">Nombre Destinatario</th>
-                <th class="py-2.5 px-4">Dirección</th>
-                <th class="py-2.5 px-4">CP</th>
-                <th class="py-2.5 px-4">Ciudad</th>
-                <th class="py-2.5 px-4">País</th>
-                <th class="py-2.5 px-4 text-right">Acciones</th>
+              <tr>
+                <th>#</th>
+                <th>Destinatario</th>
+                <th>Dirección</th>
+                <th>CP</th>
+                <th>Población</th>
+                <th>Provincia</th>
+                <th>País</th>
+                <th>Acción</th>
               </tr>
             </thead>
-            <tbody id="draft-tbody" class="divide-y divide-slate-200"></tbody>
+            <tbody id="remesaTableBody">
+              <tr><td colspan="8" style="text-align:center; color:var(--muted);">Aún no has añadido destinatarios a esta remesa.</td></tr>
+            </tbody>
           </table>
         </div>
 
-        <div id="draft-empty" class="py-8 px-4 text-center text-xs text-slate-500">
-          La remesa actual está vacía. Rellena el formulario superior y pulsa <strong>"Añadir y pedir siguiente"</strong>.
+        <div style="margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <button type="button" id="btnFinalizarEnviar" class="btn btn-accent">Finalizar remesa y enviar a Registro (arturo.fernandez@dipuleon.es)</button>
         </div>
+        <div id="envioStatusBanner" class="status-banner hidden"></div>
+      </div>
+    </div>
 
-        <!-- Resultado de envío y copia rápida para Webmail -->
-        <div id="batch-sent-banner" class="hidden m-4 p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-sm font-bold" id="batch-sent-title">Remesa guardada y notificada correctamente.</p>
-            <button type="button" onclick="copyLastReportForWebmail()"
-              class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg transition">
-              Copiar resumen para Webmail (Ctrl+V)
-            </button>
-          </div>
-          <p class="text-xs text-emerald-800" id="batch-sent-desc"></p>
+    <!-- VISTA 2: MIS REMESAS ENVIADAS -->
+    <div id="viewMisEnvios" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Historial de mis notificaciones registradas</h2>
+          <button type="button" id="btnRefrescarMisEnvios" class="btn btn-outline btn-sm">Actualizar lista</button>
         </div>
-      </section>
-
-      <!-- Paso 4: Historial Propio del Usuario en Cloud Firestore -->
-      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Mi Historial de Envíos Registrados (<span id="my-history-count">0</span>)</h3>
-            <p class="text-xs text-slate-500">Consulta el estado de tus notificaciones, el código NA asignado o elimina las que aún estén pendientes.</p>
-          </div>
-          <button type="button" onclick="loadUserNotifications()"
-            class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition">
-            Actualizar historial
-          </button>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
+        <div style="overflow-x:auto;">
+          <table>
             <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                <th class="py-2.5 px-4">Fecha</th>
-                <th class="py-2.5 px-4">Servicio / Sección</th>
-                <th class="py-2.5 px-4">Destinatario</th>
-                <th class="py-2.5 px-4">Destino</th>
-                <th class="py-2.5 px-4">Estado</th>
-                <th class="py-2.5 px-4">Código NA</th>
-                <th class="py-2.5 px-4 text-right">Acciones</th>
+              <tr>
+                <th>Fecha</th>
+                <th>Servicio / Sección</th>
+                <th>Destinatario</th>
+                <th>Dirección</th>
+                <th>CP</th>
+                <th>Población</th>
+                <th>Provincia / País</th>
+                <th>Estado</th>
+                <th>Notifical</th>
               </tr>
             </thead>
-            <tbody id="my-history-tbody" class="divide-y divide-slate-200"></tbody>
+            <tbody id="misEnviosBody">
+              <tr><td colspan="9" style="text-align:center; color:var(--muted);">Cargando registros...</td></tr>
+            </tbody>
           </table>
         </div>
-        <div id="my-history-empty" class="hidden py-8 px-4 text-center text-xs text-slate-500">
-          Aún no tienes notificaciones registradas con este usuario.
-        </div>
-      </section>
-    </main>
+      </div>
+    </div>
 
-    <!-- =================================================================== -->
-    <!-- VISTA 2: PANEL ADMINISTRADOR - CONSOLIDACIÓN Y LISTADO CONJUNTO     -->
-    <!-- =================================================================== -->
-    <main id="view-admin" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
-
-      <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-200">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Panel Exclusivo de Administración</span>
-            <h2 class="text-lg font-extrabold text-slate-900">Consolidación Diaria y Listado Oficial de Notificaciones</h2>
-            <p class="text-xs text-slate-500">Agrupa los envíos de todos los servicios, asigna el número notifical correlativo con prefijo NA y genera el listado conjunto.</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="loadAllAdminNotifications()"
-              class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-              </svg>
-              Actualizar envíos desde Firebase
-            </button>
-          </div>
+    <!-- VISTA 3: CONSOLIDACIÓN DIARIA ADMINISTRADOR -->
+    <div id="viewAdminConsolidar" class="hidden">
+      <div class="card no-print">
+        <div class="card-header">
+          <h2>Consolidación de Envíos y Generación de Códigos NA</h2>
+          <button type="button" id="btnAdminRecargar" class="btn btn-outline btn-sm">Recargar envíos de Firebase</button>
         </div>
 
-        <!-- Filtros y Número Notifical Inicial -->
-        <div class="pt-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-
-          <div class="md:col-span-3">
-            <label for="admin-filter-status" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Estado de envíos
-            </label>
-            <select id="admin-filter-status" onchange="renderAdminSourceTable()"
-              class="w-full px-3 py-2 text-sm font-medium border border-slate-300 rounded-xl bg-white">
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="field">
+            <label for="adminFilterEstado">Filtrar por estado</label>
+            <select id="adminFilterEstado">
               <option value="pendiente">Pendientes de tramitar</option>
               <option value="todos">Todos los envíos</option>
-              <option value="tramitado">Ya numerados / tramitados</option>
+              <option value="tramitado">Ya tramitados</option>
             </select>
           </div>
-
-          <div class="md:col-span-3">
-            <label for="admin-filter-date" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Fecha (DD/MM/AAAA)
-            </label>
-            <select id="admin-filter-date" onchange="renderAdminSourceTable()"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
-              <option value="">Todas las fechas</option>
+          <div class="field">
+            <label for="adminFilterServicio">Filtrar por servicio</label>
+            <select id="adminFilterServicio">
+              <option value="TODOS">Todos los servicios</option>
             </select>
           </div>
-
-          <div class="md:col-span-3">
-            <label for="admin-filter-service" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-              Servicio
-            </label>
-            <select id="admin-filter-service" onchange="renderAdminSourceTable()"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
-              <option value="">Todos los servicios</option>
-            </select>
-          </div>
-
-          <!-- Número Notifical Inicial -->
-          <div class="md:col-span-3 bg-amber-50 p-2.5 rounded-xl border border-amber-300">
-            <label for="admin-start-notifical" class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-950 mb-1">
-              Nº Notifical Inicial (11 dígitos) *
-            </label>
-            <div class="flex items-center">
-              <span class="px-2.5 py-1.5 bg-slate-900 text-white font-mono font-bold text-xs rounded-l-lg">NA</span>
-              <input type="text" id="admin-start-notifical" maxlength="11" inputmode="numeric" value="00062580988"
-                class="w-full px-2.5 py-1.5 border border-slate-300 rounded-r-lg font-mono font-bold text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-700">
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Bandeja de Envíos Recibidos de Todos los Usuarios -->
-      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">
-              Envíos disponibles para consolidar (<span id="admin-selected-count" class="text-blue-700">0</span> seleccionados de <span id="admin-filtered-count">0</span>)
-            </h3>
-            <p class="text-xs text-slate-500">Puedes desmarcar envíos o cambiar su orden con las flechas antes de generar el listado conjunto.</p>
-          </div>
-
-          <button type="button" onclick="generateConsolidatedOfficialList()"
-            class="px-5 py-2.5 bg-blue-800 hover:bg-blue-900 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-            </svg>
-            Generar Listado Conjunto
-          </button>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                <th class="py-2.5 px-3 w-10 text-center">
-                  <input type="checkbox" id="admin-select-all" checked onchange="toggleAdminSelectAll(this)" class="rounded border-slate-300 text-blue-700">
-                </th>
-                <th class="py-2.5 px-3 w-16 text-center">Orden</th>
-                <th class="py-2.5 px-3">Fecha</th>
-                <th class="py-2.5 px-3">Servicio / Sección / Solicitante</th>
-                <th class="py-2.5 px-3">Destinatario y Dirección</th>
-                <th class="py-2.5 px-3">CP · Ciudad · País</th>
-                <th class="py-2.5 px-3">Estado</th>
-              </tr>
-            </thead>
-            <tbody id="admin-source-tbody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-
-        <div id="admin-source-empty" class="hidden py-10 px-4 text-center text-xs text-slate-500">
-          No hay envíos que coincidan con los filtros seleccionados.
-        </div>
-      </section>
-
-      <!-- Resultado: Listado Conjunto Numerado del 1 en Adelante + NA + Code 128 -->
-      <section id="consolidated-result-section" class="hidden bg-white rounded-xl shadow-md border-2 border-blue-800 overflow-hidden">
-        <div class="bg-slate-900 text-white px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Listado Conjunto Generado</span>
-            <h3 class="text-base font-extrabold">Relación Oficial de Notificaciones Administrativas (<span id="consolidated-total-label">0</span> envíos)</h3>
-            <p class="text-xs text-slate-300" id="consolidated-range-label"></p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btn-commit-firebase" onclick="commitConsolidatedNumbersToFirebase()"
-              class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-              </svg>
-              <span id="btn-commit-firebase-text">Guardar numeración y marcar como tramitados en Firebase</span>
-            </button>
-
-            <button type="button" onclick="printConsolidatedDocuments('official')"
-              class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-              </svg>
-              Imprimir Listado Conjunto
-            </button>
-
-            <button type="button" onclick="printConsolidatedDocuments('labels')"
-              class="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold rounded-xl shadow-sm transition flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
-              </svg>
-              Imprimir Etiquetas Adhesivas
-            </button>
+          <div class="field">
+            <label for="adminStartNum">Número Notifical Inicial (11 dígitos) *</label>
+            <input type="text" id="adminStartNum" value="00062580988" maxlength="11" placeholder="00062580988" />
           </div>
         </div>
 
-        <div class="bg-slate-50 border-b border-slate-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label class="inline-flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
-            <input type="checkbox" id="toggle-print-service-meta" checked class="rounded border-slate-300 text-blue-700">
-            <span>Mostrar Servicio / Sección de origen en la hoja impresa (control interno)</span>
-          </label>
-          <span class="text-slate-500">El país solo se muestra cuando es distinto de España.</span>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" id="btnGenerarListado" class="btn btn-primary">Generar Listado Conjunto con Códigos de Barras</button>
+          <button type="button" id="btnImprimirListado" class="btn btn-outline">Imprimir Listado Oficial</button>
+          <button type="button" id="btnMarcarTramitados" class="btn btn-accent">Guardar códigos NA y marcar como Tramitados</button>
         </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                <th class="py-3 px-4 w-20 text-center">Nº Orden</th>
-                <th class="py-3 px-4">Destinatario (Nombre, Dirección, CP, Ciudad y País si ≠ España)</th>
-                <th class="py-3 px-4 text-center w-72">Notifical y Código de Barras (Code 128)</th>
-              </tr>
-            </thead>
-            <tbody id="consolidated-tbody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-
-    <!-- =================================================================== -->
-    <!-- VISTA 3: PANEL ADMINISTRADOR - GESTIÓN Y ANULACIÓN DE CUENTAS       -->
-    <!-- =================================================================== -->
-    <main id="view-users-mgmt" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
-
-      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Control de Accesos</span>
-            <h2 class="text-lg font-extrabold text-slate-900">Gestión de Usuarios Dados de Alta</h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Puedes anular cualquier cuenta creada por error para bloquear su acceso inmediato en la aplicación o eliminar su ficha de perfil.
-            </p>
-          </div>
-
-          <button type="button" onclick="loadAllRegisteredUsers()"
-            class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition self-start sm:self-auto flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            Actualizar listado de usuarios
-          </button>
-        </div>
-
-        <div class="bg-amber-50 border-b border-amber-200 px-5 py-3 text-xs text-amber-950">
-          <strong>Nota sobre cuentas anuladas:</strong> Al pulsar <strong>"Anular cuenta"</strong>, el usuario queda bloqueado al instante y no podrá entrar ni grabar envíos. Si deseas borrar también sus credenciales de correo en el motor de autenticación, puedes localizar su correo o UID en <em>Firebase Console &rarr; Authentication &rarr; Usuarios</em>.
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                <th class="py-3 px-4">Nombre y Apellidos</th>
-                <th class="py-3 px-4">Correo Electrónico / UID</th>
-                <th class="py-3 px-4">Servicio</th>
-                <th class="py-3 px-4">Sección</th>
-                <th class="py-3 px-4">Fecha de Alta</th>
-                <th class="py-3 px-4">Estado</th>
-                <th class="py-3 px-4 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="admin-users-tbody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-
-        <div id="admin-users-empty" class="hidden py-10 px-4 text-center text-xs text-slate-500">
-          No hay perfiles de usuario registrados en la colección <code>usuarios</code> todavía.
-        </div>
-      </section>
-
-    </main>
-
-    <footer class="bg-white border-t border-slate-200 py-3 px-6 text-center text-xs text-slate-500">
-      Diputación de León · Sistema Centralizado de Notificaciones Administrativas · Administración: <strong>arturo.fernandez@dipuleon.es</strong>
-    </footer>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- CONTENEDORES EXCLUSIVOS PARA IMPRESIÓN (@media print)                 -->
-  <!-- ===================================================================== -->
-  <div id="print-official-container" class="hidden">
-    <div class="flex justify-between items-start border-b-2 border-slate-900 pb-3 mb-4">
-      <div>
-        <h1 class="text-base font-extrabold uppercase tracking-tight text-slate-900">Diputación de León · Listado Oficial de Notificaciones Administrativas</h1>
-        <p class="text-xs text-slate-700 mt-0.5" id="print-official-range"></p>
+        <div id="adminMsg" class="status-banner hidden"></div>
       </div>
-      <div class="text-right text-xs">
-        <p><strong>Fecha:</strong> <span id="print-official-date"></span></p>
-        <p><strong>Total envíos:</strong> <span id="print-official-total" class="font-bold text-sm"></span></p>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Listado Conjunto de Notificaciones Administrativas (<span id="adminTotalCount">0</span>)</h2>
+          <span id="adminPrintDate" style="font-size:0.85rem; color:var(--muted);"></span>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:52px;">Nº</th>
+                <th>Servicio / Sección</th>
+                <th>Destinatario</th>
+                <th>Dirección</th>
+                <th>CP</th>
+                <th>Población</th>
+                <th>Provincia / País</th>
+                <th style="width:230px; text-align:center;">Código Notifical y Barras</th>
+              </tr>
+            </thead>
+            <tbody id="adminListadoBody">
+              <tr><td colspan="8" style="text-align:center; color:var(--muted);">Pulsa "Generar Listado Conjunto con Códigos de Barras" para visualizar la remesa.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <table class="official-print-table">
-      <thead>
-        <tr>
-          <th style="width: 8%; text-align: center;">Orden</th>
-          <th style="width: 58%;">Destinatario, Dirección, Código Postal y Ciudad</th>
-          <th style="width: 34%; text-align: center;">Código Notifical (NA)</th>
-        </tr>
-      </thead>
-      <tbody id="print-official-tbody"></tbody>
-    </table>
-
-    <div class="mt-6 grid grid-cols-2 gap-8 text-xs text-slate-700">
-      <div class="border border-slate-400 p-3 h-20">
-        <p class="font-bold uppercase text-[9px] text-slate-500">Firma / Sello Registro Diputación de León:</p>
-      </div>
-      <div class="border border-slate-400 p-3 h-20">
-        <p class="font-bold uppercase text-[9px] text-slate-500">Sello de Admisión Oficina de Correos:</p>
+    <!-- VISTA 4: GESTIÓN DE USUARIOS ADMINISTRADOR -->
+    <div id="viewAdminUsuarios" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Cuentas de Usuario Registradas</h2>
+          <button type="button" id="btnRecargarUsuarios" class="btn btn-outline btn-sm">Actualizar usuarios</button>
+        </div>
+        <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+          Si un usuario se ha dado de alta por error o con datos incorrectos, puedes <strong>anular su cuenta</strong> para bloquear inmediatamente su acceso a la aplicación.
+        </p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre y Apellidos</th>
+                <th>Correo</th>
+                <th>Servicio</th>
+                <th>Sección</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsuariosBody">
+              <tr><td colspan="6" style="text-align:center; color:var(--muted);">Cargando usuarios...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
+
   </div>
+</div>
 
-  <div id="print-labels-container" class="hidden"></div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    updateProfile
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    doc,
+    getDoc,
+    setDoc,
+    updateDoc,
+    deleteDoc,
+    query,
+    where,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  <!-- Toast flotante -->
-  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  const firebaseConfig = {
+    apiKey: "AIzaSyC28BRBhkXAE2i79Z0Y1QEUUIWe7kYSqeM",
+    authDomain: "notificaciones-oficinas.firebaseapp.com",
+    databaseURL: "https://notificaciones-oficinas-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "notificaciones-oficinas",
+    storageBucket: "notificaciones-oficinas.firebasestorage.app",
+    messagingSenderId: "367571385295",
+    appId: "1:367571385295:web:24bd6b72c5de838683b0ba"
+  };
 
-  <!-- ===================================================================== -->
-  <!-- SCRIPT PRINCIPAL CON FIREBASE MODULAR (AUTH + CLOUD FIRESTORE)        -->
-  <!-- ===================================================================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      updateProfile,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      getDoc,
-      addDoc,
-      getDocs,
-      updateDoc,
-      deleteDoc,
-      query,
-      where,
-      writeBatch
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
 
-    // Configuración exacta de Firebase
-    const firebaseConfig = {
-      apiKey: "AIzaSyC28BRBhkXAE2i79Z0Y1QEUUIWe7kYSqeM",
-      authDomain: "notificaciones-oficinas.firebaseapp.com",
-      databaseURL: "https://notificaciones-oficinas-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "notificaciones-oficinas",
-      storageBucket: "notificaciones-oficinas.firebasestorage.app",
-      messagingSenderId: "367571385295",
-      appId: "1:367571385295:web:24bd6b72c5de838683b0ba"
-    };
+  const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
 
-    const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
+  // Catálogo exacto de Servicios y Secciones
+  const SERVICIOS_SECCIONES = {
+    "Derechos Sociales": [
+      "ABSENTISMO",
+      "AYUDA A DOMICILIO",
+      "CONSUMO",
+      "COOPERACION AL DESARROLLO",
+      "COORDINACIÓN DE CEAS",
+      "COORDINACIÓN SERVICIOS BÁSICOS",
+      "DERECHOS SOCIALES",
+      "FISCALIZACION",
+      "JEFATURA",
+      "SECCIÓN DE COORDINACIÓN",
+      "SECCIÓN DE DEPENDENCIA",
+      "SECCIÓN DE PROGRAMAS",
+      "SECCIÓN DE PROGRAMAS - ADICCIONES",
+      "SECCIÓN DE PROGRAMAS - EDIS",
+      "SECCIÓN DE PROGRAMAS - FAMILIA EAF",
+      "SECCIÓN DE PROGRAMAS - MUJER",
+      "TELEASISTENCIA"
+    ],
+    "Desarrollo Rural": [
+      "ACCION FORMATIVA MONTE SAN ISIDRO",
+      "DESARROLLO AGRO-PECUARIO GRAL",
+      "MEDIO AMBIENTE",
+      "MONTE SAN ISIDRO",
+      "PARQUE MONTE SAN ISIDRO",
+      "TRATAMIENTO DE RESIDUOS"
+    ],
+    "Cooperación": [
+      "COOPERACIÓN"
+    ],
+    "Imprenta": [
+      "IMPRENTA"
+    ],
+    "Asuntos Generales": [
+      "MANTENIMIENTO"
+    ],
+    "Centros de Atención Especializada": [
+      "CENTRO DE ATENCIÓN ESPECIALIZADA"
+    ],
+    "SEPEIS": [
+      "SEPEIS"
+    ]
+  };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+  // Provincias españolas por prefijo postal (01 a 52)
+  const PROVINCIAS_CP = {
+    "01": "Álava", "02": "Albacete", "03": "Alicante", "04": "Almería", "05": "Ávila",
+    "06": "Badajoz", "07": "Illes Balears", "08": "Barcelona", "09": "Burgos", "10": "Cáceres",
+    "11": "Cádiz", "12": "Castellón", "13": "Ciudad Real", "14": "Córdoba", "15": "A Coruña",
+    "16": "Cuenca", "17": "Girona", "18": "Granada", "19": "Guadalajara", "20": "Gipuzkoa",
+    "21": "Huelva", "22": "Huesca", "23": "Jaén", "24": "León", "25": "Lleida",
+    "26": "La Rioja", "27": "Lugo", "28": "Madrid", "29": "Málaga", "30": "Murcia",
+    "31": "Navarra", "32": "Ourense", "33": "Asturias", "34": "Palencia", "35": "Las Palmas",
+    "36": "Pontevedra", "37": "Salamanca", "38": "Santa Cruz de Tenerife", "39": "Cantabria", "40": "Segovia",
+    "41": "Sevilla", "42": "Soria", "43": "Tarragona", "44": "Teruel", "45": "Toledo",
+    "46": "Valencia", "47": "Valladolid", "48": "Bizkaia", "49": "Zamora", "50": "Zaragoza",
+    "51": "Ceuta", "52": "Melilla"
+  };
 
-    // =========================================================================
-    // CATÁLOGO OFICIAL DE SERVICIOS Y SECCIONES DEPENDIENTES
-    // =========================================================================
-    const SERVICES_AND_SECTIONS = {
-      "Derechos Sociales": [
-        "Absentismo",
-        "Ayuda a domicilio",
-        "Consumo",
-        "Cooperación al desarrollo",
-        "Coordinación de CEAS",
-        "Coordinación servicios básicos",
-        "Derechos sociales",
-        "Fiscalización",
-        "Jefatura",
-        "Sección de coordinación",
-        "Sección de dependencia",
-        "Sección de programas",
-        "Sección de programas - Adicciones",
-        "Sección de programas - EDIS",
-        "Sección de programas - Familia EAF",
-        "Sección de programas - Mujer",
-        "Teleasistencia"
-      ],
-      "Desarrollo Rural": [
-        "Acción formativa Monte San Isidro",
-        "Desarrollo agro-pecuario gral",
-        "Medio ambiente",
-        "Monte San Isidro",
-        "Parque Monte San Isidro",
-        "Tratamiento de residuos"
-      ],
-      "Cooperación": [
-        "Cooperación"
-      ],
-      "Imprenta": [
-        "Imprenta"
-      ],
-      "Asuntos Generales": [
-        "Mantenimiento"
-      ],
-      "Centros de Atención Especializada": [
-        "Centro de atención especializada"
-      ],
-      "SEPEIS": [
-        "SEPEIS"
-      ]
-    };
+  // Respaldo local de códigos postales frecuentes de León por si falla la consulta externa
+  const CP_LEON_RESPALDO = {
+    "24001": ["León"], "24002": ["León"], "24003": ["León"], "24004": ["León"],
+    "24005": ["León"], "24006": ["León"], "24007": ["León"], "24008": ["León"],
+    "24009": ["León"], "24010": ["Trobajo del Camino", "San Andrés del Rabanedo"],
+    "24115": ["Navatejera", "Villaquilambre", "Villamoros de las Regueras"],
+    "24193": ["Navatejera", "Villaquilambre"],
+    "24198": ["La Virgen del Camino", "Valverde de la Virgen"],
+    "24200": ["Valencia de Don Juan"],
+    "24300": ["Bembibre"],
+    "24400": ["Ponferrada"], "24401": ["Ponferrada"], "24402": ["Ponferrada"], "24403": ["Ponferrada"], "24404": ["Ponferrada"],
+    "24500": ["Villafranca del Bierzo"],
+    "24700": ["Astorga"],
+    "24750": ["La Bañeza"],
+    "24800": ["Cistierna"],
+    "24840": ["Boñar"],
+    "24850": ["La Robla"],
+    "24830": ["Cármenes"]
+  };
 
-    // Tabla de las 52 provincias y ciudades autónomas españolas (01 a 52)
-    const SPANISH_PROVINCES = {
-      "01": "Álava / Vitoria-Gasteiz",
-      "02": "Albacete",
-      "03": "Alicante",
-      "04": "Almería",
-      "05": "Ávila",
-      "06": "Badajoz",
-      "07": "Illes Balears / Palma",
-      "08": "Barcelona",
-      "09": "Burgos",
-      "10": "Cáceres",
-      "11": "Cádiz",
-      "12": "Castellón",
-      "13": "Ciudad Real",
-      "14": "Córdoba",
-      "15": "A Coruña",
-      "16": "Cuenca",
-      "17": "Girona",
-      "18": "Granada",
-      "19": "Guadalajara",
-      "20": "Gipuzkoa / Donostia-San Sebastián",
-      "21": "Huelva",
-      "22": "Huesca",
-      "23": "Jaén",
-      "24": "León",
-      "25": "Lleida",
-      "26": "La Rioja / Logroño",
-      "27": "Lugo",
-      "28": "Madrid",
-      "29": "Málaga",
-      "30": "Murcia",
-      "31": "Navarra / Pamplona",
-      "32": "Ourense",
-      "33": "Asturias / Oviedo",
-      "34": "Palencia",
-      "35": "Las Palmas",
-      "36": "Pontevedra",
-      "37": "Salamanca",
-      "38": "Santa Cruz de Tenerife",
-      "39": "Cantabria / Santander",
-      "40": "Segovia",
-      "41": "Sevilla",
-      "42": "Soria",
-      "43": "Tarragona",
-      "44": "Teruel",
-      "45": "Toledo",
-      "46": "Valencia",
-      "47": "Valladolid",
-      "48": "Bizkaia / Bilbao",
-      "49": "Zamora",
-      "50": "Zaragoza",
-      "51": "Ceuta",
-      "52": "Melilla"
-    };
+  let currentUser = null;
+  let currentProfile = null;
+  let isAdmin = false;
+  let borradorRemesa = [];
+  let adminRegistrosActuales = [];
+  let cpLookupTimer = null;
 
-    // Estado de la aplicación
-    let currentUser = null;
-    let currentUserProfile = null;
-    let isAdmin = false;
-    let authMode = "login";
-    let draftRecipients = [];
-    let lastAutoDetectedCity = "";
-    let lastSentReportText = "";
-    let userHistoryRecords = [];
-    let adminAllRecords = [];
-    let adminFilteredOrdered = [];
-    let adminSelectedIds = new Set();
-    let consolidatedBatch = [];
-    let adminUsersList = [];
+  // Poblar desplegables de Servicio y Sección
+  function poblarServicios(selectServicioEl, selectSeccionEl, defaultServicio = null, defaultSeccion = null) {
+    selectServicioEl.innerHTML = "";
+    Object.keys(SERVICIOS_SECCIONES).forEach(serv => {
+      const opt = document.createElement("option");
+      opt.value = serv;
+      opt.textContent = serv;
+      selectServicioEl.appendChild(opt);
+    });
+    if (defaultServicio && SERVICIOS_SECCIONES[defaultServicio]) {
+      selectServicioEl.value = defaultServicio;
+    }
+    actualizarSecciones(selectServicioEl, selectSeccionEl, defaultSeccion);
+  }
 
-    // =========================================================================
-    // INICIALIZACIÓN DE DESPLEGABLES DE SERVICIO Y SECCIÓN
-    // =========================================================================
-    function initServiceSelects() {
-      const serviceNames = Object.keys(SERVICES_AND_SECTIONS);
-      const selectIds = ["reg-service", "user-service", "admin-filter-service"];
+  function actualizarSecciones(selectServicioEl, selectSeccionEl, defaultSeccion = null) {
+    const serv = selectServicioEl.value;
+    const secciones = SERVICIOS_SECCIONES[serv] || [];
+    selectSeccionEl.innerHTML = "";
+    secciones.forEach(sec => {
+      const opt = document.createElement("option");
+      opt.value = sec;
+      opt.textContent = sec;
+      selectSeccionEl.appendChild(opt);
+    });
+    if (defaultSeccion && secciones.includes(defaultSeccion)) {
+      selectSeccionEl.value = defaultSeccion;
+    }
+  }
 
-      selectIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const firstOpt = el.options[0] ? el.options[0].outerHTML : '<option value="">— Seleccione —</option>';
-        el.innerHTML = firstOpt + serviceNames.map(srv =>
-          `<option value="${escapeHTML(srv)}">${escapeHTML(srv)}</option>`
-        ).join("");
+  const regServicio = document.getElementById("regServicio");
+  const regSeccion = document.getElementById("regSeccion");
+  const solServicio = document.getElementById("solServicio");
+  const solSeccion = document.getElementById("solSeccion");
+
+  poblarServicios(regServicio, regSeccion);
+  poblarServicios(solServicio, solSeccion);
+
+  regServicio.addEventListener("change", () => actualizarSecciones(regServicio, regSeccion));
+  solServicio.addEventListener("change", () => actualizarSecciones(solServicio, solSeccion));
+
+  // Poblar filtro de servicios en Admin
+  const adminFilterServicio = document.getElementById("adminFilterServicio");
+  Object.keys(SERVICIOS_SECCIONES).forEach(serv => {
+    const opt = document.createElement("option");
+    opt.value = serv;
+    opt.textContent = serv;
+    adminFilterServicio.appendChild(opt);
+  });
+
+  // Alternar pestañas Login / Registro
+  const tabLogin = document.getElementById("tabLogin");
+  const tabRegister = document.getElementById("tabRegister");
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+  const authMsg = document.getElementById("authMsg");
+
+  tabLogin.addEventListener("click", () => {
+    tabLogin.classList.add("active");
+    tabRegister.classList.remove("active");
+    loginForm.classList.remove("hidden");
+    registerForm.classList.add("hidden");
+    authMsg.classList.add("hidden");
+  });
+
+  tabRegister.addEventListener("click", () => {
+    tabRegister.classList.add("active");
+    tabLogin.classList.remove("active");
+    registerForm.classList.remove("hidden");
+    loginForm.classList.add("hidden");
+    authMsg.classList.add("hidden");
+  });
+
+  function showAuthMsg(text, type = "err") {
+    authMsg.textContent = text;
+    authMsg.className = `status-banner ${type}`;
+    authMsg.classList.remove("hidden");
+  }
+
+  // Registro de usuario
+  registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nombre = document.getElementById("regNombre").value.trim();
+    const servicio = regServicio.value;
+    const seccion = regSeccion.value;
+    const email = document.getElementById("regEmail").value.trim();
+    const pass = document.getElementById("regPass").value;
+
+    if (!nombre || !servicio || !seccion) {
+      showAuthMsg("Completa nombre, servicio y sección.");
+      return;
+    }
+
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, {
+        displayName: `${nombre}|${servicio}|${seccion}`
       });
+      await setDoc(doc(db, "usuarios", cred.user.uid), {
+        uid: cred.user.uid,
+        nombre,
+        servicio,
+        seccion,
+        email,
+        anulado: false,
+        creadoEn: serverTimestamp()
+      });
+    } catch (err) {
+      showAuthMsg("No se pudo crear la cuenta: " + err.message);
+    }
+  });
+
+  // Inicio de sesión
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("loginEmail").value.trim();
+    const pass = document.getElementById("loginPass").value;
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch (err) {
+      showAuthMsg("Error de acceso: comprueba correo y contraseña.");
+    }
+  });
+
+  // Cerrar sesión
+  document.getElementById("btnLogout").addEventListener("click", () => signOut(auth));
+
+  // Observador de estado de autenticación
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      currentUser = null;
+      currentProfile = null;
+      isAdmin = false;
+      document.getElementById("authSection").classList.remove("hidden");
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("userBar").style.display = "none";
+      return;
     }
 
-    window.populateSectionDropdown = function(serviceSelectId, sectionSelectId, preselectedSection = "") {
-      const srvEl = document.getElementById(serviceSelectId);
-      const secEl = document.getElementById(sectionSelectId);
-      if (!srvEl || !secEl) return;
+    currentUser = user;
+    isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
-      const selectedService = srvEl.value;
-      const sections = SERVICES_AND_SECTIONS[selectedService] || [];
-
-      if (!selectedService || sections.length === 0) {
-        secEl.innerHTML = `<option value="">— Seleccione primero un servicio —</option>`;
-        return;
+    // Cargar ficha de usuario desde Firestore (con respaldo en displayName)
+    let profile = { nombre: "", servicio: "Derechos Sociales", seccion: "ABSENTISMO", anulado: false };
+    try {
+      const snap = await getDoc(doc(db, "usuarios", user.uid));
+      if (snap.exists()) {
+        profile = { ...profile, ...snap.data() };
+      } else if (user.displayName && user.displayName.includes("|")) {
+        const parts = user.displayName.split("|");
+        profile.nombre = parts[0] || "";
+        profile.servicio = parts[1] || profile.servicio;
+        profile.seccion = parts[2] || profile.seccion;
       }
-
-      secEl.innerHTML = `<option value="">— Seleccione una sección —</option>` +
-        sections.map(sec => `<option value="${escapeHTML(sec)}">${escapeHTML(sec)}</option>`).join("");
-
-      if (preselectedSection && sections.includes(preselectedSection)) {
-        secEl.value = preselectedSection;
-      } else if (sections.length === 1) {
-        // Si el servicio solo tiene una sección asociada (ej. Imprenta, SEPEIS, Cooperación...), seleccionarla automáticamente
-        secEl.value = sections[0];
+    } catch (e) {
+      if (user.displayName && user.displayName.includes("|")) {
+        const parts = user.displayName.split("|");
+        profile.nombre = parts[0] || "";
+        profile.servicio = parts[1] || profile.servicio;
+        profile.seccion = parts[2] || profile.seccion;
       }
-    };
-
-    // =========================================================================
-    // UTILIDADES GENERALES Y FECHAS DD/MM/AAAA
-    // =========================================================================
-    function getTodayDDMMYYYY() {
-      const now = new Date();
-      const dd = String(now.getDate()).padStart(2, "0");
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const yyyy = now.getFullYear();
-      return `${dd}/${mm}/${yyyy}`;
     }
 
-    function escapeHTML(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    // Comprobar si la cuenta ha sido anulada por el administrador
+    if (profile.anulado && !isAdmin) {
+      await signOut(auth);
+      showAuthMsg("Tu cuenta ha sido anulada por el administrador del edificio. Contacta con Registro.", "err");
+      return;
     }
 
-    function pad11(val) {
-      const digits = String(val || "").replace(/\D/g, "");
-      if (!digits) return "00000000001";
-      return digits.slice(-11).padStart(11, "0");
+    currentProfile = profile;
+
+    // Mostrar cabecera y autorrellenar datos del remitente
+    document.getElementById("authSection").classList.add("hidden");
+    document.getElementById("appSection").classList.remove("hidden");
+    document.getElementById("userBar").style.display = "flex";
+    document.getElementById("userInfoBadge").textContent = `${profile.nombre || user.email} · ${profile.servicio}`;
+
+    poblarServicios(solServicio, solSeccion, profile.servicio, profile.seccion);
+    document.getElementById("solNombre").value = profile.nombre || "";
+
+    if (isAdmin) {
+      document.getElementById("adminBadge").classList.remove("hidden");
+      document.getElementById("tabAdminConsolidar").classList.remove("hidden");
+      document.getElementById("tabAdminUsuarios").classList.remove("hidden");
+    } else {
+      document.getElementById("adminBadge").classList.add("hidden");
+      document.getElementById("tabAdminConsolidar").classList.add("hidden");
+      document.getElementById("tabAdminUsuarios").classList.add("hidden");
     }
 
-    function incrementSequence11(seqStr) {
-      const n = BigInt(pad11(seqStr)) + 1n;
-      return n.toString().padStart(11, "0");
+    cargarMisEnvios();
+  });
+
+  // Navegación entre pestañas
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.getAttribute("data-view");
+      ["viewSolicitud", "viewMisEnvios", "viewAdminConsolidar", "viewAdminUsuarios"].forEach(v => {
+        document.getElementById(v).classList.toggle("hidden", v !== target);
+      });
+      if (target === "viewMisEnvios") cargarMisEnvios();
+      if (target === "viewAdminConsolidar") cargarEnviosAdmin();
+      if (target === "viewAdminUsuarios") cargarUsuariosAdmin();
+    });
+  });
+
+  // Detección automática de Población, Provincia y País por Código Postal
+  const destCP = document.getElementById("destCP");
+  const destPoblacion = document.getElementById("destPoblacion");
+  const destProvincia = document.getElementById("destProvincia");
+  const destPais = document.getElementById("destPais");
+  const cpHelperBanner = document.getElementById("cpHelperBanner");
+  const cpLocalitiesContainer = document.getElementById("cpLocalitiesContainer");
+
+  function renderLocalitiesChips(places) {
+    cpLocalitiesContainer.innerHTML = "";
+    if (!places || places.length <= 1) {
+      cpLocalitiesContainer.classList.add("hidden");
+      return;
+    }
+    const label = document.createElement("span");
+    label.style.fontSize = "0.78rem";
+    label.style.color = "#475569";
+    label.textContent = "Localidades en este CP:";
+    cpLocalitiesContainer.appendChild(label);
+
+    places.forEach(place => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip-btn";
+      chip.textContent = place;
+      chip.addEventListener("click", () => {
+        destPoblacion.value = place;
+      });
+      cpLocalitiesContainer.appendChild(chip);
+    });
+    cpLocalitiesContainer.classList.remove("hidden");
+  }
+
+  async function buscarPoblacionPorCP(cp) {
+    if (CP_LEON_RESPALDO[cp]) {
+      const locales = CP_LEON_RESPALDO[cp];
+      destPoblacion.value = locales[0];
+      renderLocalitiesChips(locales);
     }
 
-    function formatNACodeRaw(seq11) {
-      return `NA${pad11(seq11)}`;
-    }
-
-    function formatNACodeDisplay(seq11) {
-      return `NA ${pad11(seq11)}`;
-    }
-
-    function isSpainCountry(country) {
-      const c = String(country || "").trim().toLowerCase();
-      return c === "" || c === "españa" || c === "espana" || c === "spain";
-    }
-
-    function showToast(message, type = "success") {
-      const container = document.getElementById("toast-container");
-      const toast = document.createElement("div");
-      const colors = {
-        success: "bg-slate-900 text-white border-l-4 border-emerald-400",
-        error: "bg-red-900 text-white border-l-4 border-red-400",
-        warning: "bg-amber-900 text-white border-l-4 border-amber-400"
-      };
-      toast.className = `${colors[type] || colors.success} px-4 py-3 rounded-lg shadow-lg text-xs sm:text-sm font-medium max-w-sm pointer-events-auto transition-all`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        setTimeout(() => toast.remove(), 300);
-      }, 3800);
-    }
-
-    // =========================================================================
-    // MOTOR CODE 128 (JSBARCODE + RESPALDO SVG PURO AUTÓNOMO)
-    // =========================================================================
-    const CODE128_PATTERNS = [
-      "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
-      "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
-      "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
-      "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
-      "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
-      "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
-      "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
-      "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
-      "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
-      "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
-      "114131","311141","411131","211412","211214","211232","2331112"
-    ];
-
-    function generatePureSVGCode128(rawCode, displayLabel, options = {}) {
-      const barWidth = options.barWidth || 1.45;
-      const barHeight = options.barHeight || 40;
-      const fontSize = options.fontSize || 11;
-      const quietZone = 10;
-
-      const START_B = 104;
-      const STOP = 106;
-      let checksum = START_B;
-      const codes = [START_B];
-
-      for (let i = 0; i < rawCode.length; i++) {
-        const val = rawCode.charCodeAt(i) - 32;
-        if (val < 0 || val > 95) continue;
-        codes.push(val);
-        checksum += val * (i + 1);
-      }
-
-      codes.push(checksum % 103);
-      codes.push(STOP);
-
-      let modules = "";
-      for (const c of codes) modules += CODE128_PATTERNS[c];
-
-      let totalUnits = 0;
-      for (let i = 0; i < modules.length; i++) totalUnits += parseInt(modules[i], 10);
-
-      const svgWidth = Math.round((totalUnits * barWidth) + (quietZone * 2));
-      const svgHeight = barHeight + fontSize + 8;
-
-      let rects = "";
-      let currentX = quietZone;
-      for (let i = 0; i < modules.length; i++) {
-        const w = parseInt(modules[i], 10) * barWidth;
-        if (i % 2 === 0) {
-          rects += `<rect x="${currentX.toFixed(2)}" y="2" width="${w.toFixed(2)}" height="${barHeight}" fill="#000000"/>`;
+    try {
+      const res = await fetch(`https://api.zippopotam.us/es/${cp}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.places) && data.places.length > 0) {
+        const nombres = [...new Set(data.places.map(p => p["place name"]).filter(Boolean))];
+        if (nombres.length > 0) {
+          destPoblacion.value = nombres[0];
+          renderLocalitiesChips(nombres);
+          cpHelperBanner.innerHTML = `CP español <strong>${cp}</strong> reconocido: Población <strong>${nombres[0]}</strong> · Provincia <strong>${destProvincia.value}</strong> · País <strong>España</strong>.`;
         }
-        currentX += w;
       }
+    } catch (_) {
+      // Si no hay respuesta de la API externa, se mantiene la provincia y el respaldo local
+    }
+  }
 
-      const textY = barHeight + fontSize + 3;
-      return `
-        <svg xmlns="http://www.w3.org/2000/svg" width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" class="inline-block bg-white">
-          <rect x="0" y="0" width="${svgWidth}" height="${svgHeight}" fill="#ffffff"/>
-          ${rects}
-          <text x="${(svgWidth / 2).toFixed(1)}" y="${textY}" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="${fontSize}" fill="#000000" letter-spacing="0.5">${escapeHTML(displayLabel)}</text>
-        </svg>
+  destCP.addEventListener("input", () => {
+    const raw = destCP.value.trim();
+    clearTimeout(cpLookupTimer);
+    cpLocalitiesContainer.classList.add("hidden");
+
+    if (!raw) {
+      cpHelperBanner.className = "status-banner";
+      cpHelperBanner.textContent = "Introduce el Código Postal para detectar automáticamente la población, la provincia y el país.";
+      return;
+    }
+
+    const soloDigitos = /^\d{5}$/.test(raw);
+    const prefijo = raw.slice(0, 2);
+
+    if (soloDigitos && PROVINCIAS_CP[prefijo]) {
+      const prov = PROVINCIAS_CP[prefijo];
+      destProvincia.value = prov;
+      destPais.value = "España";
+      cpHelperBanner.className = "status-banner ok";
+      cpHelperBanner.innerHTML = `Código Postal español reconocido (<strong>${prefijo}</strong>): Provincia <strong>${prov}</strong> · País fijado en <strong>España</strong>. Buscando población...`;
+
+      cpLookupTimer = setTimeout(() => buscarPoblacionPorCP(raw), 220);
+    } else if (/^\d{2}$/.test(raw) && PROVINCIAS_CP[raw]) {
+      destProvincia.value = PROVINCIAS_CP[raw];
+      destPais.value = "España";
+      cpHelperBanner.className = "status-banner ok";
+      cpHelperBanner.innerHTML = `Prefijo provincial <strong>${raw}</strong> (${PROVINCIAS_CP[raw]}). Completa los 5 dígitos del CP para obtener la población.`;
+    } else if (raw.length >= 4) {
+      if (destPais.value.trim().toLowerCase() === "españa") {
+        destPais.value = "";
+      }
+      cpHelperBanner.className = "status-banner warn";
+      cpHelperBanner.textContent = "Código Postal no reconocido como español (01000–52999). Indica manualmente la Población, Provincia/Región y el País de destino.";
+    }
+  });
+
+  // Añadir destinatario a la remesa actual
+  function renderBorradorTable() {
+    const tbody = document.getElementById("remesaTableBody");
+    document.getElementById("remesaCount").textContent = borradorRemesa.length;
+
+    if (borradorRemesa.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">Aún no has añadido destinatarios a esta remesa.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = "";
+    borradorRemesa.forEach((item, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${idx + 1}</strong></td>
+        <td>${escapeHtml(item.nombre)}</td>
+        <td>${escapeHtml(item.direccion)}</td>
+        <td>${escapeHtml(item.cp)}</td>
+        <td>${escapeHtml(item.poblacion)}</td>
+        <td>${escapeHtml(item.provincia)}</td>
+        <td>${escapeHtml(item.pais)}</td>
+        <td><button type="button" class="btn btn-danger btn-sm" data-idx="${idx}">Quitar</button></td>
       `;
-    }
-
-    function renderCode128Markup(rawCode, displayLabel, options = {}) {
-      if (typeof window.JsBarcode === "function") {
-        try {
-          const svgEl = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          window.JsBarcode(svgEl, rawCode, {
-            format: "CODE128",
-            text: displayLabel,
-            width: options.barWidth || 1.45,
-            height: options.barHeight || 40,
-            fontSize: options.fontSize || 11,
-            font: "monospace",
-            fontOptions: "bold",
-            textMargin: 3,
-            margin: 6,
-            background: "#ffffff",
-            lineColor: "#000000"
-          });
-          svgEl.setAttribute("class", "inline-block bg-white");
-          return svgEl.outerHTML;
-        } catch (e) {
-          return generatePureSVGCode128(rawCode, displayLabel, options);
-        }
-      }
-      return generatePureSVGCode128(rawCode, displayLabel, options);
-    }
-
-    // =========================================================================
-    // AUTENTICACIÓN, REGISTRO DE PERFIL Y VALIDACIÓN DE CUENTA ANULADA
-    // =========================================================================
-    window.switchAuthTab = function(mode) {
-      authMode = mode;
-      const tabLogin = document.getElementById("auth-tab-login");
-      const tabReg = document.getElementById("auth-tab-register");
-      const regFields = document.getElementById("register-profile-fields");
-      const confirmGroup = document.getElementById("auth-confirm-group");
-      const passwordCol = document.getElementById("password-col");
-      const submitBtn = document.getElementById("auth-submit-btn");
-      const helper = document.getElementById("auth-helper-text");
-      const alertBox = document.getElementById("auth-alert");
-
-      const fullNameInput = document.getElementById("reg-fullname");
-      const serviceSelect = document.getElementById("reg-service");
-      const sectionSelect = document.getElementById("reg-section");
-      const confirmInput = document.getElementById("auth-password-confirm");
-
-      alertBox.classList.add("hidden");
-
-      if (mode === "login") {
-        tabLogin.className = "py-3 text-xs sm:text-sm font-bold text-blue-900 border-b-2 border-blue-700 bg-white transition";
-        tabReg.className = "py-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition";
-        regFields.classList.add("hidden");
-        confirmGroup.classList.add("hidden");
-        passwordCol.className = "sm:col-span-2";
-
-        fullNameInput.required = false;
-        serviceSelect.required = false;
-        sectionSelect.required = false;
-        confirmInput.required = false;
-
-        submitBtn.textContent = "Entrar en la aplicación";
-        helper.innerHTML = '¿Es tu primera vez? Pulsa en <strong>Crear Cuenta Nueva</strong> para registrar tu nombre, servicio y sección.';
-      } else {
-        tabReg.className = "py-3 text-xs sm:text-sm font-bold text-blue-900 border-b-2 border-blue-700 bg-white transition";
-        tabLogin.className = "py-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition";
-        regFields.classList.remove("hidden");
-        confirmGroup.classList.remove("hidden");
-        passwordCol.className = "sm:col-span-1";
-
-        fullNameInput.required = true;
-        serviceSelect.required = true;
-        sectionSelect.required = true;
-        confirmInput.required = true;
-
-        submitBtn.textContent = "Crear mi cuenta y entrar";
-        helper.innerHTML = 'Tus datos de nombre, servicio y sección quedarán guardados para rellenarse automáticamente cada vez que entres.';
-      }
-    };
-
-    function showAuthAlert(msg, isError = true) {
-      const box = document.getElementById("auth-alert");
-      box.textContent = msg;
-      box.className = isError
-        ? "rounded-xl p-3 text-xs font-medium border bg-red-50 border-red-200 text-red-800"
-        : "rounded-xl p-3 text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-800";
-      box.classList.remove("hidden");
-    }
-
-    function translateFirebaseAuthError(code) {
-      switch (code) {
-        case "auth/invalid-credential":
-        case "auth/wrong-password":
-        case "auth/user-not-found":
-          return "Correo electrónico o contraseña incorrectos.";
-        case "auth/email-already-in-use":
-          return "Ya existe una cuenta registrada con ese correo. Cambia a la pestaña 'Iniciar Sesión'.";
-        case "auth/weak-password":
-          return "La contraseña debe tener al menos 6 caracteres.";
-        case "auth/invalid-email":
-          return "El formato del correo electrónico no es válido.";
-        case "auth/unauthorized-domain":
-          return "Dominio no autorizado en Firebase. Añade este dominio en Firebase Console -> Authentication -> Configuración -> Dominios autorizados.";
-        case "auth/network-request-failed":
-          return "Error de conexión con Firebase. Comprueba tu conexión a Internet.";
-        default:
-          return `No se pudo completar el acceso (${code}).`;
-      }
-    }
-
-    window.handleAuthSubmit = async function(e) {
-      e.preventDefault();
-      const email = document.getElementById("auth-email").value.trim().toLowerCase();
-      const password = document.getElementById("auth-password").value;
-      const btn = document.getElementById("auth-submit-btn");
-
-      let nombreApellidos = "";
-      let servicio = "";
-      let seccion = "";
-
-      if (authMode === "register") {
-        nombreApellidos = document.getElementById("reg-fullname").value.trim();
-        servicio = document.getElementById("reg-service").value;
-        seccion = document.getElementById("reg-section").value;
-        const confirm = document.getElementById("auth-password-confirm").value;
-
-        if (!nombreApellidos || !servicio || !seccion) {
-          showAuthAlert("Debes rellenar Nombre y apellidos, Servicio y Sección.");
-          return;
-        }
-        if (password !== confirm) {
-          showAuthAlert("Las contraseñas no coinciden.");
-          return;
-        }
-      }
-
-      btn.disabled = true;
-      const prevText = btn.textContent;
-      btn.textContent = "Procesando...";
-
-      try {
-        if (authMode === "login") {
-          await signInWithEmailAndPassword(auth, email, password);
-        } else {
-          const cred = await createUserWithEmailAndPassword(auth, email, password);
-          const newUser = cred.user;
-
-          // Guardar respaldo estructurado en displayName de Firebase Auth
-          const packedDisplayName = `${nombreApellidos} | ${servicio} | ${seccion}`;
-          try {
-            await updateProfile(newUser, { displayName: packedDisplayName });
-          } catch (profErr) {
-            console.warn("No se pudo actualizar displayName:", profErr);
-          }
-
-          // Guardar perfil completo en Firestore colección 'usuarios/{uid}'
-          const profileData = {
-            uid: newUser.uid,
-            email: newUser.email.toLowerCase(),
-            nombreApellidos,
-            servicio,
-            seccion,
-            fechaAlta: getTodayDDMMYYYY(),
-            timestampAlta: Date.now(),
-            anulado: false
-          };
-
-          await setDoc(doc(db, "usuarios", newUser.uid), profileData);
-          currentUserProfile = profileData;
-          applyUserProfileToForm(profileData);
-          showToast("Cuenta creada y perfil guardado correctamente.");
-        }
-      } catch (err) {
-        showAuthAlert(translateFirebaseAuthError(err.code));
-      } finally {
-        btn.disabled = false;
-        btn.textContent = prevText;
-      }
-    };
-
-    window.handleLogout = async function() {
-      try {
-        await signOut(auth);
-        currentUserProfile = null;
-        draftRecipients = [];
-        consolidatedBatch = [];
-        document.getElementById("consolidated-result-section").classList.add("hidden");
-        showToast("Sesión cerrada.");
-      } catch (err) {
-        showToast("Error al cerrar sesión.", "error");
-      }
-    };
-
-    function parseFallbackDisplayName(user) {
-      const raw = user.displayName || "";
-      const parts = raw.split("|").map(s => s.trim());
-      if (parts.length === 3) {
-        return {
-          uid: user.uid,
-          email: user.email,
-          nombreApellidos: parts[0],
-          servicio: parts[1],
-          seccion: parts[2],
-          anulado: false
-        };
-      }
-      return {
-        uid: user.uid,
-        email: user.email,
-        nombreApellidos: user.displayName || "",
-        servicio: "",
-        seccion: "",
-        anulado: false
-      };
-    }
-
-    function applyUserProfileToForm(profile) {
-      if (!profile) return;
-      const headerNameEl = document.getElementById("header-user-name");
-      if (headerNameEl) {
-        headerNameEl.textContent = profile.nombreApellidos || profile.email;
-      }
-
-      const srvSelect = document.getElementById("user-service");
-      const senderInput = document.getElementById("user-sender");
-
-      if (profile.servicio && SERVICES_AND_SECTIONS[profile.servicio]) {
-        srvSelect.value = profile.servicio;
-        populateSectionDropdown("user-service", "user-section", profile.seccion || "");
-      }
-      if (profile.nombreApellidos) {
-        senderInput.value = profile.nombreApellidos;
-      }
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      document.getElementById("loading-screen").classList.add("hidden");
-
-      if (!user) {
-        currentUser = null;
-        currentUserProfile = null;
-        isAdmin = false;
-        document.getElementById("main-app").classList.add("hidden");
-        document.getElementById("auth-screen").classList.remove("hidden");
-        return;
-      }
-
-      currentUser = user;
-      isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
-
-      // Cargar ficha del usuario desde Firestore 'usuarios/{uid}'
-      let profile = null;
-      try {
-        const userDocRef = doc(db, "usuarios", user.uid);
-        const userSnap = await getDoc(userDocRef);
-        if (userSnap.exists()) {
-          profile = { uid: user.uid, ...userSnap.data() };
-        } else {
-          profile = parseFallbackDisplayName(user);
-          // Si es una cuenta antigua o el administrador sin ficha aún, crear documento base si no está anulada
-          await setDoc(userDocRef, {
-            uid: user.uid,
-            email: (user.email || "").toLowerCase(),
-            nombreApellidos: profile.nombreApellidos || (isAdmin ? "Arturo Fernández (Administrador)" : ""),
-            servicio: profile.servicio || "",
-            seccion: profile.seccion || "",
-            fechaAlta: getTodayDDMMYYYY(),
-            timestampAlta: Date.now(),
-            anulado: false
-          }, { merge: true });
-        }
-      } catch (err) {
-        console.warn("Error leyendo perfil de usuario en Firestore:", err);
-        profile = parseFallbackDisplayName(user);
-      }
-
-      // Verificar si la cuenta ha sido anulada por el administrador
-      if (profile && profile.anulado === true && !isAdmin) {
-        await signOut(auth);
-        currentUser = null;
-        currentUserProfile = null;
-        document.getElementById("main-app").classList.add("hidden");
-        document.getElementById("auth-screen").classList.remove("hidden");
-        switchAuthTab("login");
-        showAuthAlert("Esta cuenta ha sido anulada por el administrador. Contacta con arturo.fernandez@dipuleon.es si se trata de un error.");
-        return;
-      }
-
-      currentUserProfile = profile;
-
-      document.getElementById("auth-screen").classList.add("hidden");
-      document.getElementById("main-app").classList.remove("hidden");
-      document.getElementById("header-user-email").textContent = user.email;
-      applyUserProfileToForm(profile);
-
-      const adminBadge = document.getElementById("header-admin-badge");
-      const navAdminBtn = document.getElementById("nav-btn-admin");
-      const navUsersMgmtBtn = document.getElementById("nav-btn-users-mgmt");
-
-      if (isAdmin) {
-        adminBadge.classList.remove("hidden");
-        navAdminBtn.classList.remove("hidden");
-        navUsersMgmtBtn.classList.remove("hidden");
-        switchAppView("admin");
-        await loadAllAdminNotifications();
-        await loadAllRegisteredUsers();
-        await loadUserNotifications();
-      } else {
-        adminBadge.classList.add("hidden");
-        navAdminBtn.classList.add("hidden");
-        navUsersMgmtBtn.classList.add("hidden");
-        switchAppView("user");
-        await loadUserNotifications();
-      }
+      tbody.appendChild(tr);
     });
 
-    window.switchAppView = function(view) {
-      const vUser = document.getElementById("view-user");
-      const vAdmin = document.getElementById("view-admin");
-      const vUsersMgmt = document.getElementById("view-users-mgmt");
+    tbody.querySelectorAll("button[data-idx]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.getAttribute("data-idx"));
+        borradorRemesa.splice(i, 1);
+        renderBorradorTable();
+      });
+    });
+  }
 
-      const bUser = document.getElementById("nav-btn-user");
-      const bAdmin = document.getElementById("nav-btn-admin");
-      const bUsersMgmt = document.getElementById("nav-btn-users-mgmt");
+  document.getElementById("btnAddDestinatario").addEventListener("click", () => {
+    const nombre = document.getElementById("destNombre").value.trim();
+    const direccion = document.getElementById("destDireccion").value.trim();
+    const cp = destCP.value.trim();
+    const poblacion = destPoblacion.value.trim();
+    const provincia = destProvincia.value.trim();
+    const pais = destPais.value.trim() || "España";
 
-      vUser.classList.add("hidden");
-      vAdmin.classList.add("hidden");
-      vUsersMgmt.classList.add("hidden");
+    if (!nombre || !direccion || !cp || !poblacion || !provincia || !pais) {
+      alert("Por favor, rellena todos los campos del destinatario (Nombre, Dirección, CP, Población, Provincia y País).");
+      return;
+    }
 
-      bUser.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white";
-      if (isAdmin) {
-        bAdmin.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5";
-        bUsersMgmt.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5";
+    borradorRemesa.push({ nombre, direccion, cp, poblacion, provincia, pais });
+    renderBorradorTable();
+
+    // Limpiar campos del destinatario para el siguiente
+    document.getElementById("destNombre").value = "";
+    document.getElementById("destDireccion").value = "";
+    destCP.value = "";
+    destPoblacion.value = "";
+    destProvincia.value = "";
+    destPais.value = "";
+    cpLocalitiesContainer.classList.add("hidden");
+    cpHelperBanner.className = "status-banner";
+    cpHelperBanner.textContent = "Destinatario añadido. Introduce el siguiente destinatario o pulsa Finalizar remesa.";
+    document.getElementById("destNombre").focus();
+  });
+
+  document.getElementById("btnVaciarBorrador").addEventListener("click", () => {
+    if (borradorRemesa.length === 0) return;
+    if (confirm("¿Seguro que quieres vaciar los destinatarios de la remesa actual?")) {
+      borradorRemesa = [];
+      renderBorradorTable();
+    }
+  });
+
+  // Finalizar remesa: guardar en Firestore y enviar aviso por correo
+  document.getElementById("btnFinalizarEnviar").addEventListener("click", async () => {
+    const servicio = solServicio.value;
+    const seccion = solSeccion.value;
+    const remitente = document.getElementById("solNombre").value.trim();
+    const banner = document.getElementById("envioStatusBanner");
+
+    if (!servicio || !seccion || !remitente) {
+      alert("Revisa que Servicio, Sección y Nombre de quien lo manda estén rellenos.");
+      return;
+    }
+
+    if (borradorRemesa.length === 0) {
+      alert("Añade al menos un destinatario antes de finalizar la remesa.");
+      return;
+    }
+
+    banner.className = "status-banner";
+    banner.textContent = "Guardando notificaciones en la base de datos y enviando aviso...";
+    banner.classList.remove("hidden");
+
+    const fechaHoy = new Date().toLocaleDateString("es-ES");
+
+    try {
+      for (const dest of borradorRemesa) {
+        await addDoc(collection(db, "notificaciones"), {
+          uid: currentUser.uid,
+          emailUsuario: currentUser.email,
+          servicio,
+          seccion,
+          remitente,
+          destinatario: dest.nombre,
+          direccion: dest.direccion,
+          cp: dest.cp,
+          poblacion: dest.poblacion,
+          provincia: dest.provincia,
+          pais: dest.pais,
+          estado: "pendiente",
+          notifical: "",
+          fechaTexto: fechaHoy,
+          creadoEn: serverTimestamp()
+        });
       }
 
-      if (view === "admin" && isAdmin) {
-        vAdmin.classList.remove("hidden");
-        bAdmin.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-rose-700 text-white shadow-xs flex items-center gap-1.5";
-      } else if (view === "users-mgmt" && isAdmin) {
-        vUsersMgmt.classList.remove("hidden");
-        bUsersMgmt.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-rose-700 text-white shadow-xs flex items-center gap-1.5";
-        loadAllRegisteredUsers();
-      } else {
-        vUser.classList.remove("hidden");
-        bUser.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow-xs";
+      // Envío de notificación silenciosa vía FormSubmit a arturo.fernandez@dipuleon.es
+      const resumenTexto = borradorRemesa.map((d, i) =>
+        `${i + 1}. ${d.nombre} | ${d.direccion} | ${d.cp} ${d.poblacion} (${d.provincia}${d.pais.toLowerCase() !== "españa" ? " - " + d.pais : ""})`
+      ).join("\n");
+
+      try {
+        await fetch(`https://formsubmit.co/ajax/${ADMIN_EMAIL}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `Nuevas Notificaciones Administrativas (${borradorRemesa.length}) - ${servicio}`,
+            Servicio: servicio,
+            Seccion: seccion,
+            Solicitante: remitente,
+            Cantidad: borradorRemesa.length,
+            Detalle: resumenTexto
+          })
+        });
+      } catch (_) {
+        // Aunque el filtro de red bloquee FormSubmit, los datos ya están guardados en Firestore
       }
-    };
 
-    // =========================================================================
-    // LÓGICA DE CÓDIGO POSTAL (52 PROVINCIAS ESPAÑOLAS + DETECCIÓN PAÍS)
-    // =========================================================================
-    window.analyzePostalCode = function(isBlur = false) {
-      const cpInput = document.getElementById("dest-cp");
-      const cityInput = document.getElementById("dest-city");
-      const countryInput = document.getElementById("dest-country");
-      const box = document.getElementById("cp-feedback-box");
+      const enviadosCount = borradorRemesa.length;
+      borradorRemesa = [];
+      renderBorradorTable();
 
-      const raw = cpInput.value.trim();
-      if (!raw) {
-        box.classList.add("hidden");
+      banner.className = "status-banner ok";
+      banner.textContent = `Remesa de ${enviadosCount} notificación(es) registrada correctamente en el sistema y notificada a ${ADMIN_EMAIL}.`;
+      cargarMisEnvios();
+    } catch (err) {
+      banner.className = "status-banner err";
+      banner.textContent = "Error al guardar la remesa: " + err.message;
+    }
+  });
+
+  // Cargar historial del usuario actual
+  async function cargarMisEnvios() {
+    if (!currentUser) return;
+    const tbody = document.getElementById("misEnviosBody");
+    try {
+      const q = query(collection(db, "notificaciones"), where("uid", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      const docs = [];
+      snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
+      docs.sort((a, b) => (b.creadoEn?.seconds || 0) - (a.creadoEn?.seconds || 0));
+
+      if (docs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">No tienes notificaciones registradas todavía.</td></tr>`;
         return;
       }
 
-      const isFiveDigits = /^\d{5}$/.test(raw);
-      const prefix = raw.slice(0, 2);
-      const detectedProvince = SPANISH_PROVINCES[prefix];
+      tbody.innerHTML = "";
+      docs.forEach(item => {
+        const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
+        const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} (${item.pais})`;
+        const estadoBadge = item.estado === "tramitado"
+          ? `<span class="pill-state pill-tramitado">Tramitado</span>`
+          : `<span class="pill-state pill-pendiente">Pendiente</span>`;
 
-      if (isFiveDigits && detectedProvince) {
-        if (!cityInput.value.trim() || cityInput.value.trim() === lastAutoDetectedCity) {
-          cityInput.value = detectedProvince;
-        }
-        lastAutoDetectedCity = detectedProvince;
-        countryInput.value = "España";
-        countryInput.classList.remove("border-amber-500", "bg-amber-50");
-        countryInput.classList.add("border-slate-300", "bg-slate-50");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(item.fechaTexto || "")}</td>
+          <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
+          <td>${escapeHtml(item.destinatario || "")}</td>
+          <td>${escapeHtml(item.direccion || "")}</td>
+          <td>${escapeHtml(item.cp || "")}</td>
+          <td>${escapeHtml(item.poblacion || "")}</td>
+          <td>${escapeHtml(provPais)}</td>
+          <td>${estadoBadge}</td>
+          <td><code>${escapeHtml(item.notifical || "—")}</code></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="9" style="color:var(--danger);">Error cargando historial: ${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
 
-        box.className = "rounded-xl p-3 border text-xs flex items-center gap-2 bg-emerald-50 border-emerald-200 text-emerald-900";
-        box.innerHTML = `<strong>Código Postal español reconocido (${prefix}):</strong> Provincia sugerida <strong>${escapeHTML(detectedProvince)}</strong> · País fijado en <strong>España</strong>.`;
-        box.classList.remove("hidden");
-      } else if (raw.length >= 2 && (!/^\d+$/.test(raw) || !detectedProvince || (isBlur && !isFiveDigits))) {
-        if (countryInput.value.trim().toLowerCase() === "españa") {
-          countryInput.value = "";
-        }
-        if (cityInput.value.trim() === lastAutoDetectedCity) {
-          cityInput.value = "";
-        }
-        lastAutoDetectedCity = "";
-        countryInput.classList.remove("border-slate-300", "bg-slate-50");
-        countryInput.classList.add("border-amber-500", "bg-amber-50");
+  document.getElementById("btnRefrescarMisEnvios").addEventListener("click", cargarMisEnvios);
 
-        box.className = "rounded-xl p-3 border text-xs flex items-center gap-2 bg-amber-50 border-amber-300 text-amber-950";
-        box.innerHTML = `<strong>CP no reconocido como código postal español (01–52 de 5 dígitos):</strong> Introduce manualmente la <strong>Ciudad</strong> y el <strong>País de destino</strong>.`;
-        box.classList.remove("hidden");
-      } else {
-        box.classList.add("hidden");
+  // ==========================================
+  // FUNCIONES DE ADMINISTRADOR
+  // ==========================================
+
+  async function cargarEnviosAdmin() {
+    if (!isAdmin) return;
+    const estadoFiltro = document.getElementById("adminFilterEstado").value;
+    const servicioFiltro = document.getElementById("adminFilterServicio").value;
+    const adminMsg = document.getElementById("adminMsg");
+
+    try {
+      const snap = await getDocs(collection(db, "notificaciones"));
+      let lista = [];
+      snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+
+      if (estadoFiltro !== "todos") {
+        lista = lista.filter(x => (x.estado || "pendiente") === estadoFiltro);
       }
-    };
+      if (servicioFiltro !== "TODOS") {
+        lista = lista.filter(x => x.servicio === servicioFiltro);
+      }
 
-    // =========================================================================
-    // PANEL DE USUARIO: BORRADOR DE REMESA Y ENVÍO A FIRESTORE + EMAIL
-    // =========================================================================
-    window.addRecipientToDraft = function(e) {
-      e.preventDefault();
+      lista.sort((a, b) => (a.creadoEn?.seconds || 0) - (b.creadoEn?.seconds || 0));
+      adminRegistrosActuales = lista;
+      renderListadoAdmin();
+    } catch (err) {
+      adminMsg.className = "status-banner err";
+      adminMsg.textContent = "Error al leer notificaciones: " + err.message;
+      adminMsg.classList.remove("hidden");
+    }
+  }
 
-      const nombre = document.getElementById("dest-name").value.trim();
-      const direccion = document.getElementById("dest-address").value.trim();
-      const cp = document.getElementById("dest-cp").value.trim();
-      const ciudad = document.getElementById("dest-city").value.trim();
-      const pais = document.getElementById("dest-country").value.trim() || "España";
+  function renderListadoAdmin() {
+    const tbody = document.getElementById("adminListadoBody");
+    const startRaw = document.getElementById("adminStartNum").value.trim().replace(/\D/g, "");
+    const baseNum = BigInt(startRaw || "62580988");
 
-      if (!nombre || !direccion || !cp || !ciudad || !pais) {
-        showToast("Completa todos los campos del destinatario.", "warning");
+    document.getElementById("adminTotalCount").textContent = adminRegistrosActuales.length;
+    document.getElementById("adminPrintDate").textContent = `Fecha de emisión: ${new Date().toLocaleDateString("es-ES")}`;
+
+    if (adminRegistrosActuales.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">No hay notificaciones que coincidan con el filtro seleccionado.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = "";
+    adminRegistrosActuales.forEach((item, idx) => {
+      const correlativo = (baseNum + BigInt(idx)).toString().padStart(11, "0");
+      const codigoCompleto = `NA${correlativo}`;
+      const codigoVisual = `NA ${correlativo}`;
+      item._codigoAsignado = codigoCompleto;
+
+      const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
+      const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} · <strong>${escapeHtml(item.pais)}</strong>`;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+        <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
+        <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
+        <td>${escapeHtml(item.direccion || "")}</td>
+        <td>${escapeHtml(item.cp || "")}</td>
+        <td>${escapeHtml(item.poblacion || "")}</td>
+        <td>${provPais}</td>
+        <td class="barcode-cell">
+          <svg id="barcode-${idx}"></svg>
+          <div class="barcode-label">${codigoVisual}</div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+
+      try {
+        JsBarcode(`#barcode-${idx}`, codigoCompleto, {
+          format: "CODE128",
+          width: 1.5,
+          height: 36,
+          displayValue: false,
+          margin: 2
+        });
+      } catch (_) {}
+    });
+  }
+
+  document.getElementById("btnAdminRecargar").addEventListener("click", cargarEnviosAdmin);
+  document.getElementById("btnGenerarListado").addEventListener("click", cargarEnviosAdmin);
+  document.getElementById("adminFilterEstado").addEventListener("change", cargarEnviosAdmin);
+  document.getElementById("adminFilterServicio").addEventListener("change", cargarEnviosAdmin);
+  document.getElementById("adminStartNum").addEventListener("input", renderListadoAdmin);
+
+  document.getElementById("btnImprimirListado").addEventListener("click", () => {
+    window.print();
+  });
+
+  document.getElementById("btnMarcarTramitados").addEventListener("click", async () => {
+    if (!isAdmin || adminRegistrosActuales.length === 0) return;
+    if (!confirm(`¿Guardar los ${adminRegistrosActuales.length} códigos NA asignados y marcar estas notificaciones como Tramitadas?`)) return;
+
+    const adminMsg = document.getElementById("adminMsg");
+    try {
+      for (const item of adminRegistrosActuales) {
+        await updateDoc(doc(db, "notificaciones", item.id), {
+          estado: "tramitado",
+          notifical: item._codigoAsignado || ""
+        });
+      }
+      adminMsg.className = "status-banner ok";
+      adminMsg.textContent = `Se han guardado ${adminRegistrosActuales.length} códigos NA y marcado los envíos como tramitados.`;
+      adminMsg.classList.remove("hidden");
+    } catch (err) {
+      adminMsg.className = "status-banner err";
+      adminMsg.textContent = "Error al actualizar registros: " + err.message;
+      adminMsg.classList.remove("hidden");
+    }
+  });
+
+  // Gestión y anulación de cuentas de usuario
+  async function cargarUsuariosAdmin() {
+    if (!isAdmin) return;
+    const tbody = document.getElementById("adminUsuariosBody");
+    try {
+      const snap = await getDocs(collection(db, "usuarios"));
+      const usuarios = [];
+      snap.forEach(d => usuarios.push({ id: d.id, ...d.data() }));
+
+      if (usuarios.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No hay fichas de usuarios registradas todavía.</td></tr>`;
         return;
       }
 
-      draftRecipients.push({ nombre, direccion, cp, ciudad, pais });
-      renderDraftTable();
+      tbody.innerHTML = "";
+      usuarios.forEach(u => {
+        const anulado = Boolean(u.anulado);
+        const estadoHtml = anulado
+          ? `<span class="pill-state pill-anulado">Anulada</span>`
+          : `<span class="pill-state pill-activo">Activa</span>`;
 
-      document.getElementById("dest-name").value = "";
-      document.getElementById("dest-address").value = "";
-      document.getElementById("dest-cp").value = "";
-      document.getElementById("dest-city").value = "";
-      document.getElementById("dest-country").value = "España";
-      document.getElementById("dest-country").className = "w-full px-3.5 py-2.5 text-sm font-semibold border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-700";
-      document.getElementById("cp-feedback-box").classList.add("hidden");
-      lastAutoDetectedCity = "";
-
-      document.getElementById("dest-name").focus();
-      showToast("Destinatario añadido a la remesa actual.");
-    };
-
-    window.removeDraftRecipient = function(index) {
-      draftRecipients.splice(index, 1);
-      renderDraftTable();
-    };
-
-    function renderDraftTable() {
-      const tbody = document.getElementById("draft-tbody");
-      const empty = document.getElementById("draft-empty");
-      document.getElementById("draft-count").textContent = draftRecipients.length;
-
-      if (draftRecipients.length === 0) {
-        tbody.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-
-      empty.classList.add("hidden");
-      tbody.innerHTML = draftRecipients.map((item, idx) => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-4 font-bold text-slate-500">${idx + 1}</td>
-          <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHTML(item.nombre)}</td>
-          <td class="py-2.5 px-4 text-slate-700">${escapeHTML(item.direccion)}</td>
-          <td class="py-2.5 px-4 font-mono font-bold text-slate-800">${escapeHTML(item.cp)}</td>
-          <td class="py-2.5 px-4 text-slate-800">${escapeHTML(item.ciudad)}</td>
-          <td class="py-2.5 px-4 text-slate-700">${escapeHTML(item.pais)}</td>
-          <td class="py-2.5 px-4 text-right">
-            <button type="button" onclick="removeDraftRecipient(${idx})"
-              class="text-xs font-semibold text-red-600 hover:text-red-800 hover:bg-red-50 px-2.5 py-1 rounded-lg transition">
-              Quitar
-            </button>
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(u.nombre || "Sin nombre")}</strong></td>
+          <td>${escapeHtml(u.email || "")}</td>
+          <td>${escapeHtml(u.servicio || "")}</td>
+          <td>${escapeHtml(u.seccion || "")}</td>
+          <td>${estadoHtml}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${anulado
+              ? `<button type="button" class="btn btn-accent btn-sm" data-action="reactivar" data-id="${u.id}">Reactivar</button>`
+              : `<button type="button" class="btn btn-warn btn-sm" data-action="anular" data-id="${u.id}">Anular cuenta</button>`
+            }
+            <button type="button" class="btn btn-danger btn-sm" data-action="borrar" data-id="${u.id}">Eliminar ficha</button>
           </td>
-        </tr>
-      `).join("");
-    }
-
-    window.submitDraftBatchToFirebase = async function() {
-      const servicio = document.getElementById("user-service").value;
-      const seccion = document.getElementById("user-section").value;
-      const solicitante = document.getElementById("user-sender").value.trim();
-
-      if (!servicio || !seccion || !solicitante) {
-        showToast("Debes seleccionar Servicio, Sección y Nombre de quien lo manda.", "error");
-        return;
-      }
-
-      if (draftRecipients.length === 0) {
-        showToast("Añade al menos un destinatario antes de finalizar la remesa.", "warning");
-        return;
-      }
-
-      const btn = document.getElementById("btn-submit-batch");
-      const btnText = document.getElementById("btn-submit-batch-text");
-      btn.disabled = true;
-      btnText.textContent = "Guardando en Firestore y enviando aviso...";
-
-      const fechaRegistro = getTodayDDMMYYYY();
-      const baseTimestamp = Date.now();
-      const savedCopy = [...draftRecipients];
-
-      try {
-        // Comprobar una vez más que la cuenta no haya sido anulada antes de guardar
-        if (!isAdmin) {
-          const checkSnap = await getDoc(doc(db, "usuarios", currentUser.uid));
-          if (checkSnap.exists() && checkSnap.data().anulado === true) {
-            await signOut(auth);
-            showToast("Tu cuenta ha sido anulada por administración.", "error");
-            return;
-          }
-        }
-
-        for (let i = 0; i < savedCopy.length; i++) {
-          const dest = savedCopy[i];
-          await addDoc(collection(db, "notificaciones"), {
-            uid: currentUser.uid,
-            emailUsuario: currentUser.email,
-            servicio,
-            seccion,
-            solicitante,
-            nombre: dest.nombre,
-            direccion: dest.direccion,
-            cp: dest.cp,
-            ciudad: dest.ciudad,
-            pais: dest.pais,
-            fechaRegistro,
-            timestamp: baseTimestamp + i,
-            estado: "pendiente",
-            numeroNotifical: "",
-            codigoCompleto: ""
-          });
-        }
-
-        const listadoTexto = savedCopy.map((d, idx) =>
-          `${idx + 1}. ${d.nombre} | ${d.direccion} | ${d.cp} ${d.ciudad}${isSpainCountry(d.pais) ? "" : " (" + d.pais + ")"}`
-        ).join("\n");
-
-        lastSentReportText = [
-          `NUEVA REMESA DE NOTIFICACIONES ADMINISTRATIVAS - DIPUTACIÓN DE LEÓN`,
-          `Fecha: ${fechaRegistro}`,
-          `Servicio: ${servicio}`,
-          `Sección: ${seccion}`,
-          `Solicitante: ${solicitante} (${currentUser.email})`,
-          `Total envíos registrados: ${savedCopy.length}`,
-          `----------------------------------------------------------------`,
-          listadoTexto
-        ].join("\n");
-
-        let emailNoticeMsg = "Se ha enviado aviso por correo electrónico a arturo.fernandez@dipuleon.es.";
-        try {
-          const resp = await fetch(`https://formsubmit.co/ajax/${ADMIN_EMAIL}`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
-            body: JSON.stringify({
-              _subject: `Nuevos envíos Notificaciones (${servicio} - ${seccion}) - ${savedCopy.length} envíos - ${fechaRegistro}`,
-              _template: "table",
-              _captcha: "false",
-              Fecha: fechaRegistro,
-              Servicio: servicio,
-              Seccion: seccion,
-              Solicitante: solicitante,
-              Usuario_Cuenta: currentUser.email,
-              Total_Envios: String(savedCopy.length),
-              Listado_Destinatarios: listadoTexto
-            })
-          });
-          if (!resp.ok) throw new Error("Fallo en envío web");
-        } catch (mailErr) {
-          emailNoticeMsg = "Los envíos ya están guardados en la nube para el administrador. Si la red bloquea el correo automático, puedes usar el botón de copia rápida para Webmail.";
-        }
-
-        const banner = document.getElementById("batch-sent-banner");
-        document.getElementById("batch-sent-title").textContent =
-          `Remesa de ${savedCopy.length} notificaciones guardada correctamente.`;
-        document.getElementById("batch-sent-desc").textContent = emailNoticeMsg;
-        banner.classList.remove("hidden");
-
-        draftRecipients = [];
-        renderDraftTable();
-        await loadUserNotifications();
-        if (isAdmin) await loadAllAdminNotifications();
-
-        showToast(`Guardados ${savedCopy.length} envíos correctamente.`);
-      } catch (err) {
-        console.error(err);
-        showToast(`Error al guardar en Firestore: ${err.message}`, "error");
-      } finally {
-        btn.disabled = false;
-        btnText.textContent = "Finalizar remesa y enviar";
-      }
-    };
-
-    window.copyLastReportForWebmail = function() {
-      if (!lastSentReportText) return;
-      const ta = document.createElement("textarea");
-      ta.value = lastSentReportText;
-      document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, 99999);
-      try {
-        document.execCommand("copy");
-        showToast(`Resumen copiado. Pégalo en tu correo para ${ADMIN_EMAIL}`);
-      } catch (e) {
-        showToast("No se pudo copiar al portapapeles.", "warning");
-      }
-      document.body.removeChild(ta);
-    };
-
-    // =========================================================================
-    // HISTORIAL PROPIO DEL USUARIO EN CLOUD FIRESTORE
-    // =========================================================================
-    window.loadUserNotifications = async function() {
-      if (!currentUser) return;
-      const tbody = document.getElementById("my-history-tbody");
-      const empty = document.getElementById("my-history-empty");
-
-      try {
-        const q = query(collection(db, "notificaciones"), where("uid", "==", currentUser.uid));
-        const snap = await getDocs(q);
-        const list = [];
-        snap.forEach(docSnap => {
-          list.push({ id: docSnap.id, ...docSnap.data() });
-        });
-
-        list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        userHistoryRecords = list;
-        document.getElementById("my-history-count").textContent = list.length;
-
-        if (list.length === 0) {
-          tbody.innerHTML = "";
-          empty.classList.remove("hidden");
-          return;
-        }
-
-        empty.classList.add("hidden");
-        tbody.innerHTML = list.map(r => {
-          const isDone = r.estado === "tramitado";
-          const statusBadge = isDone
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">Tramitado</span>`
-            : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Pendiente</span>`;
-
-          const naCode = r.codigoCompleto
-            ? `<span class="font-mono font-bold text-xs bg-slate-900 text-amber-300 px-2 py-0.5 rounded">${escapeHTML(r.codigoCompleto)}</span>`
-            : `<span class="text-xs text-slate-400 italic">Pendiente de asignar</span>`;
-
-          const deleteAction = !isDone
-            ? `<button type="button" onclick="deletePendingUserNotification('${r.id}')" class="text-xs font-semibold text-red-600 hover:text-red-800 hover:bg-red-50 px-2 py-1 rounded transition">Eliminar</button>`
-            : `<span class="text-[11px] text-slate-400">—</span>`;
-
-          const paisExtra = isSpainCountry(r.pais) ? "" : ` (${escapeHTML(r.pais)})`;
-
-          return `
-            <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-4 whitespace-nowrap text-xs font-semibold text-slate-600">${escapeHTML(r.fechaRegistro || "")}</td>
-              <td class="py-2.5 px-4">
-                <span class="font-bold text-xs text-slate-900 block">${escapeHTML(r.servicio)}</span>
-                <span class="text-xs text-slate-500">${escapeHTML(r.seccion)}</span>
-              </td>
-              <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHTML(r.nombre)}</td>
-              <td class="py-2.5 px-4 text-xs text-slate-700">${escapeHTML(r.direccion)} · <strong>${escapeHTML(r.cp)}</strong> ${escapeHTML(r.ciudad)}${paisExtra}</td>
-              <td class="py-2.5 px-4 whitespace-nowrap">${statusBadge}</td>
-              <td class="py-2.5 px-4 whitespace-nowrap">${naCode}</td>
-              <td class="py-2.5 px-4 whitespace-nowrap text-right">${deleteAction}</td>
-            </tr>
-          `;
-        }).join("");
-      } catch (err) {
-        console.error(err);
-        showToast("No se pudo cargar el historial del usuario.", "error");
-      }
-    };
-
-    window.deletePendingUserNotification = async function(docId) {
-      try {
-        await deleteDoc(doc(db, "notificaciones", docId));
-        showToast("Envío pendiente eliminado.");
-        await loadUserNotifications();
-        if (isAdmin) await loadAllAdminNotifications();
-      } catch (err) {
-        showToast(`No se pudo eliminar: ${err.message}`, "error");
-      }
-    };
-
-    // =========================================================================
-    // PANEL ADMINISTRADOR 1: LECTURA GLOBAL, ORDENACIÓN Y LISTADO CONJUNTO
-    // =========================================================================
-    window.loadAllAdminNotifications = async function() {
-      if (!isAdmin) return;
-
-      try {
-        const snap = await getDocs(collection(db, "notificaciones"));
-        const all = [];
-        snap.forEach(docSnap => {
-          all.push({ id: docSnap.id, ...docSnap.data() });
-        });
-
-        all.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-        adminAllRecords = all;
-
-        const pendingCount = all.filter(r => r.estado !== "tramitado").length;
-        document.getElementById("admin-pending-badge").textContent = pendingCount;
-
-        const dateSelect = document.getElementById("admin-filter-date");
-        const prevDate = dateSelect.value;
-        const uniqueDates = [...new Set(all.map(r => r.fechaRegistro).filter(Boolean))];
-        dateSelect.innerHTML = `<option value="">Todas las fechas</option>` +
-          uniqueDates.map(d => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join("");
-        if (uniqueDates.includes(prevDate)) dateSelect.value = prevDate;
-
-        adminSelectedIds.clear();
-        all.forEach(r => {
-          if (r.estado !== "tramitado") adminSelectedIds.add(r.id);
-        });
-
-        renderAdminSourceTable();
-      } catch (err) {
-        console.error(err);
-        showToast(`Error al leer los envíos de Firestore: ${err.message}`, "error");
-      }
-    };
-
-    window.renderAdminSourceTable = function() {
-      const statusFilter = document.getElementById("admin-filter-status").value;
-      const dateFilter = document.getElementById("admin-filter-date").value;
-      const serviceFilter = document.getElementById("admin-filter-service").value;
-
-      adminFilteredOrdered = adminAllRecords.filter(r => {
-        if (statusFilter === "pendiente" && r.estado === "tramitado") return false;
-        if (statusFilter === "tramitado" && r.estado !== "tramitado") return false;
-        if (dateFilter && r.fechaRegistro !== dateFilter) return false;
-        if (serviceFilter && r.servicio !== serviceFilter) return false;
-        return true;
+        `;
+        tbody.appendChild(tr);
       });
 
-      const tbody = document.getElementById("admin-source-tbody");
-      const empty = document.getElementById("admin-source-empty");
-
-      document.getElementById("admin-filtered-count").textContent = adminFilteredOrdered.length;
-      updateAdminSelectedCounter();
-
-      if (adminFilteredOrdered.length === 0) {
-        tbody.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-
-      empty.classList.add("hidden");
-      tbody.innerHTML = adminFilteredOrdered.map((r, idx) => {
-        const checked = adminSelectedIds.has(r.id) ? "checked" : "";
-        const isDone = r.estado === "tramitado";
-        const badge = isDone
-          ? `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-900">Tramitado (${escapeHTML(r.codigoCompleto || "")})</span>`
-          : `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-900">Pendiente</span>`;
-
-        const paisStr = isSpainCountry(r.pais) ? "España" : `<strong>${escapeHTML(r.pais)}</strong>`;
-
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 text-center">
-              <input type="checkbox" ${checked} onchange="toggleAdminRowSelection('${r.id}', this.checked)"
-                class="rounded border-slate-300 text-blue-700">
-            </td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">
-              <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="moveAdminRow(${idx}, -1)" ${idx === 0 ? "disabled" : ""}
-                  class="px-1.5 py-0.5 bg-slate-200 hover:bg-slate-300 disabled:opacity-30 rounded text-xs font-bold" title="Subir">↑</button>
-                <button type="button" onclick="moveAdminRow(${idx}, 1)" ${idx === adminFilteredOrdered.length - 1 ? "disabled" : ""}
-                  class="px-1.5 py-0.5 bg-slate-200 hover:bg-slate-300 disabled:opacity-30 rounded text-xs font-bold" title="Bajar">↓</button>
-              </div>
-            </td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-xs font-semibold text-slate-600">${escapeHTML(r.fechaRegistro || "")}</td>
-            <td class="py-2.5 px-3">
-              <span class="font-bold text-xs text-rose-900 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded">${escapeHTML(r.servicio)}</span>
-              <div class="text-xs font-medium text-slate-800 mt-0.5">${escapeHTML(r.seccion)}</div>
-              <div class="text-[11px] text-slate-500">Sol.: ${escapeHTML(r.solicitante)}</div>
-            </td>
-            <td class="py-2.5 px-3">
-              <div class="font-bold text-slate-900">${escapeHTML(r.nombre)}</div>
-              <div class="text-xs text-slate-600">${escapeHTML(r.direccion)}</div>
-            </td>
-            <td class="py-2.5 px-3 text-xs">
-              <span class="font-mono font-bold text-slate-900">${escapeHTML(r.cp)}</span> ${escapeHTML(r.ciudad)}
-              <span class="block text-[11px] text-slate-500">${paisStr}</span>
-            </td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
-          </tr>
-        `;
-      }).join("");
-    };
-
-    window.toggleAdminRowSelection = function(id, checked) {
-      if (checked) adminSelectedIds.add(id);
-      else adminSelectedIds.delete(id);
-      updateAdminSelectedCounter();
-    };
-
-    window.toggleAdminSelectAll = function(cb) {
-      if (cb.checked) {
-        adminFilteredOrdered.forEach(r => adminSelectedIds.add(r.id));
-      } else {
-        adminFilteredOrdered.forEach(r => adminSelectedIds.delete(r.id));
-      }
-      renderAdminSourceTable();
-    };
-
-    function updateAdminSelectedCounter() {
-      const count = adminFilteredOrdered.filter(r => adminSelectedIds.has(r.id)).length;
-      document.getElementById("admin-selected-count").textContent = count;
-    }
-
-    window.moveAdminRow = function(filteredIdx, direction) {
-      const targetIdx = filteredIdx + direction;
-      if (targetIdx < 0 || targetIdx >= adminFilteredOrdered.length) return;
-
-      const itemA = adminFilteredOrdered[filteredIdx];
-      const itemB = adminFilteredOrdered[targetIdx];
-
-      const idxA = adminAllRecords.findIndex(r => r.id === itemA.id);
-      const idxB = adminAllRecords.findIndex(r => r.id === itemB.id);
-      if (idxA !== -1 && idxB !== -1) {
-        [adminAllRecords[idxA], adminAllRecords[idxB]] = [adminAllRecords[idxB], adminAllRecords[idxA]];
-      }
-      renderAdminSourceTable();
-    };
-
-    window.generateConsolidatedOfficialList = function() {
-      const startInput = document.getElementById("admin-start-notifical");
-      const digits = startInput.value.replace(/\D/g, "");
-      if (!digits) {
-        showToast("Introduce un número notifical inicial válido (11 dígitos).", "error");
-        startInput.focus();
-        return;
-      }
-
-      const startSeq = pad11(digits);
-      startInput.value = startSeq;
-
-      const selectedRecords = adminFilteredOrdered.filter(r => adminSelectedIds.has(r.id));
-      if (selectedRecords.length === 0) {
-        showToast("Selecciona al menos un envío en la tabla para generar el listado.", "warning");
-        return;
-      }
-
-      let currentSeq = startSeq;
-      consolidatedBatch = selectedRecords.map((r, index) => {
-        const orderNum = index + 1;
-        const seq11 = currentSeq;
-        const codeRaw = formatNACodeRaw(seq11);
-        const codeDisplay = formatNACodeDisplay(seq11);
-        currentSeq = incrementSequence11(currentSeq);
-
-        return {
-          ...r,
-          orderNum,
-          assignedSeq11: seq11,
-          assignedCodeRaw: codeRaw,
-          assignedCodeDisplay: codeDisplay
-        };
-      });
-
-      const firstCode = consolidatedBatch[0].assignedCodeDisplay;
-      const lastCode = consolidatedBatch[consolidatedBatch.length - 1].assignedCodeDisplay;
-
-      document.getElementById("consolidated-total-label").textContent = consolidatedBatch.length;
-      document.getElementById("consolidated-range-label").textContent =
-        `Numeración correlativa asignada: desde ${firstCode} hasta ${lastCode} (Próximo disponible: ${formatNACodeDisplay(currentSeq)})`;
-
-      const tbody = document.getElementById("consolidated-tbody");
-      tbody.innerHTML = consolidatedBatch.map(item => {
-        const showCountry = !isSpainCountry(item.pais);
-        const countryHtml = showCountry
-          ? ` · <strong class="uppercase text-rose-800">${escapeHTML(item.pais)}</strong>`
-          : "";
-
-        const barcodeSvg = renderCode128Markup(item.assignedCodeRaw, item.assignedCodeDisplay, {
-          barWidth: 1.4,
-          barHeight: 38,
-          fontSize: 11
-        });
-
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 text-center font-extrabold text-base text-slate-900">
-              ${item.orderNum}
-            </td>
-            <td class="py-3 px-4">
-              <div class="font-bold text-slate-950 text-sm">${escapeHTML(item.nombre)}</div>
-              <div class="text-xs text-slate-700 mt-0.5">${escapeHTML(item.direccion)}</div>
-              <div class="text-xs font-semibold text-slate-900 mt-0.5">
-                <span class="font-mono font-bold">${escapeHTML(item.cp)}</span> ${escapeHTML(item.ciudad)}${countryHtml}
-              </div>
-              <div class="text-[11px] text-slate-500 mt-1">
-                Origen: ${escapeHTML(item.servicio)} · ${escapeHTML(item.seccion)} (${escapeHTML(item.solicitante)})
-              </div>
-            </td>
-            <td class="py-3 px-4 text-center">
-              <div class="inline-block border border-slate-300 rounded-lg p-1.5 bg-white">
-                ${barcodeSvg}
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      const commitBtn = document.getElementById("btn-commit-firebase");
-      commitBtn.disabled = false;
-      document.getElementById("btn-commit-firebase-text").textContent =
-        "Guardar numeración y marcar como tramitados en Firebase";
-
-      const resultSec = document.getElementById("consolidated-result-section");
-      resultSec.classList.remove("hidden");
-      resultSec.scrollIntoView({ behavior: "smooth", block: "start" });
-
-      showToast(`Listado conjunto generado con ${consolidatedBatch.length} envíos (${firstCode} a ${lastCode}).`);
-    };
-
-    window.commitConsolidatedNumbersToFirebase = async function() {
-      if (!isAdmin || consolidatedBatch.length === 0) return;
-
-      const btn = document.getElementById("btn-commit-firebase");
-      const btnText = document.getElementById("btn-commit-firebase-text");
-      btn.disabled = true;
-      btnText.textContent = "Actualizando registros en Firebase...";
-
-      try {
-        const batch = writeBatch(db);
-        for (const item of consolidatedBatch) {
-          const ref = doc(db, "notificaciones", item.id);
-          batch.update(ref, {
-            estado: "tramitado",
-            numeroNotifical: item.assignedSeq11,
-            codigoCompleto: item.assignedCodeRaw,
-            fechaTramitacion: getTodayDDMMYYYY()
-          });
-        }
-        await batch.commit();
-
-        const lastItem = consolidatedBatch[consolidatedBatch.length - 1];
-        document.getElementById("admin-start-notifical").value = incrementSequence11(lastItem.assignedSeq11);
-
-        btnText.textContent = "Numeración guardada y tramitada en Firebase";
-        showToast("Todos los envíos han sido marcados como tramitados con su código NA en Firestore.");
-
-        await loadAllAdminNotifications();
-        await loadUserNotifications();
-      } catch (err) {
-        console.error(err);
-        btn.disabled = false;
-        btnText.textContent = "Reintentar guardar en Firebase";
-        showToast(`Error al actualizar Firestore: ${err.message}`, "error");
-      }
-    };
-
-    // =========================================================================
-    // PANEL ADMINISTRADOR 2: GESTIÓN Y ANULACIÓN DE CUENTAS DE USUARIO
-    // =========================================================================
-    window.loadAllRegisteredUsers = async function() {
-      if (!isAdmin) return;
-      const tbody = document.getElementById("admin-users-tbody");
-      const empty = document.getElementById("admin-users-empty");
-
-      try {
-        const snap = await getDocs(collection(db, "usuarios"));
-        const users = [];
-        snap.forEach(docSnap => {
-          users.push({ id: docSnap.id, ...docSnap.data() });
-        });
-
-        users.sort((a, b) => (b.timestampAlta || 0) - (a.timestampAlta || 0));
-        adminUsersList = users;
-        document.getElementById("admin-users-badge").textContent = users.length;
-
-        if (users.length === 0) {
-          tbody.innerHTML = "";
-          empty.classList.remove("hidden");
-          return;
-        }
-
-        empty.classList.add("hidden");
-        tbody.innerHTML = users.map(u => {
-          const isSelfAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL;
-          const isRevoked = u.anulado === true;
-
-          const statusHtml = isRevoked
-            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-900 border border-red-200">Anulada</span>`
-            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">Activa</span>`;
-
-          let actionsHtml = `<span class="text-xs text-slate-400 italic">Cuenta Administrador</span>`;
-          if (!isSelfAdmin) {
-            const toggleBtn = isRevoked
-              ? `<button type="button" onclick="toggleUserRevokeStatus('${u.id}', false)"
-                   class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">
-                   Reactivar cuenta
-                 </button>`
-              : `<button type="button" onclick="toggleUserRevokeStatus('${u.id}', true)"
-                   class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition">
-                   Anular cuenta
-                 </button>`;
-
-            const deleteBtn = `<button type="button" onclick="deleteUserProfileRecord('${u.id}')"
-              class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold rounded-lg transition">
-              Eliminar ficha
-            </button>`;
-
-            actionsHtml = `<div class="inline-flex items-center justify-end gap-1.5">${toggleBtn}${deleteBtn}</div>`;
+      tbody.querySelectorAll("button[data-action]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const action = btn.getAttribute("data-action");
+          if (action === "anular") {
+            if (!confirm("¿Anular esta cuenta de usuario? No podrá volver a entrar ni grabar envíos.")) return;
+            await updateDoc(doc(db, "usuarios", id), { anulado: true });
+          } else if (action === "reactivar") {
+            await updateDoc(doc(db, "usuarios", id), { anulado: false });
+          } else if (action === "borrar") {
+            if (!confirm("¿Eliminar permanentemente esta ficha de usuario de la lista?")) return;
+            await deleteDoc(doc(db, "usuarios", id));
           }
-
-          return `
-            <tr class="${isRevoked ? "bg-red-50/40" : "hover:bg-slate-50"}">
-              <td class="py-3 px-4 font-bold text-slate-900">
-                ${escapeHTML(u.nombreApellidos || "Sin nombre registrado")}
-              </td>
-              <td class="py-3 px-4">
-                <div class="font-mono text-xs font-semibold text-slate-800">${escapeHTML(u.email || "")}</div>
-                <div class="font-mono text-[10px] text-slate-400">UID: ${escapeHTML(u.id)}</div>
-              </td>
-              <td class="py-3 px-4 text-xs font-semibold text-slate-800">${escapeHTML(u.servicio || "—")}</td>
-              <td class="py-3 px-4 text-xs text-slate-700">${escapeHTML(u.seccion || "—")}</td>
-              <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">${escapeHTML(u.fechaAlta || "—")}</td>
-              <td class="py-3 px-4 whitespace-nowrap">${statusHtml}</td>
-              <td class="py-3 px-4 whitespace-nowrap text-right">${actionsHtml}</td>
-            </tr>
-          `;
-        }).join("");
-      } catch (err) {
-        console.error(err);
-        showToast(`No se pudo cargar la lista de usuarios (${err.message}). Revisa las reglas de Firestore para /usuarios.`, "error");
-      }
-    };
-
-    window.toggleUserRevokeStatus = async function(userId, revokeState) {
-      if (!isAdmin) return;
-      try {
-        await updateDoc(doc(db, "usuarios", userId), {
-          anulado: revokeState
+          cargarUsuariosAdmin();
         });
-        showToast(revokeState
-          ? "Cuenta anulada. El usuario ya no podrá iniciar sesión ni enviar notificaciones."
-          : "Cuenta reactivada correctamente.");
-        await loadAllRegisteredUsers();
-      } catch (err) {
-        showToast(`Error al actualizar el estado de la cuenta: ${err.message}`, "error");
-      }
-    };
+      });
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--danger);">Error cargando usuarios: ${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
 
-    window.deleteUserProfileRecord = async function(userId) {
-      if (!isAdmin) return;
-      try {
-        await deleteDoc(doc(db, "usuarios", userId));
-        showToast("Ficha de usuario eliminada de Firestore.");
-        await loadAllRegisteredUsers();
-      } catch (err) {
-        showToast(`Error al eliminar ficha de usuario: ${err.message}`, "error");
-      }
-    };
+  document.getElementById("btnRecargarUsuarios").addEventListener("click", cargarUsuariosAdmin);
 
-    // =========================================================================
-    // IMPRESIÓN EN A4: LISTADO CONJUNTO Y ETIQUETAS ADHESIVAS
-    // =========================================================================
-    window.printConsolidatedDocuments = function(mode) {
-      if (consolidatedBatch.length === 0) {
-        showToast("Primero genera el Listado Conjunto.", "warning");
-        return;
-      }
-
-      document.body.classList.remove("print-mode-official", "print-mode-labels");
-
-      if (mode === "official") {
-        document.body.classList.add("print-mode-official");
-        const firstCode = consolidatedBatch[0].assignedCodeDisplay;
-        const lastCode = consolidatedBatch[consolidatedBatch.length - 1].assignedCodeDisplay;
-        const includeOriginMeta = document.getElementById("toggle-print-service-meta").checked;
-
-        document.getElementById("print-official-date").textContent = getTodayDDMMYYYY();
-        document.getElementById("print-official-total").textContent = consolidatedBatch.length;
-        document.getElementById("print-official-range").textContent =
-          `Rango Notifical: ${firstCode} al ${lastCode}`;
-
-        document.getElementById("print-official-tbody").innerHTML = consolidatedBatch.map(item => {
-          const showCountry = !isSpainCountry(item.pais);
-          const countryText = showCountry ? ` · <strong>${escapeHTML(item.pais.toUpperCase())}</strong>` : "";
-          const originLine = includeOriginMeta
-            ? `<div style="font-size: 7.5pt; color: #475569; margin-top: 2px;">${escapeHTML(item.servicio)} · ${escapeHTML(item.seccion)}</div>`
-            : "";
-
-          const bc = renderCode128Markup(item.assignedCodeRaw, item.assignedCodeDisplay, {
-            barWidth: 1.3,
-            barHeight: 34,
-            fontSize: 10.5
-          });
-
-          return `
-            <tr>
-              <td style="text-align: center; font-weight: 800; font-size: 11pt;">${item.orderNum}</td>
-              <td>
-                <div style="font-weight: 700; font-size: 10pt;">${escapeHTML(item.nombre)}</div>
-                <div>${escapeHTML(item.direccion)}</div>
-                <div style="font-weight: 600;">${escapeHTML(item.cp)} ${escapeHTML(item.ciudad)}${countryText}</div>
-                ${originLine}
-              </td>
-              <td style="text-align: center;">${bc}</td>
-            </tr>
-          `;
-        }).join("");
-
-      } else if (mode === "labels") {
-        document.body.classList.add("print-mode-labels");
-        document.getElementById("print-labels-container").innerHTML = consolidatedBatch.map(item => {
-          const showCountry = !isSpainCountry(item.pais);
-          const countryLabel = showCountry ? ` (${escapeHTML(item.pais.toUpperCase())})` : "";
-          const bc = renderCode128Markup(item.assignedCodeRaw, item.assignedCodeDisplay, {
-            barWidth: 1.5,
-            barHeight: 42,
-            fontSize: 11.5
-          });
-
-          return `
-            <div class="label-card p-3.5 rounded bg-white flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between border-b border-slate-300 pb-1.5 mb-2">
-                  <div class="flex items-center gap-2">
-                    <svg class="w-6 h-6 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                    </svg>
-                    <span class="font-bold text-sm leading-tight text-slate-900">Notificación<br>Administrativa</span>
-                  </div>
-                  <div class="text-right text-[9px] text-slate-600 leading-tight max-w-[135px]">
-                    <span class="font-extrabold text-slate-900 block">Orden #${item.orderNum}</span>
-                    <span class="font-bold uppercase block">${escapeHTML(item.servicio)}</span>
-                    <span>${escapeHTML(item.seccion)}</span>
-                  </div>
-                </div>
-
-                <div class="border border-slate-900 p-2 my-2 flex justify-center items-center bg-white">
-                  ${bc}
-                </div>
-              </div>
-
-              <div class="text-xs text-slate-900 leading-snug pt-1.5 border-t border-dashed border-slate-300">
-                <p class="font-bold uppercase truncate">${escapeHTML(item.nombre)}</p>
-                <p class="truncate">${escapeHTML(item.direccion)}</p>
-                <p class="font-semibold">${escapeHTML(item.cp)} - ${escapeHTML(item.ciudad)}${countryLabel}</p>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      setTimeout(() => window.print(), 150);
-    };
-
-    // Inicializar desplegables de Servicio y Sección al cargar el DOM
-    initServiceSelects();
-  </script>
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+</script>
 </body>
 </html>
