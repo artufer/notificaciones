@@ -82,18 +82,18 @@
   <!-- PANTALLA DE CARGA INICIAL                                             -->
   <!-- ===================================================================== -->
   <div id="loading-screen" class="no-print fixed inset-0 bg-slate-900 text-white z-50 flex flex-col items-center justify-center p-4">
-    <div class="w-12 h-12 border-4 border-slate-600 border-t-amber-400 rounded-full animate-spin mb-4"></div>
+    <div class="w-11 h-11 border-4 border-slate-600 border-t-amber-400 rounded-full animate-spin mb-4"></div>
     <p class="text-sm font-semibold tracking-wide">Conectando con Notificaciones Administrativas...</p>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA DE ACCESO (LOGIN / REGISTRO DE USUARIO)                      -->
+  <!-- PANTALLA DE ACCESO (LOGIN / CREAR CUENTA CON SERVICIO Y SECCIÓN)      -->
   <!-- ===================================================================== -->
   <div id="auth-screen" class="no-print hidden flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-      
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+
       <!-- Cabecera Institucional -->
-      <div class="bg-slate-900 text-white px-6 py-6 border-b-4 border-rose-700">
+      <div class="bg-slate-900 text-white px-6 py-5 border-b-4 border-rose-700">
         <div class="flex items-center gap-3">
           <div class="bg-rose-700 p-2.5 rounded-xl shrink-0">
             <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -107,7 +107,7 @@
         </div>
       </div>
 
-      <!-- Pestañas Login / Crear Cuenta -->
+      <!-- Pestañas Iniciar Sesión / Crear Cuenta -->
       <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
         <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')"
           class="py-3 text-xs sm:text-sm font-bold text-blue-900 border-b-2 border-blue-700 bg-white transition">
@@ -119,12 +119,44 @@
         </button>
       </div>
 
-      <!-- Formulario de Acceso / Registro -->
+      <!-- Formulario de Acceso y Alta -->
       <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
         <div id="auth-alert" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
 
+        <!-- Campos exclusivos de Crear Cuenta Nueva -->
+        <div id="register-profile-fields" class="hidden space-y-3.5 pb-3 border-b border-slate-200">
+          <div>
+            <label for="reg-fullname" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Nombre y Apellidos *
+            </label>
+            <input type="text" id="reg-fullname" placeholder="Ej. Laura Martínez Gómez"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
+          </div>
+
+          <div>
+            <label for="reg-service" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Servicio *
+            </label>
+            <select id="reg-service" onchange="populateSectionDropdown('reg-service', 'reg-section')"
+              class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
+              <option value="">— Seleccione su servicio —</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="reg-section" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Sección *
+            </label>
+            <select id="reg-section"
+              class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
+              <option value="">— Seleccione primero un servicio —</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Correo y Contraseña -->
         <div>
-          <label for="auth-email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          <label for="auth-email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
             Correo Electrónico *
           </label>
           <input type="email" id="auth-email" required autocomplete="email"
@@ -132,22 +164,24 @@
             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
         </div>
 
-        <div>
-          <label for="auth-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-            Contraseña *
-          </label>
-          <input type="password" id="auth-password" required minlength="6" autocomplete="current-password"
-            placeholder="Mínimo 6 caracteres"
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
-        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="password-grid">
+          <div id="password-col" class="sm:col-span-2">
+            <label for="auth-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Contraseña *
+            </label>
+            <input type="password" id="auth-password" required minlength="6" autocomplete="current-password"
+              placeholder="Mínimo 6 caracteres"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
+          </div>
 
-        <div id="auth-confirm-group" class="hidden">
-          <label for="auth-password-confirm" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-            Repetir Contraseña *
-          </label>
-          <input type="password" id="auth-password-confirm" minlength="6" autocomplete="new-password"
-            placeholder="Repite la contraseña"
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
+          <div id="auth-confirm-group" class="hidden">
+            <label for="auth-password-confirm" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Repetir Contraseña *
+            </label>
+            <input type="password" id="auth-password-confirm" minlength="6" autocomplete="new-password"
+              placeholder="Repite contraseña"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-700">
+          </div>
         </div>
 
         <button type="submit" id="auth-submit-btn"
@@ -156,7 +190,7 @@
         </button>
 
         <p id="auth-helper-text" class="text-[11px] text-slate-500 text-center leading-relaxed">
-          ¿Es tu primera vez? Pulsa en <strong>Crear Cuenta Nueva</strong> para registrar tu correo y gestionar tus remesas de notificaciones.
+          ¿Es tu primera vez? Pulsa en <strong>Crear Cuenta Nueva</strong> para registrar tu nombre, servicio y sección.
         </p>
       </form>
     </div>
@@ -170,7 +204,7 @@
     <!-- Barra Superior -->
     <header class="bg-slate-900 text-white shadow-md border-b-4 border-rose-700">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        
+
         <div class="flex items-center gap-3">
           <div class="bg-rose-700 p-2 rounded-xl shrink-0">
             <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -183,7 +217,8 @@
               <span class="text-[11px] font-semibold bg-rose-950 text-rose-200 border border-rose-800 px-2 py-0.5 rounded-full">Diputación de León</span>
             </div>
             <p class="text-xs text-slate-300 mt-0.5">
-              Conectado como: <strong id="header-user-email" class="text-amber-300 font-mono"></strong>
+              Usuario: <strong id="header-user-name" class="text-white"></strong>
+              <span class="text-slate-400">(<span id="header-user-email" class="font-mono text-amber-300"></span>)</span>
               <span id="header-admin-badge" class="hidden ml-2 bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Administrador</span>
             </p>
           </div>
@@ -191,16 +226,22 @@
 
         <!-- Navegación y Cierre de Sesión -->
         <div class="flex flex-wrap items-center gap-2">
-          <nav class="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+          <nav class="flex flex-wrap bg-slate-800 p-1 rounded-xl border border-slate-700 gap-1">
             <button type="button" id="nav-btn-user" onclick="switchAppView('user')"
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow-xs">
-              Mis Envíos y Nueva Remesa
+              Nueva Solicitud y Mis Envíos
             </button>
 
             <button type="button" id="nav-btn-admin" onclick="switchAppView('admin')"
               class="hidden px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
-              <span>Consolidación Diaria y Listado Oficial</span>
-              <span id="admin-pending-badge" class="bg-amber-400 text-slate-950 font-mono text-[11px] px-1.5 py-0.2 rounded-full font-extrabold">0</span>
+              <span>Consolidación y Listado Conjunto</span>
+              <span id="admin-pending-badge" class="bg-amber-400 text-slate-950 font-mono text-[11px] px-1.5 rounded-full font-extrabold">0</span>
+            </button>
+
+            <button type="button" id="nav-btn-users-mgmt" onclick="switchAppView('users-mgmt')"
+              class="hidden px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+              <span>Gestión de Usuarios</span>
+              <span id="admin-users-badge" class="bg-slate-600 text-white font-mono text-[11px] px-1.5 rounded-full font-bold">0</span>
             </button>
           </nav>
 
@@ -213,18 +254,20 @@
     </header>
 
     <!-- =================================================================== -->
-    <!-- VISTA 1: PANEL DE USUARIO (SOLICITANTE DE ENVÍOS)                   -->
+    <!-- VISTA 1: NUEVA SOLICITUD DE ENVÍO Y MIS ENVÍOS (AUTORRELLENADO)     -->
     <!-- =================================================================== -->
     <main id="view-user" class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
 
-      <!-- Paso 1: Datos del Servicio Remitente -->
+      <!-- Paso 1: Identificación del Servicio Remitente (Autorrellenado desde Perfil) -->
       <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-blue-800 text-white text-xs font-bold flex items-center justify-center">1</span>
             <h2 class="text-sm font-bold text-slate-900">Identificación del Servicio Remitente</h2>
           </div>
-          <span class="text-xs text-slate-500">Estos datos se aplicarán a todos los destinatarios de la remesa</span>
+          <span class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            Datos cargados desde tu ficha de usuario (editables si es necesario)
+          </span>
         </div>
 
         <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -232,16 +275,9 @@
             <label for="user-service" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
               Servicio *
             </label>
-            <select id="user-service" required
+            <select id="user-service" required onchange="populateSectionDropdown('user-service', 'user-section')"
               class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
               <option value="">— Seleccione un servicio —</option>
-              <option value="Cooperación">Cooperación</option>
-              <option value="Derechos Sociales">Derechos Sociales</option>
-              <option value="Desarrollo Rural y Medio Ambiente">Desarrollo Rural y Medio Ambiente</option>
-              <option value="Mantenimiento">Mantenimiento</option>
-              <option value="SEPEIS">SEPEIS</option>
-              <option value="Consumo">Consumo</option>
-              <option value="Imprenta">Imprenta</option>
             </select>
           </div>
 
@@ -249,9 +285,10 @@
             <label for="user-section" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
               Sección *
             </label>
-            <input type="text" id="user-section" required
-              placeholder="Ej. Sección de Subvenciones / Secretaría..."
-              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
+            <select id="user-section" required
+              class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
+              <option value="">— Seleccione primero un servicio —</option>
+            </select>
           </div>
 
           <div class="md:col-span-4">
@@ -259,8 +296,8 @@
               Nombre de quien lo manda *
             </label>
             <input type="text" id="user-sender" required
-              placeholder="Ej. Laura Martínez Gómez"
-              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
+              placeholder="Nombre y apellidos"
+              class="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700">
           </div>
         </div>
       </section>
@@ -273,13 +310,13 @@
             <h2 class="text-sm font-bold text-slate-900">Añadir Destinatario a la Remesa</h2>
           </div>
           <span class="text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
-            Detección automática de provincia por los 2 primeros dígitos del CP
+            Detección automática de provincia y país por los 2 primeros dígitos del CP
           </span>
         </div>
 
         <form id="draft-recipient-form" onsubmit="addRecipientToDraft(event)" class="p-5 space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-            
+
             <div class="md:col-span-6">
               <label for="dest-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                 Nombre del Destinatario *
@@ -339,17 +376,17 @@
               Añadir y pedir siguiente
             </button>
 
-            <span class="text-xs text-slate-500">Añade todos tus destinatarios y después pulsa <strong>"Finalizar y guardar remesa"</strong> debajo.</span>
+            <span class="text-xs text-slate-500">Añade todos tus destinatarios y después pulsa <strong>"Finalizar remesa y enviar"</strong> debajo.</span>
           </div>
         </form>
       </section>
 
-      <!-- Paso 3: Borrador de la Remesa Actual (Editable antes de enviar a Firebase) -->
+      <!-- Paso 3: Borrador de la Remesa Actual -->
       <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-bold">Destinatarios preparados en esta remesa (<span id="draft-count" class="text-amber-400">0</span>)</h3>
-            <p class="text-xs text-slate-300">Revisa los datos antes de guardarlos en la nube y notificar al administrador.</p>
+            <p class="text-xs text-slate-300">Revisa los datos antes de guardarlos y notificar a administración.</p>
           </div>
 
           <button type="button" id="btn-submit-batch" onclick="submitDraftBatchToFirebase()"
@@ -357,7 +394,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
             </svg>
-            <span id="btn-submit-batch-text">Finalizar y guardar remesa</span>
+            <span id="btn-submit-batch-text">Finalizar remesa y enviar</span>
           </button>
         </div>
 
@@ -400,7 +437,7 @@
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Mi Historial de Envíos Registrados (<span id="my-history-count">0</span>)</h3>
-            <p class="text-xs text-slate-500">Consulta el estado de tus notificaciones y el código NA asignado por administración.</p>
+            <p class="text-xs text-slate-500">Consulta el estado de tus notificaciones, el código NA asignado o elimina las que aún estén pendientes.</p>
           </div>
           <button type="button" onclick="loadUserNotifications()"
             class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition">
@@ -417,7 +454,8 @@
                 <th class="py-2.5 px-4">Destinatario</th>
                 <th class="py-2.5 px-4">Destino</th>
                 <th class="py-2.5 px-4">Estado</th>
-                <th class="py-2.5 px-4">Código NA Asignado</th>
+                <th class="py-2.5 px-4">Código NA</th>
+                <th class="py-2.5 px-4 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody id="my-history-tbody" class="divide-y divide-slate-200"></tbody>
@@ -430,17 +468,16 @@
     </main>
 
     <!-- =================================================================== -->
-    <!-- VISTA 2: PANEL DE ADMINISTRADOR (arturo.fernandez@dipuleon.es)      -->
+    <!-- VISTA 2: PANEL ADMINISTRADOR - CONSOLIDACIÓN Y LISTADO CONJUNTO     -->
     <!-- =================================================================== -->
     <main id="view-admin" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
 
-      <!-- Cabecera de Control y Configuración del Número Notifical Inicial -->
       <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Panel Exclusivo de Administración</span>
             <h2 class="text-lg font-extrabold text-slate-900">Consolidación Diaria y Listado Oficial de Notificaciones</h2>
-            <p class="text-xs text-slate-500">Agrupa los envíos de todos los servicios, asigna el número notifical correlativo con prefijo NA y genera el listado oficial.</p>
+            <p class="text-xs text-slate-500">Agrupa los envíos de todos los servicios, asigna el número notifical correlativo con prefijo NA y genera el listado conjunto.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -456,7 +493,7 @@
 
         <!-- Filtros y Número Notifical Inicial -->
         <div class="pt-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-          
+
           <div class="md:col-span-3">
             <label for="admin-filter-status" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
               Estado de envíos
@@ -486,13 +523,6 @@
             <select id="admin-filter-service" onchange="renderAdminSourceTable()"
               class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
               <option value="">Todos los servicios</option>
-              <option value="Cooperación">Cooperación</option>
-              <option value="Derechos Sociales">Derechos Sociales</option>
-              <option value="Desarrollo Rural y Medio Ambiente">Desarrollo Rural y Medio Ambiente</option>
-              <option value="Mantenimiento">Mantenimiento</option>
-              <option value="SEPEIS">SEPEIS</option>
-              <option value="Consumo">Consumo</option>
-              <option value="Imprenta">Imprenta</option>
             </select>
           </div>
 
@@ -553,9 +583,7 @@
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- RESULTADO: LISTADO CONJUNTO NUMERADO DEL 1 EN ADELANTE + NA       -->
-      <!-- ================================================================= -->
+      <!-- Resultado: Listado Conjunto Numerado del 1 en Adelante + NA + Code 128 -->
       <section id="consolidated-result-section" class="hidden bg-white rounded-xl shadow-md border-2 border-blue-800 overflow-hidden">
         <div class="bg-slate-900 text-white px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
@@ -591,7 +619,6 @@
           </div>
         </div>
 
-        <!-- Opción para ocultar Servicio/Sección en impresión -->
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <label class="inline-flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
             <input type="checkbox" id="toggle-print-service-meta" checked class="rounded border-slate-300 text-blue-700">
@@ -600,7 +627,6 @@
           <span class="text-slate-500">El país solo se muestra cuando es distinto de España.</span>
         </div>
 
-        <!-- Tabla Oficial Consolidada -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
@@ -612,6 +638,57 @@
             </thead>
             <tbody id="consolidated-tbody" class="divide-y divide-slate-200"></tbody>
           </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 3: PANEL ADMINISTRADOR - GESTIÓN Y ANULACIÓN DE CUENTAS       -->
+    <!-- =================================================================== -->
+    <main id="view-users-mgmt" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Control de Accesos</span>
+            <h2 class="text-lg font-extrabold text-slate-900">Gestión de Usuarios Dados de Alta</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Puedes anular cualquier cuenta creada por error para bloquear su acceso inmediato en la aplicación o eliminar su ficha de perfil.
+            </p>
+          </div>
+
+          <button type="button" onclick="loadAllRegisteredUsers()"
+            class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition self-start sm:self-auto flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Actualizar listado de usuarios
+          </button>
+        </div>
+
+        <div class="bg-amber-50 border-b border-amber-200 px-5 py-3 text-xs text-amber-950">
+          <strong>Nota sobre cuentas anuladas:</strong> Al pulsar <strong>"Anular cuenta"</strong>, el usuario queda bloqueado al instante y no podrá entrar ni grabar envíos. Si deseas borrar también sus credenciales de correo en el motor de autenticación, puedes localizar su correo o UID en <em>Firebase Console &rarr; Authentication &rarr; Usuarios</em>.
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <th class="py-3 px-4">Nombre y Apellidos</th>
+                <th class="py-3 px-4">Correo Electrónico / UID</th>
+                <th class="py-3 px-4">Servicio</th>
+                <th class="py-3 px-4">Sección</th>
+                <th class="py-3 px-4">Fecha de Alta</th>
+                <th class="py-3 px-4">Estado</th>
+                <th class="py-3 px-4 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <div id="admin-users-empty" class="hidden py-10 px-4 text-center text-xs text-slate-500">
+          No hay perfiles de usuario registrados en la colección <code>usuarios</code> todavía.
         </div>
       </section>
 
@@ -672,16 +749,20 @@
       getAuth,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
+      updateProfile,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       collection,
+      doc,
+      setDoc,
+      getDoc,
       addDoc,
       getDocs,
-      doc,
       updateDoc,
+      deleteDoc,
       query,
       where,
       writeBatch
@@ -693,7 +774,7 @@
       authDomain: "notificaciones-oficinas.firebaseapp.com",
       databaseURL: "https://notificaciones-oficinas-default-rtdb.europe-west1.firebasedatabase.app",
       projectId: "notificaciones-oficinas",
-      storageBucket: "notificaciones-oficinas.firebasedatabase.app",
+      storageBucket: "notificaciones-oficinas.firebasestorage.app",
       messagingSenderId: "367571385295",
       appId: "1:367571385295:web:24bd6b72c5de838683b0ba"
     };
@@ -703,6 +784,54 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    // =========================================================================
+    // CATÁLOGO OFICIAL DE SERVICIOS Y SECCIONES DEPENDIENTES
+    // =========================================================================
+    const SERVICES_AND_SECTIONS = {
+      "Derechos Sociales": [
+        "Absentismo",
+        "Ayuda a domicilio",
+        "Consumo",
+        "Cooperación al desarrollo",
+        "Coordinación de CEAS",
+        "Coordinación servicios básicos",
+        "Derechos sociales",
+        "Fiscalización",
+        "Jefatura",
+        "Sección de coordinación",
+        "Sección de dependencia",
+        "Sección de programas",
+        "Sección de programas - Adicciones",
+        "Sección de programas - EDIS",
+        "Sección de programas - Familia EAF",
+        "Sección de programas - Mujer",
+        "Teleasistencia"
+      ],
+      "Desarrollo Rural": [
+        "Acción formativa Monte San Isidro",
+        "Desarrollo agro-pecuario gral",
+        "Medio ambiente",
+        "Monte San Isidro",
+        "Parque Monte San Isidro",
+        "Tratamiento de residuos"
+      ],
+      "Cooperación": [
+        "Cooperación"
+      ],
+      "Imprenta": [
+        "Imprenta"
+      ],
+      "Asuntos Generales": [
+        "Mantenimiento"
+      ],
+      "Centros de Atención Especializada": [
+        "Centro de atención especializada"
+      ],
+      "SEPEIS": [
+        "SEPEIS"
+      ]
+    };
 
     // Tabla de las 52 provincias y ciudades autónomas españolas (01 a 52)
     const SPANISH_PROVINCES = {
@@ -762,6 +891,7 @@
 
     // Estado de la aplicación
     let currentUser = null;
+    let currentUserProfile = null;
     let isAdmin = false;
     let authMode = "login";
     let draftRecipients = [];
@@ -772,6 +902,48 @@
     let adminFilteredOrdered = [];
     let adminSelectedIds = new Set();
     let consolidatedBatch = [];
+    let adminUsersList = [];
+
+    // =========================================================================
+    // INICIALIZACIÓN DE DESPLEGABLES DE SERVICIO Y SECCIÓN
+    // =========================================================================
+    function initServiceSelects() {
+      const serviceNames = Object.keys(SERVICES_AND_SECTIONS);
+      const selectIds = ["reg-service", "user-service", "admin-filter-service"];
+
+      selectIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const firstOpt = el.options[0] ? el.options[0].outerHTML : '<option value="">— Seleccione —</option>';
+        el.innerHTML = firstOpt + serviceNames.map(srv =>
+          `<option value="${escapeHTML(srv)}">${escapeHTML(srv)}</option>`
+        ).join("");
+      });
+    }
+
+    window.populateSectionDropdown = function(serviceSelectId, sectionSelectId, preselectedSection = "") {
+      const srvEl = document.getElementById(serviceSelectId);
+      const secEl = document.getElementById(sectionSelectId);
+      if (!srvEl || !secEl) return;
+
+      const selectedService = srvEl.value;
+      const sections = SERVICES_AND_SECTIONS[selectedService] || [];
+
+      if (!selectedService || sections.length === 0) {
+        secEl.innerHTML = `<option value="">— Seleccione primero un servicio —</option>`;
+        return;
+      }
+
+      secEl.innerHTML = `<option value="">— Seleccione una sección —</option>` +
+        sections.map(sec => `<option value="${escapeHTML(sec)}">${escapeHTML(sec)}</option>`).join("");
+
+      if (preselectedSection && sections.includes(preselectedSection)) {
+        secEl.value = preselectedSection;
+      } else if (sections.length === 1) {
+        // Si el servicio solo tiene una sección asociada (ej. Imprenta, SEPEIS, Cooperación...), seleccionarla automáticamente
+        secEl.value = sections[0];
+      }
+    };
 
     // =========================================================================
     // UTILIDADES GENERALES Y FECHAS DD/MM/AAAA
@@ -928,34 +1100,54 @@
     }
 
     // =========================================================================
-    // AUTENTICACIÓN (LOGIN / REGISTRO / LOGOUT)
+    // AUTENTICACIÓN, REGISTRO DE PERFIL Y VALIDACIÓN DE CUENTA ANULADA
     // =========================================================================
     window.switchAuthTab = function(mode) {
       authMode = mode;
       const tabLogin = document.getElementById("auth-tab-login");
       const tabReg = document.getElementById("auth-tab-register");
+      const regFields = document.getElementById("register-profile-fields");
       const confirmGroup = document.getElementById("auth-confirm-group");
-      const confirmInput = document.getElementById("auth-password-confirm");
+      const passwordCol = document.getElementById("password-col");
       const submitBtn = document.getElementById("auth-submit-btn");
       const helper = document.getElementById("auth-helper-text");
       const alertBox = document.getElementById("auth-alert");
+
+      const fullNameInput = document.getElementById("reg-fullname");
+      const serviceSelect = document.getElementById("reg-service");
+      const sectionSelect = document.getElementById("reg-section");
+      const confirmInput = document.getElementById("auth-password-confirm");
 
       alertBox.classList.add("hidden");
 
       if (mode === "login") {
         tabLogin.className = "py-3 text-xs sm:text-sm font-bold text-blue-900 border-b-2 border-blue-700 bg-white transition";
         tabReg.className = "py-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition";
+        regFields.classList.add("hidden");
         confirmGroup.classList.add("hidden");
+        passwordCol.className = "sm:col-span-2";
+
+        fullNameInput.required = false;
+        serviceSelect.required = false;
+        sectionSelect.required = false;
         confirmInput.required = false;
+
         submitBtn.textContent = "Entrar en la aplicación";
-        helper.innerHTML = '¿Es tu primera vez? Pulsa en <strong>Crear Cuenta Nueva</strong> para registrar tu correo.';
+        helper.innerHTML = '¿Es tu primera vez? Pulsa en <strong>Crear Cuenta Nueva</strong> para registrar tu nombre, servicio y sección.';
       } else {
         tabReg.className = "py-3 text-xs sm:text-sm font-bold text-blue-900 border-b-2 border-blue-700 bg-white transition";
         tabLogin.className = "py-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition";
+        regFields.classList.remove("hidden");
         confirmGroup.classList.remove("hidden");
+        passwordCol.className = "sm:col-span-1";
+
+        fullNameInput.required = true;
+        serviceSelect.required = true;
+        sectionSelect.required = true;
         confirmInput.required = true;
+
         submitBtn.textContent = "Crear mi cuenta y entrar";
-        helper.innerHTML = 'Usa tu correo electrónico y una contraseña de al menos 6 caracteres.';
+        helper.innerHTML = 'Tus datos de nombre, servicio y sección quedarán guardados para rellenarse automáticamente cada vez que entres.';
       }
     };
 
@@ -981,7 +1173,7 @@
         case "auth/invalid-email":
           return "El formato del correo electrónico no es válido.";
         case "auth/unauthorized-domain":
-          return "Dominio no autorizado en Firebase. Si estás en GitHub Pages o en local, añade este dominio en Firebase Console -> Authentication -> Configuración -> Dominios autorizados.";
+          return "Dominio no autorizado en Firebase. Añade este dominio en Firebase Console -> Authentication -> Configuración -> Dominios autorizados.";
         case "auth/network-request-failed":
           return "Error de conexión con Firebase. Comprueba tu conexión a Internet.";
         default:
@@ -995,8 +1187,20 @@
       const password = document.getElementById("auth-password").value;
       const btn = document.getElementById("auth-submit-btn");
 
+      let nombreApellidos = "";
+      let servicio = "";
+      let seccion = "";
+
       if (authMode === "register") {
+        nombreApellidos = document.getElementById("reg-fullname").value.trim();
+        servicio = document.getElementById("reg-service").value;
+        seccion = document.getElementById("reg-section").value;
         const confirm = document.getElementById("auth-password-confirm").value;
+
+        if (!nombreApellidos || !servicio || !seccion) {
+          showAuthAlert("Debes rellenar Nombre y apellidos, Servicio y Sección.");
+          return;
+        }
         if (password !== confirm) {
           showAuthAlert("Las contraseñas no coinciden.");
           return;
@@ -1011,8 +1215,33 @@
         if (authMode === "login") {
           await signInWithEmailAndPassword(auth, email, password);
         } else {
-          await createUserWithEmailAndPassword(auth, email, password);
-          showToast("Cuenta creada correctamente.");
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const newUser = cred.user;
+
+          // Guardar respaldo estructurado en displayName de Firebase Auth
+          const packedDisplayName = `${nombreApellidos} | ${servicio} | ${seccion}`;
+          try {
+            await updateProfile(newUser, { displayName: packedDisplayName });
+          } catch (profErr) {
+            console.warn("No se pudo actualizar displayName:", profErr);
+          }
+
+          // Guardar perfil completo en Firestore colección 'usuarios/{uid}'
+          const profileData = {
+            uid: newUser.uid,
+            email: newUser.email.toLowerCase(),
+            nombreApellidos,
+            servicio,
+            seccion,
+            fechaAlta: getTodayDDMMYYYY(),
+            timestampAlta: Date.now(),
+            anulado: false
+          };
+
+          await setDoc(doc(db, "usuarios", newUser.uid), profileData);
+          currentUserProfile = profileData;
+          applyUserProfileToForm(profileData);
+          showToast("Cuenta creada y perfil guardado correctamente.");
         }
       } catch (err) {
         showAuthAlert(translateFirebaseAuthError(err.code));
@@ -1025,6 +1254,7 @@
     window.handleLogout = async function() {
       try {
         await signOut(auth);
+        currentUserProfile = null;
         draftRecipients = [];
         consolidatedBatch = [];
         document.getElementById("consolidated-result-section").classList.add("hidden");
@@ -1034,11 +1264,54 @@
       }
     };
 
+    function parseFallbackDisplayName(user) {
+      const raw = user.displayName || "";
+      const parts = raw.split("|").map(s => s.trim());
+      if (parts.length === 3) {
+        return {
+          uid: user.uid,
+          email: user.email,
+          nombreApellidos: parts[0],
+          servicio: parts[1],
+          seccion: parts[2],
+          anulado: false
+        };
+      }
+      return {
+        uid: user.uid,
+        email: user.email,
+        nombreApellidos: user.displayName || "",
+        servicio: "",
+        seccion: "",
+        anulado: false
+      };
+    }
+
+    function applyUserProfileToForm(profile) {
+      if (!profile) return;
+      const headerNameEl = document.getElementById("header-user-name");
+      if (headerNameEl) {
+        headerNameEl.textContent = profile.nombreApellidos || profile.email;
+      }
+
+      const srvSelect = document.getElementById("user-service");
+      const senderInput = document.getElementById("user-sender");
+
+      if (profile.servicio && SERVICES_AND_SECTIONS[profile.servicio]) {
+        srvSelect.value = profile.servicio;
+        populateSectionDropdown("user-service", "user-section", profile.seccion || "");
+      }
+      if (profile.nombreApellidos) {
+        senderInput.value = profile.nombreApellidos;
+      }
+    }
+
     onAuthStateChanged(auth, async (user) => {
       document.getElementById("loading-screen").classList.add("hidden");
 
       if (!user) {
         currentUser = null;
+        currentUserProfile = null;
         isAdmin = false;
         document.getElementById("main-app").classList.add("hidden");
         document.getElementById("auth-screen").classList.remove("hidden");
@@ -1048,22 +1321,67 @@
       currentUser = user;
       isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL;
 
+      // Cargar ficha del usuario desde Firestore 'usuarios/{uid}'
+      let profile = null;
+      try {
+        const userDocRef = doc(db, "usuarios", user.uid);
+        const userSnap = await getDoc(userDocRef);
+        if (userSnap.exists()) {
+          profile = { uid: user.uid, ...userSnap.data() };
+        } else {
+          profile = parseFallbackDisplayName(user);
+          // Si es una cuenta antigua o el administrador sin ficha aún, crear documento base si no está anulada
+          await setDoc(userDocRef, {
+            uid: user.uid,
+            email: (user.email || "").toLowerCase(),
+            nombreApellidos: profile.nombreApellidos || (isAdmin ? "Arturo Fernández (Administrador)" : ""),
+            servicio: profile.servicio || "",
+            seccion: profile.seccion || "",
+            fechaAlta: getTodayDDMMYYYY(),
+            timestampAlta: Date.now(),
+            anulado: false
+          }, { merge: true });
+        }
+      } catch (err) {
+        console.warn("Error leyendo perfil de usuario en Firestore:", err);
+        profile = parseFallbackDisplayName(user);
+      }
+
+      // Verificar si la cuenta ha sido anulada por el administrador
+      if (profile && profile.anulado === true && !isAdmin) {
+        await signOut(auth);
+        currentUser = null;
+        currentUserProfile = null;
+        document.getElementById("main-app").classList.add("hidden");
+        document.getElementById("auth-screen").classList.remove("hidden");
+        switchAuthTab("login");
+        showAuthAlert("Esta cuenta ha sido anulada por el administrador. Contacta con arturo.fernandez@dipuleon.es si se trata de un error.");
+        return;
+      }
+
+      currentUserProfile = profile;
+
       document.getElementById("auth-screen").classList.add("hidden");
       document.getElementById("main-app").classList.remove("hidden");
       document.getElementById("header-user-email").textContent = user.email;
+      applyUserProfileToForm(profile);
 
       const adminBadge = document.getElementById("header-admin-badge");
       const navAdminBtn = document.getElementById("nav-btn-admin");
+      const navUsersMgmtBtn = document.getElementById("nav-btn-users-mgmt");
 
       if (isAdmin) {
         adminBadge.classList.remove("hidden");
         navAdminBtn.classList.remove("hidden");
+        navUsersMgmtBtn.classList.remove("hidden");
         switchAppView("admin");
         await loadAllAdminNotifications();
+        await loadAllRegisteredUsers();
         await loadUserNotifications();
       } else {
         adminBadge.classList.add("hidden");
         navAdminBtn.classList.add("hidden");
+        navUsersMgmtBtn.classList.add("hidden");
         switchAppView("user");
         await loadUserNotifications();
       }
@@ -1072,21 +1390,32 @@
     window.switchAppView = function(view) {
       const vUser = document.getElementById("view-user");
       const vAdmin = document.getElementById("view-admin");
+      const vUsersMgmt = document.getElementById("view-users-mgmt");
+
       const bUser = document.getElementById("nav-btn-user");
       const bAdmin = document.getElementById("nav-btn-admin");
+      const bUsersMgmt = document.getElementById("nav-btn-users-mgmt");
+
+      vUser.classList.add("hidden");
+      vAdmin.classList.add("hidden");
+      vUsersMgmt.classList.add("hidden");
+
+      bUser.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white";
+      if (isAdmin) {
+        bAdmin.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5";
+        bUsersMgmt.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5";
+      }
 
       if (view === "admin" && isAdmin) {
-        vUser.classList.add("hidden");
         vAdmin.classList.remove("hidden");
         bAdmin.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-rose-700 text-white shadow-xs flex items-center gap-1.5";
-        bUser.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white";
+      } else if (view === "users-mgmt" && isAdmin) {
+        vUsersMgmt.classList.remove("hidden");
+        bUsersMgmt.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-rose-700 text-white shadow-xs flex items-center gap-1.5";
+        loadAllRegisteredUsers();
       } else {
-        vAdmin.classList.add("hidden");
         vUser.classList.remove("hidden");
         bUser.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow-xs";
-        if (isAdmin) {
-          bAdmin.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5";
-        }
       }
     };
 
@@ -1160,7 +1489,6 @@
       draftRecipients.push({ nombre, direccion, cp, ciudad, pais });
       renderDraftTable();
 
-      // Limpiar campos del destinatario manteniendo el servicio/sección/solicitante
       document.getElementById("dest-name").value = "";
       document.getElementById("dest-address").value = "";
       document.getElementById("dest-cp").value = "";
@@ -1211,11 +1539,11 @@
 
     window.submitDraftBatchToFirebase = async function() {
       const servicio = document.getElementById("user-service").value;
-      const seccion = document.getElementById("user-section").value.trim();
+      const seccion = document.getElementById("user-section").value;
       const solicitante = document.getElementById("user-sender").value.trim();
 
       if (!servicio || !seccion || !solicitante) {
-        showToast("Debes seleccionar Servicio y rellenar Sección y Nombre de quien lo manda.", "error");
+        showToast("Debes seleccionar Servicio, Sección y Nombre de quien lo manda.", "error");
         return;
       }
 
@@ -1234,7 +1562,16 @@
       const savedCopy = [...draftRecipients];
 
       try {
-        // Guardar cada destinatario como documento en la colección 'notificaciones'
+        // Comprobar una vez más que la cuenta no haya sido anulada antes de guardar
+        if (!isAdmin) {
+          const checkSnap = await getDoc(doc(db, "usuarios", currentUser.uid));
+          if (checkSnap.exists() && checkSnap.data().anulado === true) {
+            await signOut(auth);
+            showToast("Tu cuenta ha sido anulada por administración.", "error");
+            return;
+          }
+        }
+
         for (let i = 0; i < savedCopy.length; i++) {
           const dest = savedCopy[i];
           await addDoc(collection(db, "notificaciones"), {
@@ -1256,7 +1593,6 @@
           });
         }
 
-        // Construir texto de resumen para el correo a arturo.fernandez@dipuleon.es
         const listadoTexto = savedCopy.map((d, idx) =>
           `${idx + 1}. ${d.nombre} | ${d.direccion} | ${d.cp} ${d.ciudad}${isSpainCountry(d.pais) ? "" : " (" + d.pais + ")"}`
         ).join("\n");
@@ -1272,7 +1608,6 @@
           listadoTexto
         ].join("\n");
 
-        // Enviar notificación por correo a arturo.fernandez@dipuleon.es via FormSubmit
         let emailNoticeMsg = "Se ha enviado aviso por correo electrónico a arturo.fernandez@dipuleon.es.";
         try {
           const resp = await fetch(`https://formsubmit.co/ajax/${ADMIN_EMAIL}`, {
@@ -1282,7 +1617,7 @@
               "Accept": "application/json"
             },
             body: JSON.stringify({
-              _subject: `Nuevos envíos Notificaciones (${servicio}) - ${savedCopy.length} destinatarios - ${fechaRegistro}`,
+              _subject: `Nuevos envíos Notificaciones (${servicio} - ${seccion}) - ${savedCopy.length} envíos - ${fechaRegistro}`,
               _template: "table",
               _captcha: "false",
               Fecha: fechaRegistro,
@@ -1296,29 +1631,27 @@
           });
           if (!resp.ok) throw new Error("Fallo en envío web");
         } catch (mailErr) {
-          emailNoticeMsg = "Los envíos ya están guardados en la nube para el administrador. Si tu red bloquea el correo automático, puedes usar el botón de copia rápida para Webmail.";
+          emailNoticeMsg = "Los envíos ya están guardados en la nube para el administrador. Si la red bloquea el correo automático, puedes usar el botón de copia rápida para Webmail.";
         }
 
-        // Mostrar banner de confirmación
         const banner = document.getElementById("batch-sent-banner");
         document.getElementById("batch-sent-title").textContent =
-          `¡Remesa de ${savedCopy.length} notificaciones guardada correctamente!`;
+          `Remesa de ${savedCopy.length} notificaciones guardada correctamente.`;
         document.getElementById("batch-sent-desc").textContent = emailNoticeMsg;
         banner.classList.remove("hidden");
 
-        // Vaciar borrador y recargar historial
         draftRecipients = [];
         renderDraftTable();
         await loadUserNotifications();
         if (isAdmin) await loadAllAdminNotifications();
 
-        showToast(`Guardados ${savedCopy.length} envíos en Firebase.`);
+        showToast(`Guardados ${savedCopy.length} envíos correctamente.`);
       } catch (err) {
         console.error(err);
         showToast(`Error al guardar en Firestore: ${err.message}`, "error");
       } finally {
         btn.disabled = false;
-        btnText.textContent = "Finalizar y guardar remesa";
+        btnText.textContent = "Finalizar remesa y enviar";
       }
     };
 
@@ -1354,7 +1687,6 @@
           list.push({ id: docSnap.id, ...docSnap.data() });
         });
 
-        // Ordenar por fecha/timestamp descendente
         list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
         userHistoryRecords = list;
         document.getElementById("my-history-count").textContent = list.length;
@@ -1369,12 +1701,16 @@
         tbody.innerHTML = list.map(r => {
           const isDone = r.estado === "tramitado";
           const statusBadge = isDone
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">Procesado</span>`
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">Tramitado</span>`
             : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Pendiente</span>`;
 
           const naCode = r.codigoCompleto
             ? `<span class="font-mono font-bold text-xs bg-slate-900 text-amber-300 px-2 py-0.5 rounded">${escapeHTML(r.codigoCompleto)}</span>`
             : `<span class="text-xs text-slate-400 italic">Pendiente de asignar</span>`;
+
+          const deleteAction = !isDone
+            ? `<button type="button" onclick="deletePendingUserNotification('${r.id}')" class="text-xs font-semibold text-red-600 hover:text-red-800 hover:bg-red-50 px-2 py-1 rounded transition">Eliminar</button>`
+            : `<span class="text-[11px] text-slate-400">—</span>`;
 
           const paisExtra = isSpainCountry(r.pais) ? "" : ` (${escapeHTML(r.pais)})`;
 
@@ -1389,6 +1725,7 @@
               <td class="py-2.5 px-4 text-xs text-slate-700">${escapeHTML(r.direccion)} · <strong>${escapeHTML(r.cp)}</strong> ${escapeHTML(r.ciudad)}${paisExtra}</td>
               <td class="py-2.5 px-4 whitespace-nowrap">${statusBadge}</td>
               <td class="py-2.5 px-4 whitespace-nowrap">${naCode}</td>
+              <td class="py-2.5 px-4 whitespace-nowrap text-right">${deleteAction}</td>
             </tr>
           `;
         }).join("");
@@ -1398,8 +1735,19 @@
       }
     };
 
+    window.deletePendingUserNotification = async function(docId) {
+      try {
+        await deleteDoc(doc(db, "notificaciones", docId));
+        showToast("Envío pendiente eliminado.");
+        await loadUserNotifications();
+        if (isAdmin) await loadAllAdminNotifications();
+      } catch (err) {
+        showToast(`No se pudo eliminar: ${err.message}`, "error");
+      }
+    };
+
     // =========================================================================
-    // PANEL DE ADMINISTRADOR: LECTURA GLOBAL, ORDENACIÓN Y LISTADO CONJUNTO
+    // PANEL ADMINISTRADOR 1: LECTURA GLOBAL, ORDENACIÓN Y LISTADO CONJUNTO
     // =========================================================================
     window.loadAllAdminNotifications = async function() {
       if (!isAdmin) return;
@@ -1411,14 +1759,12 @@
           all.push({ id: docSnap.id, ...docSnap.data() });
         });
 
-        // Ordenar cronológicamente ascendente para consolidación diaria
         all.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
         adminAllRecords = all;
 
         const pendingCount = all.filter(r => r.estado !== "tramitado").length;
         document.getElementById("admin-pending-badge").textContent = pendingCount;
 
-        // Poblar selector de fechas DD/MM/AAAA
         const dateSelect = document.getElementById("admin-filter-date");
         const prevDate = dateSelect.value;
         const uniqueDates = [...new Set(all.map(r => r.fechaRegistro).filter(Boolean))];
@@ -1426,7 +1772,6 @@
           uniqueDates.map(d => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join("");
         if (uniqueDates.includes(prevDate)) dateSelect.value = prevDate;
 
-        // Marcar por defecto todos los pendientes
         adminSelectedIds.clear();
         all.forEach(r => {
           if (r.estado !== "tramitado") adminSelectedIds.add(r.id);
@@ -1543,9 +1888,6 @@
       renderAdminSourceTable();
     };
 
-    // =========================================================================
-    // GENERACIÓN DEL LISTADO CONJUNTO NUMERADO DEL 1 EN ADELANTE + NA
-    // =========================================================================
     window.generateConsolidatedOfficialList = function() {
       const startInput = document.getElementById("admin-start-notifical");
       const digits = startInput.value.replace(/\D/g, "");
@@ -1658,7 +2000,6 @@
         }
         await batch.commit();
 
-        // Actualizar input inicial al siguiente libre
         const lastItem = consolidatedBatch[consolidatedBatch.length - 1];
         document.getElementById("admin-start-notifical").value = incrementSequence11(lastItem.assignedSeq11);
 
@@ -1672,6 +2013,109 @@
         btn.disabled = false;
         btnText.textContent = "Reintentar guardar en Firebase";
         showToast(`Error al actualizar Firestore: ${err.message}`, "error");
+      }
+    };
+
+    // =========================================================================
+    // PANEL ADMINISTRADOR 2: GESTIÓN Y ANULACIÓN DE CUENTAS DE USUARIO
+    // =========================================================================
+    window.loadAllRegisteredUsers = async function() {
+      if (!isAdmin) return;
+      const tbody = document.getElementById("admin-users-tbody");
+      const empty = document.getElementById("admin-users-empty");
+
+      try {
+        const snap = await getDocs(collection(db, "usuarios"));
+        const users = [];
+        snap.forEach(docSnap => {
+          users.push({ id: docSnap.id, ...docSnap.data() });
+        });
+
+        users.sort((a, b) => (b.timestampAlta || 0) - (a.timestampAlta || 0));
+        adminUsersList = users;
+        document.getElementById("admin-users-badge").textContent = users.length;
+
+        if (users.length === 0) {
+          tbody.innerHTML = "";
+          empty.classList.remove("hidden");
+          return;
+        }
+
+        empty.classList.add("hidden");
+        tbody.innerHTML = users.map(u => {
+          const isSelfAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL;
+          const isRevoked = u.anulado === true;
+
+          const statusHtml = isRevoked
+            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-900 border border-red-200">Anulada</span>`
+            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">Activa</span>`;
+
+          let actionsHtml = `<span class="text-xs text-slate-400 italic">Cuenta Administrador</span>`;
+          if (!isSelfAdmin) {
+            const toggleBtn = isRevoked
+              ? `<button type="button" onclick="toggleUserRevokeStatus('${u.id}', false)"
+                   class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">
+                   Reactivar cuenta
+                 </button>`
+              : `<button type="button" onclick="toggleUserRevokeStatus('${u.id}', true)"
+                   class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition">
+                   Anular cuenta
+                 </button>`;
+
+            const deleteBtn = `<button type="button" onclick="deleteUserProfileRecord('${u.id}')"
+              class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold rounded-lg transition">
+              Eliminar ficha
+            </button>`;
+
+            actionsHtml = `<div class="inline-flex items-center justify-end gap-1.5">${toggleBtn}${deleteBtn}</div>`;
+          }
+
+          return `
+            <tr class="${isRevoked ? "bg-red-50/40" : "hover:bg-slate-50"}">
+              <td class="py-3 px-4 font-bold text-slate-900">
+                ${escapeHTML(u.nombreApellidos || "Sin nombre registrado")}
+              </td>
+              <td class="py-3 px-4">
+                <div class="font-mono text-xs font-semibold text-slate-800">${escapeHTML(u.email || "")}</div>
+                <div class="font-mono text-[10px] text-slate-400">UID: ${escapeHTML(u.id)}</div>
+              </td>
+              <td class="py-3 px-4 text-xs font-semibold text-slate-800">${escapeHTML(u.servicio || "—")}</td>
+              <td class="py-3 px-4 text-xs text-slate-700">${escapeHTML(u.seccion || "—")}</td>
+              <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">${escapeHTML(u.fechaAlta || "—")}</td>
+              <td class="py-3 px-4 whitespace-nowrap">${statusHtml}</td>
+              <td class="py-3 px-4 whitespace-nowrap text-right">${actionsHtml}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        console.error(err);
+        showToast(`No se pudo cargar la lista de usuarios (${err.message}). Revisa las reglas de Firestore para /usuarios.`, "error");
+      }
+    };
+
+    window.toggleUserRevokeStatus = async function(userId, revokeState) {
+      if (!isAdmin) return;
+      try {
+        await updateDoc(doc(db, "usuarios", userId), {
+          anulado: revokeState
+        });
+        showToast(revokeState
+          ? "Cuenta anulada. El usuario ya no podrá iniciar sesión ni enviar notificaciones."
+          : "Cuenta reactivada correctamente.");
+        await loadAllRegisteredUsers();
+      } catch (err) {
+        showToast(`Error al actualizar el estado de la cuenta: ${err.message}`, "error");
+      }
+    };
+
+    window.deleteUserProfileRecord = async function(userId) {
+      if (!isAdmin) return;
+      try {
+        await deleteDoc(doc(db, "usuarios", userId));
+        showToast("Ficha de usuario eliminada de Firestore.");
+        await loadAllRegisteredUsers();
+      } catch (err) {
+        showToast(`Error al eliminar ficha de usuario: ${err.message}`, "error");
       }
     };
 
@@ -1769,6 +2213,9 @@
 
       setTimeout(() => window.print(), 150);
     };
+
+    // Inicializar desplegables de Servicio y Sección al cargar el DOM
+    initServiceSelects();
   </script>
 </body>
 </html>
