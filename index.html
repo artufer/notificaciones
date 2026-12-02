@@ -167,7 +167,6 @@
       gap: 14px;
     }
 
-    /* Fila específica: CP (estrecho) + Población (amplio) + Provincia (compacto) + País (compacto) */
     .grid-address-bottom {
       display: grid;
       grid-template-columns: 140px 1.6fr 1fr 145px;
@@ -461,7 +460,7 @@
       <div class="card">
         <div class="card-header">
           <h2><span class="step-pill">1</span> Identificación del Servicio Remitente</h2>
-          <span style="font-size:0.82rem; color:var(--muted);">Estos datos se aplicarán a todos los destinatarios de la remesa</span>
+          <button type="button" id="btnGuardarPerfilRemitente" class="btn btn-outline btn-sm">Guardar estos datos en mi perfil</button>
         </div>
         <div class="grid-3">
           <div class="field">
@@ -477,6 +476,7 @@
             <input type="text" id="solNombre" required placeholder="Nombre y apellidos" />
           </div>
         </div>
+        <div id="perfilAviso" class="status-banner hidden"></div>
       </div>
 
       <div class="card">
@@ -728,7 +728,6 @@
 
   const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
 
-  // Catálogo exacto de Servicios y Secciones
   const SERVICIOS_SECCIONES = {
     "Derechos Sociales": [
       "ABSENTISMO",
@@ -774,7 +773,6 @@
     ]
   };
 
-  // Provincias españolas por prefijo postal (01 a 52)
   const PROVINCIAS_CP = {
     "01": "Álava", "02": "Albacete", "03": "Alicante", "04": "Almería", "05": "Ávila",
     "06": "Badajoz", "07": "Illes Balears", "08": "Barcelona", "09": "Burgos", "10": "Cáceres",
@@ -789,7 +787,6 @@
     "51": "Ceuta", "52": "Melilla"
   };
 
-  // Respaldo local de códigos postales frecuentes de León por si falla la consulta externa
   const CP_LEON_RESPALDO = {
     "24001": ["León"], "24002": ["León"], "24003": ["León"], "24004": ["León"],
     "24005": ["León"], "24006": ["León"], "24007": ["León"], "24008": ["León"],
@@ -816,8 +813,55 @@
   let adminRegistrosActuales = [];
   let cpLookupTimer = null;
 
-  // Poblar desplegables de Servicio y Sección
+  function normalizarTexto(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+  }
+
+  function resolverServicio(valor) {
+    const keys = Object.keys(SERVICIOS_SECCIONES);
+    if (!valor) return keys[0];
+    const exacto = keys.find(k => k === valor);
+    if (exacto) return exacto;
+    const norm = normalizarTexto(valor);
+    return keys.find(k => normalizarTexto(k) === norm) || keys[0];
+  }
+
+  function resolverSeccion(servicio, valor) {
+    const secciones = SERVICIOS_SECCIONES[servicio] || [];
+    if (!valor) return secciones[0] || "";
+    const exacto = secciones.find(s => s === valor);
+    if (exacto) return exacto;
+    const norm = normalizarTexto(valor);
+    return secciones.find(s => normalizarTexto(s) === norm) || secciones[0] || "";
+  }
+
+  function guardarRespaldoLocalPerfil(uid, email, perfil) {
+    try {
+      localStorage.setItem(`perfil_dipuleon_${uid}`, JSON.stringify(perfil));
+      if (email) {
+        localStorage.setItem(`perfil_dipuleon_email_${normalizarTexto(email)}`, JSON.stringify(perfil));
+      }
+    } catch (_) {}
+  }
+
+  function leerRespaldoLocalPerfil(uid, email) {
+    try {
+      const porUid = localStorage.getItem(`perfil_dipuleon_${uid}`);
+      if (porUid) return JSON.parse(porUid);
+      if (email) {
+        const porEmail = localStorage.getItem(`perfil_dipuleon_email_${normalizarTexto(email)}`);
+        if (porEmail) return JSON.parse(porEmail);
+      }
+    } catch (_) {}
+    return null;
+  }
+
   function poblarServicios(selectServicioEl, selectSeccionEl, defaultServicio = null, defaultSeccion = null) {
+    const servResuelto = resolverServicio(defaultServicio);
     selectServicioEl.innerHTML = "";
     Object.keys(SERVICIOS_SECCIONES).forEach(serv => {
       const opt = document.createElement("option");
@@ -825,15 +869,14 @@
       opt.textContent = serv;
       selectServicioEl.appendChild(opt);
     });
-    if (defaultServicio && SERVICIOS_SECCIONES[defaultServicio]) {
-      selectServicioEl.value = defaultServicio;
-    }
+    selectServicioEl.value = servResuelto;
     actualizarSecciones(selectServicioEl, selectSeccionEl, defaultSeccion);
   }
 
   function actualizarSecciones(selectServicioEl, selectSeccionEl, defaultSeccion = null) {
     const serv = selectServicioEl.value;
     const secciones = SERVICIOS_SECCIONES[serv] || [];
+    const secResuelta = resolverSeccion(serv, defaultSeccion);
     selectSeccionEl.innerHTML = "";
     secciones.forEach(sec => {
       const opt = document.createElement("option");
@@ -841,8 +884,8 @@
       opt.textContent = sec;
       selectSeccionEl.appendChild(opt);
     });
-    if (defaultSeccion && secciones.includes(defaultSeccion)) {
-      selectSeccionEl.value = defaultSeccion;
+    if (secResuelta) {
+      selectSeccionEl.value = secResuelta;
     }
   }
 
@@ -857,7 +900,6 @@
   regServicio.addEventListener("change", () => actualizarSecciones(regServicio, regSeccion));
   solServicio.addEventListener("change", () => actualizarSecciones(solServicio, solSeccion));
 
-  // Poblar filtro de servicios en Admin
   const adminFilterServicio = document.getElementById("adminFilterServicio");
   Object.keys(SERVICIOS_SECCIONES).forEach(serv => {
     const opt = document.createElement("option");
@@ -866,7 +908,6 @@
     adminFilterServicio.appendChild(opt);
   });
 
-  // Alternar pestañas Login / Registro
   const tabLogin = document.getElementById("tabLogin");
   const tabRegister = document.getElementById("tabRegister");
   const loginForm = document.getElementById("loginForm");
@@ -895,7 +936,6 @@
     authMsg.classList.remove("hidden");
   }
 
-  // Registro de usuario
   registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const nombre = document.getElementById("regNombre").value.trim();
@@ -911,24 +951,33 @@
 
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
-      await updateProfile(cred.user, {
-        displayName: `${nombre}|${servicio}|${seccion}`
-      });
-      await setDoc(doc(db, "usuarios", cred.user.uid), {
+      const perfilData = {
         uid: cred.user.uid,
         nombre,
         servicio,
         seccion,
         email,
-        anulado: false,
-        creadoEn: serverTimestamp()
-      });
+        anulado: false
+      };
+      guardarRespaldoLocalPerfil(cred.user.uid, email, perfilData);
+
+      try {
+        await updateProfile(cred.user, {
+          displayName: `${nombre}|${servicio}|${seccion}`
+        });
+      } catch (_) {}
+
+      try {
+        await setDoc(doc(db, "usuarios", cred.user.uid), {
+          ...perfilData,
+          creadoEn: serverTimestamp()
+        });
+      } catch (_) {}
     } catch (err) {
       showAuthMsg("No se pudo crear la cuenta: " + err.message);
     }
   });
 
-  // Inicio de sesión
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("loginEmail").value.trim();
@@ -940,10 +989,8 @@
     }
   });
 
-  // Cerrar sesión
   document.getElementById("btnLogout").addEventListener("click", () => signOut(auth));
 
-  // Observador de estado de autenticación
   onAuthStateChanged(auth, async (user) => {
     if (!user) {
       currentUser = null;
@@ -958,37 +1005,50 @@
     currentUser = user;
     isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
-    // Cargar ficha de usuario desde Firestore (con respaldo en displayName)
-    let profile = { nombre: "", servicio: "Derechos Sociales", seccion: "ABSENTISMO", anulado: false };
+    let profile = {
+      nombre: "",
+      servicio: "Derechos Sociales",
+      seccion: "ABSENTISMO",
+      anulado: false
+    };
+
+    const localBackup = leerRespaldoLocalPerfil(user.uid, user.email);
+    if (localBackup) {
+      profile = { ...profile, ...localBackup };
+    }
+
+    if (user.displayName && user.displayName.includes("|")) {
+      const parts = user.displayName.split("|");
+      profile.nombre = parts[0] || profile.nombre;
+      profile.servicio = parts[1] || profile.servicio;
+      profile.seccion = parts[2] || profile.seccion;
+    }
+
     try {
       const snap = await getDoc(doc(db, "usuarios", user.uid));
       if (snap.exists()) {
-        profile = { ...profile, ...snap.data() };
-      } else if (user.displayName && user.displayName.includes("|")) {
-        const parts = user.displayName.split("|");
-        profile.nombre = parts[0] || "";
-        profile.servicio = parts[1] || profile.servicio;
-        profile.seccion = parts[2] || profile.seccion;
+        const fsData = snap.data();
+        profile = {
+          ...profile,
+          ...fsData,
+          nombre: fsData.nombre || profile.nombre,
+          servicio: fsData.servicio || profile.servicio,
+          seccion: fsData.seccion || profile.seccion
+        };
+        guardarRespaldoLocalPerfil(user.uid, user.email, profile);
       }
-    } catch (e) {
-      if (user.displayName && user.displayName.includes("|")) {
-        const parts = user.displayName.split("|");
-        profile.nombre = parts[0] || "";
-        profile.servicio = parts[1] || profile.servicio;
-        profile.seccion = parts[2] || profile.seccion;
-      }
-    }
+    } catch (_) {}
 
-    // Comprobar si la cuenta ha sido anulada por el administrador
     if (profile.anulado && !isAdmin) {
       await signOut(auth);
       showAuthMsg("Tu cuenta ha sido anulada por el administrador del edificio. Contacta con Registro.", "err");
       return;
     }
 
+    profile.servicio = resolverServicio(profile.servicio);
+    profile.seccion = resolverSeccion(profile.servicio, profile.seccion);
     currentProfile = profile;
 
-    // Mostrar cabecera y autorrellenar datos del remitente
     document.getElementById("authSection").classList.add("hidden");
     document.getElementById("appSection").classList.remove("hidden");
     document.getElementById("userBar").style.display = "flex";
@@ -996,6 +1056,15 @@
 
     poblarServicios(solServicio, solSeccion, profile.servicio, profile.seccion);
     document.getElementById("solNombre").value = profile.nombre || "";
+
+    const perfilAviso = document.getElementById("perfilAviso");
+    if (!profile.nombre) {
+      perfilAviso.className = "status-banner warn";
+      perfilAviso.textContent = "Escribe tu nombre y apellidos y selecciona tu servicio/sección; luego pulsa 'Guardar estos datos en mi perfil' para que queden memorizados.";
+      perfilAviso.classList.remove("hidden");
+    } else {
+      perfilAviso.classList.add("hidden");
+    }
 
     if (isAdmin) {
       document.getElementById("adminBadge").classList.remove("hidden");
@@ -1010,7 +1079,48 @@
     cargarMisEnvios();
   });
 
-  // Navegación entre pestañas
+  document.getElementById("btnGuardarPerfilRemitente").addEventListener("click", async () => {
+    if (!currentUser) return;
+    const nombre = document.getElementById("solNombre").value.trim();
+    const servicio = solServicio.value;
+    const seccion = solSeccion.value;
+    const perfilAviso = document.getElementById("perfilAviso");
+
+    if (!nombre) {
+      perfilAviso.className = "status-banner err";
+      perfilAviso.textContent = "Indica tu nombre y apellidos antes de guardar el perfil.";
+      perfilAviso.classList.remove("hidden");
+      return;
+    }
+
+    const nuevoPerfil = {
+      uid: currentUser.uid,
+      email: currentUser.email,
+      nombre,
+      servicio,
+      seccion,
+      anulado: false
+    };
+    currentProfile = { ...currentProfile, ...nuevoPerfil };
+    guardarRespaldoLocalPerfil(currentUser.uid, currentUser.email, currentProfile);
+    document.getElementById("userInfoBadge").textContent = `${nombre} · ${servicio}`;
+
+    try {
+      await updateProfile(currentUser, { displayName: `${nombre}|${servicio}|${seccion}` });
+    } catch (_) {}
+
+    try {
+      await setDoc(doc(db, "usuarios", currentUser.uid), {
+        ...nuevoPerfil,
+        actualizadoEn: serverTimestamp()
+      }, { merge: true });
+    } catch (_) {}
+
+    perfilAviso.className = "status-banner ok";
+    perfilAviso.textContent = "Datos del remitente guardados en tu perfil.";
+    perfilAviso.classList.remove("hidden");
+  });
+
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1025,7 +1135,6 @@
     });
   });
 
-  // Detección automática de Población, Provincia y País por Código Postal
   const destCP = document.getElementById("destCP");
   const destPoblacion = document.getElementById("destPoblacion");
   const destProvincia = document.getElementById("destProvincia");
@@ -1077,9 +1186,7 @@
           cpHelperBanner.innerHTML = `CP español <strong>${cp}</strong> reconocido: Población <strong>${nombres[0]}</strong> · Provincia <strong>${destProvincia.value}</strong> · País <strong>España</strong>.`;
         }
       }
-    } catch (_) {
-      // Si no hay respuesta de la API externa, se mantiene la provincia y el respaldo local
-    }
+    } catch (_) {}
   }
 
   destCP.addEventListener("input", () => {
@@ -1118,7 +1225,6 @@
     }
   });
 
-  // Añadir destinatario a la remesa actual
   function renderBorradorTable() {
     const tbody = document.getElementById("remesaTableBody");
     document.getElementById("remesaCount").textContent = borradorRemesa.length;
@@ -1169,7 +1275,6 @@
     borradorRemesa.push({ nombre, direccion, cp, poblacion, provincia, pais });
     renderBorradorTable();
 
-    // Limpiar campos del destinatario para el siguiente
     document.getElementById("destNombre").value = "";
     document.getElementById("destDireccion").value = "";
     destCP.value = "";
@@ -1190,7 +1295,6 @@
     }
   });
 
-  // Finalizar remesa: guardar en Firestore y enviar aviso por correo
   document.getElementById("btnFinalizarEnviar").addEventListener("click", async () => {
     const servicio = solServicio.value;
     const seccion = solSeccion.value;
@@ -1234,7 +1338,6 @@
         });
       }
 
-      // Envío de notificación silenciosa vía FormSubmit a arturo.fernandez@dipuleon.es
       const resumenTexto = borradorRemesa.map((d, i) =>
         `${i + 1}. ${d.nombre} | ${d.direccion} | ${d.cp} ${d.poblacion} (${d.provincia}${d.pais.toLowerCase() !== "españa" ? " - " + d.pais : ""})`
       ).join("\n");
@@ -1255,9 +1358,7 @@
             Detalle: resumenTexto
           })
         });
-      } catch (_) {
-        // Aunque el filtro de red bloquee FormSubmit, los datos ya están guardados en Firestore
-      }
+      } catch (_) {}
 
       const enviadosCount = borradorRemesa.length;
       borradorRemesa = [];
@@ -1272,7 +1373,6 @@
     }
   });
 
-  // Cargar historial del usuario actual
   async function cargarMisEnvios() {
     if (!currentUser) return;
     const tbody = document.getElementById("misEnviosBody");
@@ -1316,10 +1416,6 @@
   }
 
   document.getElementById("btnRefrescarMisEnvios").addEventListener("click", cargarMisEnvios);
-
-  // ==========================================
-  // FUNCIONES DE ADMINISTRADOR
-  // ==========================================
 
   async function cargarEnviosAdmin() {
     if (!isAdmin) return;
@@ -1432,7 +1528,6 @@
     }
   });
 
-  // Gestión y anulación de cuentas de usuario
   async function cargarUsuariosAdmin() {
     if (!isAdmin) return;
     const tbody = document.getElementById("adminUsuariosBody");
