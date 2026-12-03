@@ -1503,13 +1503,22 @@
     const filasPorHoja = 10;
     const totalHojas = Math.ceil(totalEnvios / filasPorHoja);
 
-    const logoCorreosSvg = `
-      <svg width="28" height="28" viewBox="0 0 36 36" style="vertical-align:middle; margin-right:6px;">
-        <circle cx="18" cy="20" r="10.5" fill="none" stroke="#000" stroke-width="2.2"/>
-        <path d="M18 14.2 L19.7 18 L23.8 18.4 L20.7 21.1 L21.6 25.1 L18 23 L14.4 25.1 L15.3 21.1 L12.2 18.4 L16.3 18 Z" fill="#000"/>
-        <path d="M10.5 9.2 L14 5.2 L18 8.2 L22 5.2 L25.5 9.2 Z" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/>
-        <line x1="18" y1="2.2" x2="18" y2="5.2" stroke="#000" stroke-width="1.8"/>
-        <line x1="16.3" y1="3.6" x2="19.7" y2="3.6" stroke="#000" stroke-width="1.6"/>
+    // Corneta postal (cuerno de caza con cordón) en SVG con trazos marcados
+    const logoCornetaHeader = `
+      <svg width="34" height="24" viewBox="0 0 48 34" style="vertical-align:middle; margin-right:6px; overflow:visible;">
+        <path d="M12 20 C12 9, 36 9, 36 20" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="16" y1="12" x2="13" y2="6" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="32" y1="12" x2="35" y2="6" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M7 17.5 C16 16, 30 16, 39 17.5 L37.5 23 C29 21.5, 17 21.5, 8.5 23 Z" fill="#000"/>
+        <polygon points="38.5,18 46,14.5 46,26 38.5,22.5" fill="#000"/>
+      </svg>
+    `;
+
+    const logoCornetaMini = `
+      <svg width="24" height="15" viewBox="0 0 48 34" style="display:block; margin:0 auto 2px; overflow:visible;">
+        <path d="M12 20 C12 9, 36 9, 36 20" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M7 17.5 C16 16, 30 16, 39 17.5 L37.5 23 C29 21.5, 17 21.5, 8.5 23 Z" fill="#000"/>
+        <polygon points="38.5,18 46,14.5 46,26 38.5,22.5" fill="#000"/>
       </svg>
     `;
 
@@ -1539,7 +1548,7 @@
                 <div class="dest-loc">${escapeHtml(lineaLoc)}</div>
               </td>
               <td class="col-cp">${escapeHtml(reg.cp || "")}</td>
-              <td class="col-mod">NOTIFICACIÓN ADMINISTRATIVA</td>
+              <td class="col-mod">${logoCornetaMini}NOTIFICACIÓN ADMINISTRATIVA</td>
               <td class="col-orig">León</td>
               <td class="col-bar">
                 <svg class="correos-barcode" data-code="${escapeHtml(reg._codigoAsignado)}"></svg>
@@ -1564,18 +1573,18 @@
       paginasHtml += `
         <div class="hoja-correos ${p < totalHojas - 1 ? "page-break" : ""}">
           <div class="doc-title">
-            <span class="correos-brand">${logoCorreosSvg}<em>CORREOS</em></span>
+            <span class="correos-brand">${logoCornetaHeader}<em>CORREOS</em></span>
             <span class="doc-subtitle">IMPRESOS DE ADMISIÓN PARA RELACIONES DE CERTIFICADOS</span>
           </div>
 
           <table class="correos-table">
             <colgroup>
               <col style="width: 8mm;" />
-              <col style="width: 86mm;" />
+              <col style="width: 81mm;" />
               <col style="width: 14mm;" />
-              <col style="width: 24mm;" />
+              <col style="width: 21mm;" />
               <col style="width: 13mm;" />
-              <col style="width: 45mm;" />
+              <col style="width: 53mm;" />
             </colgroup>
             <thead>
               <tr>
@@ -1713,6 +1722,7 @@
             text-align: center;
             font-size: 7.5pt;
             font-weight: bold;
+            white-space: nowrap;
           }
           .head-val {
             font-size: 9pt;
@@ -1722,8 +1732,10 @@
           }
           .head-val-center {
             text-align: center;
-            font-size: 7.5pt;
+            font-family: Arial, sans-serif;
+            font-size: 7.4pt;
             font-weight: bold;
+            white-space: nowrap;
           }
           .head-total {
             font-size: 10pt;
@@ -1759,9 +1771,9 @@
           .col-mod {
             text-align: center;
             font-family: Arial, sans-serif;
-            font-size: 6.8pt;
+            font-size: 6.5pt;
             font-weight: bold;
-            line-height: 1.15;
+            line-height: 1.12;
             padding: 2px 2px !important;
           }
           .col-orig {
@@ -1772,7 +1784,7 @@
           }
           .col-bar {
             text-align: center;
-            padding: 3px 2px !important;
+            padding: 3px 3px !important;
           }
           .correos-barcode {
             max-width: 100%;
@@ -1827,7 +1839,7 @@
             if (code) {
               JsBarcode(svg, code, {
                 format: "CODE128",
-                width: 1.05,
+                width: 1.15,
                 height: 32,
                 displayValue: false,
                 margin: 1
