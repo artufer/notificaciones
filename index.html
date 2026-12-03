@@ -414,6 +414,29 @@
       min-width: 240px;
     }
 
+    .na-lookup-box {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .na-lookup-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .na-lookup-result {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
     .emision-list {
       display: flex;
       flex-direction: column;
@@ -1021,8 +1044,20 @@
           <button type="button" id="btnRecargarHistorial" class="btn btn-outline btn-sm">Actualizar historial</button>
         </div>
         <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-          Registro permanente de cada remesa consolidada (fecha de emisión, rango de códigos <strong>NA</strong> asignados, total de envíos y quién la tramitó). Puedes abrir el detalle de cualquier emisión, consultar el estado de cada envío en Correos o reimprimir directamente su <strong>Impreso Oficial de Correos</strong>.
+          Registro permanente de cada remesa consolidada. Puedes localizar rápidamente cualquier envío por su <strong>código NA</strong> o destinatario para consultar su estado en Correos, o abrir el detalle de cualquier emisión y reimprimir su <strong>Impreso Oficial de Correos</strong>.
         </p>
+
+        <!-- BUSCADOR RÁPIDO POR CÓDIGO NA / DESTINATARIO -->
+        <div class="na-lookup-box">
+          <div class="na-lookup-row">
+            <div class="field" style="flex:1; min-width:250px;">
+              <label for="adminBuscarCodigoNA">Localizar envío por Código NA o Destinatario</label>
+              <input type="text" id="adminBuscarCodigoNA" placeholder="Ej. NA00062580988, 80988 o nombre del destinatario..." />
+            </div>
+            <button type="button" id="btnLimpiarBuscarCodigoNA" class="btn btn-outline btn-sm">Limpiar</button>
+          </div>
+          <div id="adminBuscarCodigoNAResultado" class="na-lookup-result hidden"></div>
+        </div>
 
         <div style="overflow-x:auto;">
           <table>
@@ -3524,8 +3559,121 @@
   });
 
   // ==========================================
-  // HISTORIAL DE EMISIONES DIARIAS (ADMINISTRADOR)
+  // HISTORIAL DE EMISIONES DIARIAS + BUSCADOR NA (ADMINISTRADOR)
   // ==========================================
+
+  function ejecutarBusquedaRapidaCodigoNA() {
+    const input = document.getElementById("adminBuscarCodigoNA");
+    const resBox = document.getElementById("adminBuscarCodigoNAResultado");
+    if (!input || !resBox) return;
+
+    const raw = input.value.trim();
+    if (!raw) {
+      resBox.classList.add("hidden");
+      resBox.innerHTML = "";
+      return;
+    }
+
+    const textoNorm = normalizarTexto(raw);
+    const soloDigitos = raw.toUpperCase().replace(/^NA\s*/i, "").replace(/\D/g, "");
+
+    const coincidencias = todosLosEnviosAdminCache.filter(item => {
+      const codNorm = normalizarCodigoNA(item.notifical);
+      const destNorm = normalizarTexto(item.destinatario);
+      const matchCodigo = codNorm && (
+        codNorm.toLowerCase().includes(textoNorm.replace(/\s+/g, "")) ||
+        (soloDigitos.length >= 3 && codNorm.includes(soloDigitos))
+      );
+      const matchDest = textoNorm.length >= 2 && destNorm.includes(textoNorm);
+      return matchCodigo || matchDest;
+    });
+
+    coincidencias.sort((a, b) => fechaAOrdenNumerico(b.fechaEmision) - fechaAOrdenNumerico(a.fechaEmision));
+    resBox.classList.remove("hidden");
+
+    if (coincidencias.length === 0) {
+      resBox.innerHTML = `<div style="font-size:0.86rem; color:var(--muted);">No se encontraron envíos para <strong>${escapeHtml(raw)}</strong>. Si buscas un código externo recién creado, puedes abrir directamente el localizador de Correos: <button type="button" class="btn btn-correos btn-xs" id="btnAbrirCorreosDirecto" style="margin-left:6px;">Abrir localizador de Correos</button></div>`;
+      const btnDir = document.getElementById("btnAbrirCorreosDirecto");
+      if (btnDir) {
+        btnDir.addEventListener("click", () => {
+          const posibleNA = soloDigitos ? `NA${soloDigitos.padStart(11, "0")}` : raw.toUpperCase();
+          consultarCodigoEnCorreos(posibleNA);
+        });
+      }
+      return;
+    }
+
+    const top = coincidencias.slice(0, 15);
+    let rowsHtml = "";
+    top.forEach((item, idx) => {
+      const codCompleto = normalizarCodigoNA(item.notifical);
+      const codVisual = formatearCodigoNAVisual(item.notifical);
+      const usuarioManda = item.remitente || item.emailUsuario || "—";
+      const fechaTexto = item.fechaEmision || "Pendiente de emisión";
+      const svgId = `lookup-bar-${idx}`;
+
+      rowsHtml += `
+        <tr>
+          <td><strong>${escapeHtml(fechaTexto)}</strong></td>
+          <td><strong>${escapeHtml(usuarioManda)}</strong><br><span style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.servicio || "")} · ${escapeHtml(item.seccion || "")}</span></td>
+          <td><strong>${escapeHtml(item.destinatario || "")}</strong><br><span style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.direccion || "")} (${escapeHtml(item.cp || "")} ${escapeHtml(item.poblacion || "")})</span></td>
+          <td class="barcode-cell">
+            ${codCompleto
+              ? `<svg id="${svgId}"></svg><div class="barcode-label">${escapeHtml(codVisual)}</div>
+                 <div><button type="button" class="btn btn-correos btn-xs" data-lookup-correos="${escapeHtml(codCompleto)}">Consultar en Correos</button></div>`
+              : `<span class="pill-state pill-pendiente">Sin código NA</span>`
+            }
+          </td>
+        </tr>
+      `;
+    });
+
+    resBox.innerHTML = `
+      <div style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-bottom:8px;">
+        ${coincidencias.length} resultado(s) encontrado(s)${coincidencias.length > 15 ? " (mostrando los 15 primeros)" : ""}:
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha Emisión</th>
+              <th>Remitente / Servicio</th>
+              <th>Destinatario y Dirección</th>
+              <th style="width:225px; text-align:center;">Código NA y Seguimiento</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+
+    top.forEach((item, idx) => {
+      const codCompleto = normalizarCodigoNA(item.notifical);
+      if (codCompleto) {
+        try {
+          JsBarcode(`#lookup-bar-${idx}`, codCompleto, {
+            format: "CODE128",
+            width: 1.4,
+            height: 30,
+            displayValue: false,
+            margin: 2
+          });
+        } catch (_) {}
+      }
+    });
+
+    resBox.querySelectorAll("button[data-lookup-correos]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        consultarCodigoEnCorreos(btn.getAttribute("data-lookup-correos"));
+      });
+    });
+  }
+
+  document.getElementById("adminBuscarCodigoNA").addEventListener("input", ejecutarBusquedaRapidaCodigoNA);
+  document.getElementById("btnLimpiarBuscarCodigoNA").addEventListener("click", () => {
+    document.getElementById("adminBuscarCodigoNA").value = "";
+    ejecutarBusquedaRapidaCodigoNA();
+  });
 
   async function cargarHistorialEmisionesAdmin() {
     if (!isAdmin) return;
@@ -3539,6 +3687,10 @@
       const todasNotifs = [];
       notifSnap.forEach(d => todasNotifs.push({ id: d.id, ...d.data() }));
       todosLosEnviosAdminCache = todasNotifs;
+
+      if (document.getElementById("adminBuscarCodigoNA").value.trim()) {
+        ejecutarBusquedaRapidaCodigoNA();
+      }
 
       const emisiones = [];
       emisionesSnap.forEach(d => emisiones.push({ id: d.id, ...d.data() }));
