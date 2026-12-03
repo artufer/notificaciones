@@ -239,6 +239,7 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-danger:hover { background: #991b1b; }
     .btn-warn { background: #d97706; color: #fff; }
+    .btn-warn:hover { background: #b45309; }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
 
     .status-banner {
@@ -462,7 +463,7 @@
       color: #991b1b;
     }
 
-    /* Ventana modal personalizada centrada */
+    /* Ventanas modales personalizadas centradas */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -478,7 +479,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 16px;
@@ -495,6 +496,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .modal-header.tone-danger {
+      background: linear-gradient(135deg, #450a0a 0%, #b91c1c 100%);
+    }
+
+    .modal-header.tone-warn {
+      background: linear-gradient(135deg, #451a03 0%, #b45309 100%);
+    }
+
+    .modal-header.tone-accent {
+      background: linear-gradient(135deg, #042f2e 0%, #0f766e 100%);
     }
 
     .modal-header-title {
@@ -514,6 +527,11 @@
       padding: 3px 8px;
       border-radius: 999px;
       letter-spacing: 0.04em;
+    }
+
+    .modal-badge.badge-light {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
     }
 
     .modal-close {
@@ -540,8 +558,19 @@
     }
 
     .modal-desc {
-      margin: 0 0 14px;
-      font-size: 0.9rem;
+      margin: 0;
+      font-size: 0.94rem;
+      color: #334155;
+      line-height: 1.55;
+    }
+
+    .modal-subnote {
+      margin: 10px 0 0;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.83rem;
       color: #475569;
     }
 
@@ -973,6 +1002,27 @@
   </div>
 </div>
 
+<!-- MODAL PERSONALIZADO DE AVISOS Y CONFIRMACIONES -->
+<div id="dialogoPersonalizadoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dialogoPersonalizadoTitulo">
+  <div class="modal-card">
+    <div class="modal-header" id="dialogoPersonalizadoHeader">
+      <div class="modal-header-title">
+        <span id="dialogoPersonalizadoTitulo">Aviso</span>
+        <span class="modal-badge badge-light" id="dialogoPersonalizadoBadge">Información</span>
+      </div>
+      <button type="button" class="modal-close" id="btnCerrarDialogo" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc" id="dialogoPersonalizadoMensaje"></p>
+      <div class="modal-subnote hidden" id="dialogoPersonalizadoDetalle"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="btnCancelarDialogo">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btnAceptarDialogo">Aceptar</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -1013,8 +1063,6 @@
   const db = getFirestore(app);
 
   const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
-
-  // Archivo de imagen en el repositorio (se convierte a Base64 al abrir la vista de impresión)
   const ESCUDO_CORREOS_IMG = "escudo-correos.png";
 
   const SERVICIOS_SECCIONES = {
@@ -1103,6 +1151,143 @@
   let cpLookupTimer = null;
   let escudoDataUrlCache = null;
   let fechaAbiertaMisEnvios = null;
+
+  // ==========================================
+  // VENTANAS MODALES PERSONALIZADAS
+  // ==========================================
+
+  function abrirDialogoPersonalizado({
+    titulo = "Aviso",
+    badge = "Información",
+    mensaje = "",
+    detalle = "",
+    tono = "primary",
+    mostrarCancelar = false,
+    textoAceptar = "Aceptar",
+    textoCancelar = "Cancelar"
+  }) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById("dialogoPersonalizadoModal");
+      const header = document.getElementById("dialogoPersonalizadoHeader");
+      const titleEl = document.getElementById("dialogoPersonalizadoTitulo");
+      const badgeEl = document.getElementById("dialogoPersonalizadoBadge");
+      const msgEl = document.getElementById("dialogoPersonalizadoMensaje");
+      const detEl = document.getElementById("dialogoPersonalizadoDetalle");
+      const btnAceptar = document.getElementById("btnAceptarDialogo");
+      const btnCancelar = document.getElementById("btnCancelarDialogo");
+      const btnCerrar = document.getElementById("btnCerrarDialogo");
+
+      header.className = "modal-header";
+      if (tono === "danger") header.classList.add("tone-danger");
+      else if (tono === "warn") header.classList.add("tone-warn");
+      else if (tono === "accent") header.classList.add("tone-accent");
+
+      titleEl.textContent = titulo;
+      badgeEl.textContent = badge;
+      msgEl.textContent = mensaje;
+
+      if (detalle) {
+        detEl.textContent = detalle;
+        detEl.classList.remove("hidden");
+      } else {
+        detEl.textContent = "";
+        detEl.classList.add("hidden");
+      }
+
+      btnAceptar.textContent = textoAceptar;
+      btnAceptar.className = "btn";
+      if (tono === "danger") btnAceptar.classList.add("btn-danger");
+      else if (tono === "warn") btnAceptar.classList.add("btn-warn");
+      else if (tono === "accent") btnAceptar.classList.add("btn-accent");
+      else btnAceptar.classList.add("btn-primary");
+
+      if (mostrarCancelar) {
+        btnCancelar.textContent = textoCancelar;
+        btnCancelar.classList.remove("hidden");
+      } else {
+        btnCancelar.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+
+      setTimeout(() => {
+        btnAceptar.focus();
+      }, 20);
+
+      function limpiar() {
+        btnAceptar.removeEventListener("click", onAceptar);
+        btnCancelar.removeEventListener("click", onCancelar);
+        btnCerrar.removeEventListener("click", onCancelar);
+        modal.removeEventListener("click", onBackdrop);
+        document.removeEventListener("keydown", onKey);
+      }
+
+      function cerrar(resultado) {
+        limpiar();
+        modal.classList.add("hidden");
+        resolve(resultado);
+      }
+
+      function onAceptar() {
+        cerrar(true);
+      }
+
+      function onCancelar() {
+        cerrar(false);
+      }
+
+      function onBackdrop(e) {
+        if (e.target === modal) cerrar(false);
+      }
+
+      function onKey(e) {
+        if (e.key === "Escape") cerrar(false);
+        if (e.key === "Enter") {
+          e.preventDefault();
+          cerrar(true);
+        }
+      }
+
+      btnAceptar.addEventListener("click", onAceptar);
+      btnCancelar.addEventListener("click", onCancelar);
+      btnCerrar.addEventListener("click", onCancelar);
+      modal.addEventListener("click", onBackdrop);
+      document.addEventListener("keydown", onKey);
+    });
+  }
+
+  function mostrarAvisoPersonalizado(mensaje, titulo = "Aviso", detalle = "", tono = "warn") {
+    return abrirDialogoPersonalizado({
+      titulo,
+      badge: "Diputación de León",
+      mensaje,
+      detalle,
+      tono,
+      mostrarCancelar: false,
+      textoAceptar: "Entendido"
+    });
+  }
+
+  function solicitarConfirmacionPersonalizada({
+    titulo = "Confirmar acción",
+    badge = "Confirmación",
+    mensaje = "",
+    detalle = "",
+    tono = "primary",
+    textoAceptar = "Confirmar",
+    textoCancelar = "Cancelar"
+  }) {
+    return abrirDialogoPersonalizado({
+      titulo,
+      badge,
+      mensaje,
+      detalle,
+      tono,
+      mostrarCancelar: true,
+      textoAceptar,
+      textoCancelar
+    });
+  }
 
   function obtenerFechaHoyDDMMAAAA() {
     const hoy = new Date();
@@ -1656,7 +1841,7 @@
     });
   }
 
-  document.getElementById("btnAddDestinatario").addEventListener("click", () => {
+  document.getElementById("btnAddDestinatario").addEventListener("click", async () => {
     const nombre = document.getElementById("destNombre").value.trim();
     const direccion = document.getElementById("destDireccion").value.trim();
     const cp = destCP.value.trim();
@@ -1665,7 +1850,12 @@
     const pais = destPais.value.trim() || "España";
 
     if (!nombre || !direccion || !cp || !poblacion || !provincia || !pais) {
-      alert("Por favor, rellena todos los campos del destinatario (Nombre, Dirección, CP, Población, Provincia y País).");
+      await mostrarAvisoPersonalizado(
+        "Por favor, rellena todos los campos del destinatario antes de añadirlo a la remesa.",
+        "Faltan datos del destinatario",
+        "Campos obligatorios: Nombre, Dirección, Código Postal, Población, Provincia y País.",
+        "warn"
+      );
       return;
     }
 
@@ -1684,9 +1874,18 @@
     document.getElementById("destNombre").focus();
   });
 
-  document.getElementById("btnVaciarBorrador").addEventListener("click", () => {
+  document.getElementById("btnVaciarBorrador").addEventListener("click", async () => {
     if (borradorRemesa.length === 0) return;
-    if (confirm("¿Seguro que quieres vaciar los destinatarios de la remesa actual?")) {
+    const confirmado = await solicitarConfirmacionPersonalizada({
+      titulo: "Vaciar remesa actual",
+      badge: "Borrador",
+      mensaje: `¿Seguro que quieres quitar los ${borradorRemesa.length} destinatario(s) de la remesa actual?`,
+      detalle: "Aún no se han guardado en el registro, por lo que podrás volver a introducirlos cuando quieras.",
+      tono: "warn",
+      textoAceptar: "Vaciar lista",
+      textoCancelar: "Mantener"
+    });
+    if (confirmado) {
       borradorRemesa = [];
       renderBorradorTable();
     }
@@ -1699,12 +1898,22 @@
     const banner = document.getElementById("envioStatusBanner");
 
     if (!servicio || !seccion || !remitente) {
-      alert("Revisa que Servicio, Sección y Nombre de quien lo manda estén rellenos.");
+      await mostrarAvisoPersonalizado(
+        "Revisa que Servicio, Sección y Nombre de quien lo manda estén rellenos en el paso 1.",
+        "Datos del remitente incompletos",
+        "Estos datos identifican qué departamento y usuario envían la remesa.",
+        "warn"
+      );
       return;
     }
 
     if (borradorRemesa.length === 0) {
-      alert("Añade al menos un destinatario antes de finalizar la remesa.");
+      await mostrarAvisoPersonalizado(
+        "Añade al menos un destinatario en el paso 2 antes de finalizar y guardar la remesa.",
+        "Remesa vacía",
+        "Pulsa '+ Añadir y pedir siguiente' tras completar los datos de cada destinatario.",
+        "warn"
+      );
       return;
     }
 
@@ -1850,7 +2059,7 @@
 
           const accionBorradoHtml = item.solicitudBorrado
             ? `<span class="pill-state pill-solicitud-borrado">Borrado pedido</span>`
-            : `<button type="button" class="btn btn-outline btn-sm" data-solicitar-id="${item.id}">Solicitar borrado</button>`;
+            : `<button type="button" class="btn btn-outline btn-sm" data-solicitar-id="${item.id}" data-solicitar-dest="${escapeHtml(item.destinatario || "")}">Solicitar borrado</button>`;
 
           filasHtml += `
             <tr>
@@ -1893,7 +2102,17 @@
         panel.querySelectorAll("button[data-solicitar-id]").forEach(btn => {
           btn.addEventListener("click", async () => {
             const docId = btn.getAttribute("data-solicitar-id");
-            if (!confirm("¿Pedir al administrador que borre esta notificación ya guardada?")) return;
+            const destNombre = btn.getAttribute("data-solicitar-dest");
+            const confirmado = await solicitarConfirmacionPersonalizada({
+              titulo: "Solicitar borrado al administrador",
+              badge: "Petición",
+              mensaje: "¿Quieres pedir al administrador que borre esta notificación ya guardada?",
+              detalle: destNombre ? `Destinatario: ${destNombre}` : "",
+              tono: "warn",
+              textoAceptar: "Enviar solicitud",
+              textoCancelar: "Cancelar"
+            });
+            if (!confirmado) return;
             try {
               await updateDoc(doc(db, "notificaciones", docId), {
                 solicitudBorrado: true
@@ -1968,7 +2187,16 @@
 
   async function borrarNotificacionDefinitiva(docId, descripcion) {
     if (!isAdmin || !docId) return;
-    if (!confirm(`¿Borrar definitivamente esta notificación de ${descripcion}? Esta acción no se puede deshacer.`)) return;
+    const confirmado = await solicitarConfirmacionPersonalizada({
+      titulo: "Borrar notificación definitivamente",
+      badge: "Acción irreversible",
+      mensaje: "¿Seguro que quieres eliminar esta notificación del registro?",
+      detalle: descripcion ? `Destinatario: ${descripcion}` : "Se eliminará tanto de tu listado como del historial del usuario.",
+      tono: "danger",
+      textoAceptar: "Sí, borrar definitivamente",
+      textoCancelar: "Cancelar"
+    });
+    if (!confirmado) return;
 
     const adminMsg = document.getElementById("adminMsg");
     try {
@@ -2012,7 +2240,7 @@
         <td><span class="pill-state pill-solicitud-borrado">Pide borrar</span></td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn btn-danger btn-sm" data-sol-borrar="${item.id}" data-dest="${escapeHtml(item.destinatario || "")}">Borrar notificación</button>
-          <button type="button" class="btn btn-outline btn-sm" data-sol-rechazar="${item.id}">Rechazar solicitud</button>
+          <button type="button" class="btn btn-outline btn-sm" data-sol-rechazar="${item.id}" data-dest="${escapeHtml(item.destinatario || "")}">Rechazar solicitud</button>
         </td>
       `;
       tbody.appendChild(tr);
@@ -2027,6 +2255,17 @@
     tbody.querySelectorAll("button[data-sol-rechazar]").forEach(btn => {
       btn.addEventListener("click", async () => {
         const docId = btn.getAttribute("data-sol-rechazar");
+        const destNombre = btn.getAttribute("data-dest");
+        const confirmado = await solicitarConfirmacionPersonalizada({
+          titulo: "Rechazar solicitud de borrado",
+          badge: "Administración",
+          mensaje: "¿Quieres descartar la petición de borrado y mantener esta notificación en el registro?",
+          detalle: destNombre ? `Destinatario: ${destNombre}` : "",
+          tono: "primary",
+          textoAceptar: "Mantener notificación",
+          textoCancelar: "Cancelar"
+        });
+        if (!confirmado) return;
         await updateDoc(doc(db, "notificaciones", docId), { solicitudBorrado: false });
         await cargarEnviosAdmin();
       });
@@ -2168,7 +2407,12 @@
   // GENERAR IMPRESO OFICIAL DE CORREOS (RELACIÓN DE CERTIFICADOS)
   document.getElementById("btnImpresoCorreos").addEventListener("click", async () => {
     if (adminRegistrosActuales.length === 0) {
-      alert("No hay envíos cargados en el listado para rellenar el impreso de Correos.");
+      await mostrarAvisoPersonalizado(
+        "No hay envíos cargados en el listado actual para rellenar el impreso oficial de Correos.",
+        "Listado sin registros",
+        "Comprueba los filtros de estado y servicio en la barra superior.",
+        "warn"
+      );
       return;
     }
 
@@ -2568,12 +2812,30 @@
   });
 
   document.getElementById("btnMarcarTramitados").addEventListener("click", async () => {
-    if (!isAdmin || adminRegistrosActuales.length === 0) return;
+    if (!isAdmin) return;
+    if (adminRegistrosActuales.length === 0) {
+      await mostrarAvisoPersonalizado(
+        "No hay notificaciones en el listado actual para asignarles códigos NA.",
+        "Listado vacío",
+        "Selecciona un filtro que contenga envíos pendientes antes de guardar.",
+        "warn"
+      );
+      return;
+    }
 
     const fechaEmision = await solicitarFechaImpresoModal(obtenerFechaHoyDDMMAAAA());
     if (!fechaEmision) return;
 
-    if (!confirm(`¿Guardar los ${adminRegistrosActuales.length} códigos NA con fecha de emisión ${fechaEmision} y marcar estas notificaciones como Tramitadas?`)) return;
+    const confirmado = await solicitarConfirmacionPersonalizada({
+      titulo: "Consolidar y marcar como Tramitados",
+      badge: "Asignación NA",
+      mensaje: `¿Guardar los ${adminRegistrosActuales.length} códigos NA con fecha de emisión ${fechaEmision} y marcar estas notificaciones como Tramitadas?`,
+      detalle: "Los usuarios podrán ver de inmediato esta fecha de emisión y su código de barras en 'Mis Remesas Enviadas'.",
+      tono: "accent",
+      textoAceptar: "Guardar y tramitar",
+      textoCancelar: "Cancelar"
+    });
+    if (!confirmado) return;
 
     const adminMsg = document.getElementById("adminMsg");
     try {
@@ -2616,6 +2878,8 @@
           ? `<span class="pill-state pill-anulado">Anulada</span>`
           : `<span class="pill-state pill-activo">Activa</span>`;
 
+        const descUsuario = `${u.nombre || "Sin nombre"} (${u.email || ""})`;
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${escapeHtml(u.nombre || "Sin nombre")}</strong></td>
@@ -2625,10 +2889,10 @@
           <td>${estadoHtml}</td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
             ${anulado
-              ? `<button type="button" class="btn btn-accent btn-sm" data-action="reactivar" data-id="${u.id}">Reactivar</button>`
-              : `<button type="button" class="btn btn-warn btn-sm" data-action="anular" data-id="${u.id}">Anular cuenta</button>`
+              ? `<button type="button" class="btn btn-accent btn-sm" data-action="reactivar" data-id="${u.id}" data-user="${escapeHtml(descUsuario)}">Reactivar</button>`
+              : `<button type="button" class="btn btn-warn btn-sm" data-action="anular" data-id="${u.id}" data-user="${escapeHtml(descUsuario)}">Anular cuenta</button>`
             }
-            <button type="button" class="btn btn-danger btn-sm" data-action="borrar" data-id="${u.id}">Eliminar ficha</button>
+            <button type="button" class="btn btn-danger btn-sm" data-action="borrar" data-id="${u.id}" data-user="${escapeHtml(descUsuario)}">Eliminar ficha</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -2638,13 +2902,33 @@
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-id");
           const action = btn.getAttribute("data-action");
+          const userDesc = btn.getAttribute("data-user");
+
           if (action === "anular") {
-            if (!confirm("¿Anular esta cuenta de usuario? No podrá volver a entrar ni grabar envíos.")) return;
+            const confirmado = await solicitarConfirmacionPersonalizada({
+              titulo: "Anular cuenta de usuario",
+              badge: "Bloqueo de acceso",
+              mensaje: "¿Anular esta cuenta de usuario? No podrá volver a entrar ni grabar envíos.",
+              detalle: userDesc,
+              tono: "warn",
+              textoAceptar: "Anular cuenta",
+              textoCancelar: "Cancelar"
+            });
+            if (!confirmado) return;
             await updateDoc(doc(db, "usuarios", id), { anulado: true });
           } else if (action === "reactivar") {
             await updateDoc(doc(db, "usuarios", id), { anulado: false });
           } else if (action === "borrar") {
-            if (!confirm("¿Eliminar permanentemente esta ficha de usuario de la lista?")) return;
+            const confirmado = await solicitarConfirmacionPersonalizada({
+              titulo: "Eliminar ficha de usuario",
+              badge: "Acción irreversible",
+              mensaje: "¿Eliminar permanentemente esta ficha de usuario de la lista?",
+              detalle: userDesc,
+              tono: "danger",
+              textoAceptar: "Eliminar ficha",
+              textoCancelar: "Cancelar"
+            });
+            if (!confirmado) return;
             await deleteDoc(doc(db, "usuarios", id));
           }
           cargarUsuariosAdmin();
