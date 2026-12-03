@@ -84,7 +84,7 @@
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1340px;
       margin: 24px auto;
       padding: 0 16px;
     }
@@ -146,6 +146,9 @@
       font-weight: 600;
       font-size: 0.9rem;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       transition: all 0.15s;
     }
 
@@ -153,6 +156,26 @@
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
+    }
+
+    .tab-counter {
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .tab-btn.active .tab-counter {
+      background: #facc15;
+      color: #0f172a;
     }
 
     .grid-3 {
@@ -241,6 +264,7 @@
     .btn-warn { background: #d97706; color: #fff; }
     .btn-warn:hover { background: #b45309; }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-xs { padding: 4px 8px; font-size: 0.75rem; margin-top: 4px; }
 
     .status-banner {
       margin-top: 12px;
@@ -356,12 +380,13 @@
     .pill-anulado { background: #fee2e2; color: #991b1b; }
     .pill-activo { background: #dbeafe; color: #1e40af; }
     .pill-solicitud-borrado { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .pill-dup { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
 
     .barcode-cell {
       text-align: center;
       background: #fff !important;
       padding: 6px 8px;
-      min-width: 210px;
+      min-width: 215px;
     }
 
     .barcode-label {
@@ -370,6 +395,23 @@
       font-size: 0.85rem;
       letter-spacing: 0.05em;
       margin-top: 2px;
+    }
+
+    .search-bar-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .search-bar-box input {
+      flex: 1;
+      min-width: 240px;
     }
 
     .emision-list {
@@ -463,6 +505,28 @@
       color: #991b1b;
     }
 
+    /* Notificación flotante breve al copiar código NA */
+    .toast-copiado {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1.5px solid #eab308;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.88rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+      z-index: 2500;
+      max-width: 390px;
+      line-height: 1.45;
+      animation: modalScaleIn 0.16s ease-out;
+    }
+
+    .toast-copiado strong {
+      color: #facc15;
+    }
+
     /* Ventanas modales personalizadas centradas */
     .modal-backdrop {
       position: fixed;
@@ -479,13 +543,17 @@
 
     .modal-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 22px 50px rgba(15, 23, 42, 0.28);
       animation: modalScaleIn 0.18s ease-out;
+    }
+
+    .modal-card.modal-wide {
+      max-width: 620px;
     }
 
     .modal-header {
@@ -566,12 +634,13 @@
 
     .modal-subnote {
       margin: 10px 0 0;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 8px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      font-size: 0.83rem;
-      color: #475569;
+      font-size: 0.84rem;
+      color: #334155;
+      white-space: pre-line;
     }
 
     .modal-date-input {
@@ -620,6 +689,7 @@
       border-top: 1px solid #e2e8f0;
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
@@ -634,7 +704,7 @@
     }
 
     @media print {
-      header, .no-print, .tabs, .modal-backdrop { display: none !important; }
+      header, .no-print, .tabs, .modal-backdrop, .toast-copiado { display: none !important; }
       body { background: #fff; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
@@ -716,7 +786,11 @@
     <div class="tabs no-print">
       <button class="tab-btn active" data-view="viewSolicitud">Nueva Solicitud de Envío</button>
       <button class="tab-btn" data-view="viewMisEnvios">Mis Remesas Enviadas</button>
-      <button class="tab-btn hidden" id="tabAdminConsolidar" data-view="viewAdminConsolidar">Consolidación Diaria y Códigos NA</button>
+      <button class="tab-btn hidden" id="tabAdminConsolidar" data-view="viewAdminConsolidar">
+        <span>Consolidación Diaria y Códigos NA</span>
+        <span class="tab-counter hidden" id="badgeSolicitudesTab" title="Solicitudes de borrado pendientes">0</span>
+      </button>
+      <button class="tab-btn hidden" id="tabAdminHistorial" data-view="viewAdminHistorial">Historial de Emisiones</button>
       <button class="tab-btn hidden" id="tabAdminUsuarios" data-view="viewAdminUsuarios">Gestión de Usuarios</button>
     </div>
 
@@ -787,7 +861,7 @@
 
         <div style="margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
           <button type="button" id="btnAddDestinatario" class="btn btn-primary">+ Añadir y pedir siguiente</button>
-          <span style="font-size:0.83rem; color:var(--muted);">Puedes <strong>Quitar</strong> cualquier fila antes de guardar. Cuando esté lista, pulsa <strong>"Finalizar remesa y guardar"</strong>.</span>
+          <span style="font-size:0.83rem; color:var(--muted);">Puedes <strong>Editar</strong> o <strong>Quitar</strong> cualquier fila antes de guardar. Cuando esté lista, pulsa <strong>"Finalizar remesa y guardar"</strong>.</span>
         </div>
       </div>
 
@@ -808,7 +882,7 @@
                 <th>Población</th>
                 <th>Provincia</th>
                 <th>País</th>
-                <th>Borrar antes de guardar</th>
+                <th style="width:155px; text-align:center;">Acciones</th>
               </tr>
             </thead>
             <tbody id="remesaTableBody">
@@ -824,7 +898,7 @@
       </div>
     </div>
 
-    <!-- VISTA 2: MIS REMESAS ENVIADAS (AGRUPADAS POR FECHA DE EMISIÓN) -->
+    <!-- VISTA 2: MIS REMESAS ENVIADAS (AGRUPADAS POR FECHA DE EMISIÓN + BUSCADOR PROPIO + CONSULTA CORREOS) -->
     <div id="viewMisEnvios" class="hidden">
       <div class="card">
         <div class="card-header">
@@ -832,8 +906,18 @@
           <button type="button" id="btnRefrescarMisEnvios" class="btn btn-outline btn-sm">Actualizar lista</button>
         </div>
         <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-          Pulsa sobre una fecha de emisión para abrir su contenedor y consultar los destinatarios, el código de barras y el número <strong>NA...</strong> asignado. Si necesitas borrar una notificación ya guardada, pulsa <strong>Solicitar borrado</strong> para avisar al administrador.
+          Aquí aparecen únicamente las notificaciones enviadas desde tu cuenta. Pulsa sobre una fecha de emisión para abrir su contenedor y ver el código de barras, el número <strong>NA...</strong> y el botón <strong>Consultar en Correos</strong> (copia el código automáticamente y abre el localizador de Correos para pegarlo).
         </p>
+
+        <div class="search-bar-box">
+          <div style="flex:1; min-width:240px;">
+            <label for="misEnviosSearchDest" style="display:block; margin-bottom:4px;">Buscar entre mis destinatarios</label>
+            <input type="text" id="misEnviosSearchDest" placeholder="Escribe nombre o apellidos del destinatario..." />
+          </div>
+          <button type="button" id="btnLimpiarBusquedaMisEnvios" class="btn btn-outline btn-sm" style="align-self:flex-end;">Limpiar búsqueda</button>
+          <span id="misEnviosSearchInfo" style="font-size:0.82rem; color:var(--muted); align-self:flex-end;"></span>
+        </div>
+
         <div id="misEnviosMsg" class="status-banner hidden" style="margin-bottom:12px;"></div>
         <div id="misEnviosContenedor" class="emision-list">
           <div style="text-align:center; color:var(--muted); padding:16px;">Cargando remesas...</div>
@@ -920,7 +1004,7 @@
                 <th>Población</th>
                 <th>Provincia / País</th>
                 <th style="width:230px; text-align:center;">Código Notifical y Barras</th>
-                <th class="no-print" style="width:92px; text-align:center;">Borrar</th>
+                <th class="no-print" style="width:145px; text-align:center;">Acciones</th>
               </tr>
             </thead>
             <tbody id="adminListadoBody">
@@ -931,7 +1015,66 @@
       </div>
     </div>
 
-    <!-- VISTA 4: GESTIÓN DE USUARIOS ADMINISTRADOR -->
+    <!-- VISTA 4: HISTORIAL DE EMISIONES DIARIAS ADMINISTRADOR -->
+    <div id="viewAdminHistorial" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>Historial de Emisiones Diarias Consolidadas</h2>
+          <button type="button" id="btnRecargarHistorial" class="btn btn-outline btn-sm">Actualizar historial</button>
+        </div>
+        <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+          Registro permanente de cada remesa consolidada (fecha de emisión, rango de códigos <strong>NA</strong> asignados, total de envíos y quién la tramitó). Puedes abrir el detalle de cualquier emisión, consultar el estado de cada envío en Correos o reimprimir directamente su <strong>Impreso Oficial de Correos</strong>.
+        </p>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha de Emisión</th>
+                <th>Código NA Inicial</th>
+                <th>Código NA Final</th>
+                <th>Total Envíos</th>
+                <th>Consolidado por</th>
+                <th style="width:265px; text-align:center;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminHistorialBody">
+              <tr><td colspan="6" style="text-align:center; color:var(--muted);">Cargando historial de emisiones...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="detalleEmisionCard" class="card hidden">
+        <div class="card-header">
+          <h2 id="detalleEmisionTitulo">Detalle de la Emisión</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnReimprimirDetalleCorreos" class="btn btn-correos btn-sm">Reimprimir Impreso Oficial Correos</button>
+            <button type="button" id="btnCerrarDetalleEmision" class="btn btn-outline btn-sm">Cerrar detalle</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:46px;">Nº</th>
+                <th>Usuario que manda</th>
+                <th>Servicio / Sección</th>
+                <th>Destinatario</th>
+                <th>Dirección</th>
+                <th>CP</th>
+                <th>Población</th>
+                <th>Provincia / País</th>
+                <th style="width:230px; text-align:center;">Código NA y Barras</th>
+              </tr>
+            </thead>
+            <tbody id="detalleEmisionBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA 5: GESTIÓN DE USUARIOS ADMINISTRADOR -->
     <div id="viewAdminUsuarios" class="hidden">
       <div class="card">
         <div class="card-header">
@@ -1002,6 +1145,56 @@
   </div>
 </div>
 
+<!-- MODAL PERSONALIZADO PARA EDITAR UNA NOTIFICACIÓN -->
+<div id="editarNotifModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editarNotifTitle">
+  <div class="modal-card modal-wide">
+    <div class="modal-header">
+      <div class="modal-header-title">
+        <span id="editarNotifTitle">Editar datos del destinatario</span>
+        <span class="modal-badge badge-light">Modificación</span>
+      </div>
+      <button type="button" class="modal-close" id="btnCerrarEditarModal" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="field">
+          <label for="editDestNombre">Nombre del destinatario *</label>
+          <input type="text" id="editDestNombre" />
+        </div>
+        <div class="field">
+          <label for="editDestDireccion">Dirección *</label>
+          <input type="text" id="editDestDireccion" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="field">
+          <label for="editDestCP">Código Postal *</label>
+          <input type="text" id="editDestCP" maxlength="10" />
+        </div>
+        <div class="field">
+          <label for="editDestPoblacion">Población *</label>
+          <input type="text" id="editDestPoblacion" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="editDestProvincia">Provincia *</label>
+          <input type="text" id="editDestProvincia" />
+        </div>
+        <div class="field">
+          <label for="editDestPais">País *</label>
+          <input type="text" id="editDestPais" />
+        </div>
+      </div>
+      <div id="editModalError" class="modal-error hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="btnCancelarEditarModal">Cancelar</button>
+      <button type="button" class="btn btn-accent" id="btnGuardarEditarModal">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL PERSONALIZADO DE AVISOS Y CONFIRMACIONES -->
 <div id="dialogoPersonalizadoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dialogoPersonalizadoTitulo">
   <div class="modal-card">
@@ -1022,6 +1215,8 @@
     </div>
   </div>
 </div>
+
+<div id="toastCopiado" class="toast-copiado hidden"></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1064,6 +1259,7 @@
 
   const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
   const ESCUDO_CORREOS_IMG = "escudo-correos.png";
+  const CORREOS_SEGUIMIENTO_URL = "https://www.correos.es/es/es/herramientas";
 
   const SERVICIOS_SECCIONES = {
     "Derechos Sociales": [
@@ -1148,9 +1344,49 @@
   let isAdmin = false;
   let borradorRemesa = [];
   let adminRegistrosActuales = [];
+  let todosLosEnviosAdminCache = [];
+  let misEnviosCache = [];
+  let detalleEmisionActual = null;
   let cpLookupTimer = null;
+  let toastTimer = null;
   let escudoDataUrlCache = null;
   let fechaAbiertaMisEnvios = null;
+
+  // ==========================================
+  // CONSULTAR CÓDIGO NA EN CORREOS
+  // ==========================================
+
+  function mostrarToastCopiado(codigoNA) {
+    const toast = document.getElementById("toastCopiado");
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.innerHTML = `Código <strong>${escapeHtml(codigoNA)}</strong> copiado al portapapeles.<br>Pégalo (<strong>Ctrl+V</strong>) en el localizador de Correos que se acaba de abrir.`;
+    toast.classList.remove("hidden");
+    toastTimer = setTimeout(() => {
+      toast.classList.add("hidden");
+    }, 6500);
+  }
+
+  async function consultarCodigoEnCorreos(rawCode) {
+    const codigoLimpio = normalizarCodigoNA(rawCode);
+    if (!codigoLimpio) return;
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(codigoLimpio);
+      } else {
+        const tempInput = document.createElement("input");
+        tempInput.value = codigoLimpio;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+      }
+    } catch (_) {}
+
+    mostrarToastCopiado(codigoLimpio);
+    window.open(CORREOS_SEGUIMIENTO_URL, "_blank", "noopener,noreferrer");
+  }
 
   // ==========================================
   // VENTANAS MODALES PERSONALIZADAS
@@ -1289,6 +1525,103 @@
     });
   }
 
+  function solicitarEdicionDestinatarioModal(datosActuales, titulo = "Editar datos del destinatario") {
+    return new Promise((resolve) => {
+      const modal = document.getElementById("editarNotifModal");
+      const titleEl = document.getElementById("editarNotifTitle");
+      const inNombre = document.getElementById("editDestNombre");
+      const inDireccion = document.getElementById("editDestDireccion");
+      const inCP = document.getElementById("editDestCP");
+      const inPoblacion = document.getElementById("editDestPoblacion");
+      const inProvincia = document.getElementById("editDestProvincia");
+      const inPais = document.getElementById("editDestPais");
+      const errorEl = document.getElementById("editModalError");
+      const btnGuardar = document.getElementById("btnGuardarEditarModal");
+      const btnCancelar = document.getElementById("btnCancelarEditarModal");
+      const btnCerrar = document.getElementById("btnCerrarEditarModal");
+
+      titleEl.textContent = titulo;
+      inNombre.value = datosActuales.nombre || datosActuales.destinatario || "";
+      inDireccion.value = datosActuales.direccion || "";
+      inCP.value = datosActuales.cp || "";
+      inPoblacion.value = datosActuales.poblacion || "";
+      inProvincia.value = datosActuales.provincia || "";
+      inPais.value = datosActuales.pais || "España";
+      errorEl.classList.add("hidden");
+      errorEl.textContent = "";
+
+      modal.classList.remove("hidden");
+      setTimeout(() => {
+        inNombre.focus();
+      }, 20);
+
+      function onCpChange() {
+        const raw = inCP.value.trim();
+        if (/^\d{5}$/.test(raw) && PROVINCIAS_CP[raw.slice(0, 2)]) {
+          inProvincia.value = PROVINCIAS_CP[raw.slice(0, 2)];
+          inPais.value = "España";
+          if (CP_LEON_RESPALDO[raw]) {
+            inPoblacion.value = CP_LEON_RESPALDO[raw][0];
+          }
+        }
+      }
+
+      function limpiar() {
+        inCP.removeEventListener("input", onCpChange);
+        btnGuardar.removeEventListener("click", onGuardar);
+        btnCancelar.removeEventListener("click", onCancelar);
+        btnCerrar.removeEventListener("click", onCancelar);
+        modal.removeEventListener("click", onBackdrop);
+        document.removeEventListener("keydown", onKey);
+      }
+
+      function cerrar(resultado) {
+        limpiar();
+        modal.classList.add("hidden");
+        resolve(resultado);
+      }
+
+      function onGuardar() {
+        const nombre = inNombre.value.trim();
+        const direccion = inDireccion.value.trim();
+        const cp = inCP.value.trim();
+        const poblacion = inPoblacion.value.trim();
+        const provincia = inProvincia.value.trim();
+        const pais = inPais.value.trim() || "España";
+
+        if (!nombre || !direccion || !cp || !poblacion || !provincia || !pais) {
+          errorEl.textContent = "Todos los campos son obligatorios para guardar los cambios.";
+          errorEl.classList.remove("hidden");
+          return;
+        }
+        cerrar({ nombre, direccion, cp, poblacion, provincia, pais });
+      }
+
+      function onCancelar() {
+        cerrar(null);
+      }
+
+      function onBackdrop(e) {
+        if (e.target === modal) cerrar(null);
+      }
+
+      function onKey(e) {
+        if (e.key === "Escape") cerrar(null);
+        if (e.key === "Enter") {
+          e.preventDefault();
+          onGuardar();
+        }
+      }
+
+      inCP.addEventListener("input", onCpChange);
+      btnGuardar.addEventListener("click", onGuardar);
+      btnCancelar.addEventListener("click", onCancelar);
+      btnCerrar.addEventListener("click", onCancelar);
+      modal.addEventListener("click", onBackdrop);
+      document.addEventListener("keydown", onKey);
+    });
+  }
+
   function obtenerFechaHoyDDMMAAAA() {
     const hoy = new Date();
     const dd = String(hoy.getDate()).padStart(2, "0");
@@ -1401,6 +1734,10 @@
       .replace(/[\u0300-\u036f]/g, "")
       .trim()
       .toLowerCase();
+  }
+
+  function claveDuplicado(nombre, cp) {
+    return `${normalizarTexto(nombre)}|${normalizarTexto(cp)}`;
   }
 
   function resolverServicio(valor) {
@@ -1651,10 +1988,13 @@
     if (isAdmin) {
       document.getElementById("adminBadge").classList.remove("hidden");
       document.getElementById("tabAdminConsolidar").classList.remove("hidden");
+      document.getElementById("tabAdminHistorial").classList.remove("hidden");
       document.getElementById("tabAdminUsuarios").classList.remove("hidden");
+      cargarEnviosAdmin();
     } else {
       document.getElementById("adminBadge").classList.add("hidden");
       document.getElementById("tabAdminConsolidar").classList.add("hidden");
+      document.getElementById("tabAdminHistorial").classList.add("hidden");
       document.getElementById("tabAdminUsuarios").classList.add("hidden");
     }
 
@@ -1708,11 +2048,12 @@
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const target = btn.getAttribute("data-view");
-      ["viewSolicitud", "viewMisEnvios", "viewAdminConsolidar", "viewAdminUsuarios"].forEach(v => {
+      ["viewSolicitud", "viewMisEnvios", "viewAdminConsolidar", "viewAdminHistorial", "viewAdminUsuarios"].forEach(v => {
         document.getElementById(v).classList.toggle("hidden", v !== target);
       });
       if (target === "viewMisEnvios") cargarMisEnvios();
       if (target === "viewAdminConsolidar") cargarEnviosAdmin();
+      if (target === "viewAdminHistorial") cargarHistorialEmisionesAdmin();
       if (target === "viewAdminUsuarios") cargarUsuariosAdmin();
     });
   });
@@ -1816,25 +2157,50 @@
       return;
     }
 
+    const conteoClaves = new Map();
+    borradorRemesa.forEach(it => {
+      const k = claveDuplicado(it.nombre, it.cp);
+      conteoClaves.set(k, (conteoClaves.get(k) || 0) + 1);
+    });
+
     tbody.innerHTML = "";
     borradorRemesa.forEach((item, idx) => {
+      const esDup = (conteoClaves.get(claveDuplicado(item.nombre, item.cp)) || 0) > 1;
+      const badgeDup = esDup ? ` <span class="pill-state pill-dup" title="Destinatario repetido en esta remesa">Repetido</span>` : "";
+
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><strong>${idx + 1}</strong></td>
-        <td>${escapeHtml(item.nombre)}</td>
+        <td><strong>${escapeHtml(item.nombre)}</strong>${badgeDup}</td>
         <td>${escapeHtml(item.direccion)}</td>
         <td>${escapeHtml(item.cp)}</td>
         <td>${escapeHtml(item.poblacion)}</td>
         <td>${escapeHtml(item.provincia)}</td>
         <td>${escapeHtml(item.pais)}</td>
-        <td><button type="button" class="btn btn-danger btn-sm" data-idx="${idx}">Quitar</button></td>
+        <td style="text-align:center; white-space:nowrap;">
+          <button type="button" class="btn btn-outline btn-sm" data-edit-idx="${idx}">Editar</button>
+          <button type="button" class="btn btn-danger btn-sm" data-del-idx="${idx}">Quitar</button>
+        </td>
       `;
       tbody.appendChild(tr);
     });
 
-    tbody.querySelectorAll("button[data-idx]").forEach(btn => {
+    tbody.querySelectorAll("button[data-edit-idx]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const i = Number(btn.getAttribute("data-edit-idx"));
+        const actual = borradorRemesa[i];
+        if (!actual) return;
+        const actualizado = await solicitarEdicionDestinatarioModal(actual, `Editar destinatario #${i + 1}`);
+        if (actualizado) {
+          borradorRemesa[i] = actualizado;
+          renderBorradorTable();
+        }
+      });
+    });
+
+    tbody.querySelectorAll("button[data-del-idx]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const i = Number(btn.getAttribute("data-idx"));
+        const i = Number(btn.getAttribute("data-del-idx"));
         borradorRemesa.splice(i, 1);
         renderBorradorTable();
       });
@@ -1857,6 +2223,30 @@
         "warn"
       );
       return;
+    }
+
+    const claveNueva = claveDuplicado(nombre, cp);
+    const dupEnBorrador = borradorRemesa.find(it => claveDuplicado(it.nombre, it.cp) === claveNueva);
+    const dupEnHistorial = misEnviosCache.find(it => claveDuplicado(it.destinatario, it.cp) === claveNueva);
+
+    if (dupEnBorrador || dupEnHistorial) {
+      const origenTexto = dupEnBorrador
+        ? `Ya está en la remesa actual: ${dupEnBorrador.nombre} (${dupEnBorrador.direccion}, CP ${dupEnBorrador.cp}).`
+        : `Ya existe en tus envíos anteriores (${dupEnHistorial.fechaTexto || "sin fecha"}): ${dupEnHistorial.destinatario} (${dupEnHistorial.direccion}, CP ${dupEnHistorial.cp}).`;
+
+      const mantenerAmbos = await solicitarConfirmacionPersonalizada({
+        titulo: "Posible notificación duplicada",
+        badge: "Aviso de duplicado",
+        mensaje: "Este destinatario con el mismo código postal ya figura en tus registros. Si son dos notificaciones distintas para la misma persona, puedes añadir ambos.",
+        detalle: origenTexto,
+        tono: "warn",
+        textoAceptar: "Mantener y añadir ambos",
+        textoCancelar: "No añadir (descartar)"
+      });
+
+      if (!mantenerAmbos) {
+        return;
+      }
     }
 
     borradorRemesa.push({ nombre, direccion, cp, poblacion, provincia, pais });
@@ -1917,6 +2307,29 @@
       return;
     }
 
+    const vistos = new Set();
+    const duplicadosInternos = [];
+    borradorRemesa.forEach(item => {
+      const k = claveDuplicado(item.nombre, item.cp);
+      if (vistos.has(k)) {
+        duplicadosInternos.push(`${item.nombre} (CP ${item.cp})`);
+      }
+      vistos.add(k);
+    });
+
+    if (duplicadosInternos.length > 0) {
+      const enviarConDup = await solicitarConfirmacionPersonalizada({
+        titulo: "Destinatarios repetidos en la remesa",
+        badge: "Revisión final",
+        mensaje: "Hay destinatarios repetidos dentro de esta misma remesa. ¿Quieres enviar todos o volver a la lista para quitar uno?",
+        detalle: `Repetidos: ${[...new Set(duplicadosInternos)].join(", ")}`,
+        tono: "warn",
+        textoAceptar: "Enviar todos igualmente",
+        textoCancelar: "Volver y quitar uno"
+      });
+      if (!enviarConDup) return;
+    }
+
     banner.className = "status-banner";
     banner.textContent = "Guardando notificaciones en el Registro...";
     banner.classList.remove("hidden");
@@ -1975,215 +2388,301 @@
     return `NA ${soloDigitos.padStart(11, "0")}`;
   }
 
+  // ==========================================
+  // MIS REMESAS ENVIADAS (SOLO LAS DEL USUARIO + BÚSQUEDA POR DESTINATARIO + CONSULTA CORREOS)
+  // ==========================================
+
   async function cargarMisEnvios() {
     if (!currentUser) return;
     const contenedor = document.getElementById("misEnviosContenedor");
-    const msgEl = document.getElementById("misEnviosMsg");
     try {
       const q = query(collection(db, "notificaciones"), where("uid", "==", currentUser.uid));
       const snap = await getDocs(q);
       const docs = [];
       snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
-
-      if (docs.length === 0) {
-        contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">No tienes notificaciones registradas todavía.</div>`;
-        return;
-      }
-
-      const gruposMap = new Map();
-      docs.forEach(item => {
-        const claveFecha = (item.fechaEmision || "").trim() || "Pendiente de emisión";
-        if (!gruposMap.has(claveFecha)) {
-          gruposMap.set(claveFecha, {
-            fechaEmision: claveFecha,
-            esPendiente: claveFecha === "Pendiente de emisión",
-            items: []
-          });
-        }
-        gruposMap.get(claveFecha).items.push(item);
-      });
-
-      const grupos = Array.from(gruposMap.values()).sort((a, b) => {
-        if (a.esPendiente && !b.esPendiente) return -1;
-        if (!a.esPendiente && b.esPendiente) return 1;
-        return fechaAOrdenNumerico(b.fechaEmision) - fechaAOrdenNumerico(a.fechaEmision);
-      });
-
-      if (!fechaAbiertaMisEnvios && grupos.length > 0) {
-        fechaAbiertaMisEnvios = grupos[0].fechaEmision;
-      }
-
-      contenedor.innerHTML = "";
-      grupos.forEach((grupo, gIdx) => {
-        grupo.items.sort((a, b) => (a.creadoEn?.seconds || 0) - (b.creadoEn?.seconds || 0));
-        const estaAbierto = fechaAbiertaMisEnvios === grupo.fechaEmision;
-
-        const itemBox = document.createElement("div");
-        itemBox.className = `emision-item${estaAbierto ? " open" : ""}`;
-
-        const tramitadosCount = grupo.items.filter(x => x.estado === "tramitado" || x.notifical).length;
-        const resumenEstado = grupo.esPendiente
-          ? "Aún no consolidada ni emitida"
-          : `${tramitadosCount} con código NA asignado`;
-
-        const trigger = document.createElement("button");
-        trigger.type = "button";
-        trigger.className = "emision-trigger";
-        trigger.setAttribute("aria-expanded", estaAbierto ? "true" : "false");
-        trigger.innerHTML = `
-          <div class="emision-fecha-grupo">
-            <span class="emision-fecha-badge">${escapeHtml(grupo.fechaEmision)}</span>
-            <span class="emision-meta">${grupo.items.length} notificación(es) · ${escapeHtml(resumenEstado)}</span>
-          </div>
-          <span class="emision-chevron">${estaAbierto ? "Ocultar notificaciones ▲" : "Ver notificaciones ▼"}</span>
-        `;
-
-        const panel = document.createElement("div");
-        panel.className = `emision-panel${estaAbierto ? "" : " hidden"}`;
-
-        let filasHtml = "";
-        grupo.items.forEach((item, idx) => {
-          const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
-          const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} (${item.pais})`;
-          const estadoBadge = item.estado === "tramitado"
-            ? `<span class="pill-state pill-tramitado">Tramitado</span>`
-            : `<span class="pill-state pill-pendiente">Pendiente</span>`;
-
-          const codCompleto = normalizarCodigoNA(item.notifical);
-          const codVisual = formatearCodigoNAVisual(item.notifical);
-          const svgId = `mis-bar-${gIdx}-${idx}`;
-
-          const celdaCodigoHtml = codCompleto
-            ? `<svg id="${svgId}"></svg><div class="barcode-label">${escapeHtml(codVisual)}</div>`
-            : `<span style="color:var(--muted); font-size:0.8rem;">Pendiente de asignar</span>`;
-
-          const accionBorradoHtml = item.solicitudBorrado
-            ? `<span class="pill-state pill-solicitud-borrado">Borrado pedido</span>`
-            : `<button type="button" class="btn btn-outline btn-sm" data-solicitar-id="${item.id}" data-solicitar-dest="${escapeHtml(item.destinatario || "")}">Solicitar borrado</button>`;
-
-          filasHtml += `
-            <tr>
-              <td style="text-align:center; font-weight:700;">${idx + 1}</td>
-              <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
-              <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
-              <td>${escapeHtml(item.direccion || "")}</td>
-              <td>${escapeHtml(item.cp || "")}</td>
-              <td>${escapeHtml(item.poblacion || "")}</td>
-              <td>${escapeHtml(provPais)}</td>
-              <td>${estadoBadge}</td>
-              <td class="barcode-cell">${celdaCodigoHtml}</td>
-              <td style="text-align:center;">${accionBorradoHtml}</td>
-            </tr>
-          `;
-        });
-
-        panel.innerHTML = `
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:46px;">Nº</th>
-                  <th>Servicio / Sección</th>
-                  <th>Destinatario</th>
-                  <th>Dirección</th>
-                  <th>CP</th>
-                  <th>Población</th>
-                  <th>Provincia / País</th>
-                  <th>Estado</th>
-                  <th style="width:220px; text-align:center;">Código NA y Barras</th>
-                  <th style="width:125px; text-align:center;">Borrado</th>
-                </tr>
-              </thead>
-              <tbody>${filasHtml}</tbody>
-            </table>
-          </div>
-        `;
-
-        panel.querySelectorAll("button[data-solicitar-id]").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            const docId = btn.getAttribute("data-solicitar-id");
-            const destNombre = btn.getAttribute("data-solicitar-dest");
-            const confirmado = await solicitarConfirmacionPersonalizada({
-              titulo: "Solicitar borrado al administrador",
-              badge: "Petición",
-              mensaje: "¿Quieres pedir al administrador que borre esta notificación ya guardada?",
-              detalle: destNombre ? `Destinatario: ${destNombre}` : "",
-              tono: "warn",
-              textoAceptar: "Enviar solicitud",
-              textoCancelar: "Cancelar"
-            });
-            if (!confirmado) return;
-            try {
-              await updateDoc(doc(db, "notificaciones", docId), {
-                solicitudBorrado: true
-              });
-              msgEl.className = "status-banner ok";
-              msgEl.textContent = "Solicitud de borrado enviada al administrador.";
-              msgEl.classList.remove("hidden");
-              cargarMisEnvios();
-            } catch (err) {
-              msgEl.className = "status-banner err";
-              msgEl.textContent = "No se pudo enviar la solicitud: " + err.message;
-              msgEl.classList.remove("hidden");
-            }
-          });
-        });
-
-        function renderizarBarrasDelPanel() {
-          grupo.items.forEach((item, idx) => {
-            const codCompleto = normalizarCodigoNA(item.notifical);
-            const svgEl = panel.querySelector(`#mis-bar-${gIdx}-${idx}`);
-            if (codCompleto && svgEl && !svgEl.getAttribute("data-rendered")) {
-              try {
-                JsBarcode(svgEl, codCompleto, {
-                  format: "CODE128",
-                  width: 1.45,
-                  height: 34,
-                  displayValue: false,
-                  margin: 2
-                });
-                svgEl.setAttribute("data-rendered", "1");
-              } catch (_) {}
-            }
-          });
-        }
-
-        trigger.addEventListener("click", () => {
-          const seraAbierto = panel.classList.contains("hidden");
-          fechaAbiertaMisEnvios = seraAbierto ? grupo.fechaEmision : null;
-
-          contenedor.querySelectorAll(".emision-item").forEach(el => el.classList.remove("open"));
-          contenedor.querySelectorAll(".emision-panel").forEach(p => p.classList.add("hidden"));
-          contenedor.querySelectorAll(".emision-chevron").forEach(ch => { ch.textContent = "Ver notificaciones ▼"; });
-          contenedor.querySelectorAll(".emision-trigger").forEach(trBtn => trBtn.setAttribute("aria-expanded", "false"));
-
-          if (seraAbierto) {
-            itemBox.classList.add("open");
-            panel.classList.remove("hidden");
-            trigger.querySelector(".emision-chevron").textContent = "Ocultar notificaciones ▲";
-            trigger.setAttribute("aria-expanded", "true");
-            renderizarBarrasDelPanel();
-          }
-        });
-
-        itemBox.appendChild(trigger);
-        itemBox.appendChild(panel);
-        contenedor.appendChild(itemBox);
-
-        if (estaAbierto) {
-          renderizarBarrasDelPanel();
-        }
-      });
+      misEnviosCache = docs;
+      renderMisEnviosAgrupados();
     } catch (err) {
       contenedor.innerHTML = `<div style="color:var(--danger); padding:12px;">Error cargando remesas: ${escapeHtml(err.message)}</div>`;
     }
   }
 
+  function renderMisEnviosAgrupados() {
+    const contenedor = document.getElementById("misEnviosContenedor");
+    const msgEl = document.getElementById("misEnviosMsg");
+    const searchInput = document.getElementById("misEnviosSearchDest");
+    const searchInfo = document.getElementById("misEnviosSearchInfo");
+    const filtroDest = normalizarTexto(searchInput ? searchInput.value : "");
+
+    if (misEnviosCache.length === 0) {
+      searchInfo.textContent = "";
+      contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">No tienes notificaciones registradas todavía.</div>`;
+      return;
+    }
+
+    const docsFiltrados = filtroDest
+      ? misEnviosCache.filter(item => normalizarTexto(item.destinatario).includes(filtroDest))
+      : [...misEnviosCache];
+
+    if (filtroDest) {
+      searchInfo.textContent = `${docsFiltrados.length} coincidencia(s) en tus envíos`;
+    } else {
+      searchInfo.textContent = `Total: ${misEnviosCache.length} notificación(es) tuyas`;
+    }
+
+    if (docsFiltrados.length === 0) {
+      contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">No se encontraron notificaciones tuyas para ese destinatario.</div>`;
+      return;
+    }
+
+    const gruposMap = new Map();
+    docsFiltrados.forEach(item => {
+      const claveFecha = (item.fechaEmision || "").trim() || "Pendiente de emisión";
+      if (!gruposMap.has(claveFecha)) {
+        gruposMap.set(claveFecha, {
+          fechaEmision: claveFecha,
+          esPendiente: claveFecha === "Pendiente de emisión",
+          items: []
+        });
+      }
+      gruposMap.get(claveFecha).items.push(item);
+    });
+
+    const grupos = Array.from(gruposMap.values()).sort((a, b) => {
+      if (a.esPendiente && !b.esPendiente) return -1;
+      if (!a.esPendiente && b.esPendiente) return 1;
+      return fechaAOrdenNumerico(b.fechaEmision) - fechaAOrdenNumerico(a.fechaEmision);
+    });
+
+    if (!fechaAbiertaMisEnvios && grupos.length > 0) {
+      fechaAbiertaMisEnvios = grupos[0].fechaEmision;
+    }
+
+    contenedor.innerHTML = "";
+    grupos.forEach((grupo, gIdx) => {
+      grupo.items.sort((a, b) => (a.creadoEn?.seconds || 0) - (b.creadoEn?.seconds || 0));
+      const estaAbierto = Boolean(filtroDest) || fechaAbiertaMisEnvios === grupo.fechaEmision;
+
+      const itemBox = document.createElement("div");
+      itemBox.className = `emision-item${estaAbierto ? " open" : ""}`;
+
+      const tramitadosCount = grupo.items.filter(x => x.estado === "tramitado" || x.notifical).length;
+      const resumenEstado = grupo.esPendiente
+        ? "Aún no consolidada ni emitida"
+        : `${tramitadosCount} con código NA asignado`;
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "emision-trigger";
+      trigger.setAttribute("aria-expanded", estaAbierto ? "true" : "false");
+      trigger.innerHTML = `
+        <div class="emision-fecha-grupo">
+          <span class="emision-fecha-badge">${escapeHtml(grupo.fechaEmision)}</span>
+          <span class="emision-meta">${grupo.items.length} notificación(es) · ${escapeHtml(resumenEstado)}</span>
+        </div>
+        <span class="emision-chevron">${estaAbierto ? "Ocultar notificaciones ▲" : "Ver notificaciones ▼"}</span>
+      `;
+
+      const panel = document.createElement("div");
+      panel.className = `emision-panel${estaAbierto ? "" : " hidden"}`;
+
+      let filasHtml = "";
+      grupo.items.forEach((item, idx) => {
+        const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
+        const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} (${item.pais})`;
+        const esTramitado = item.estado === "tramitado";
+        const estadoBadge = esTramitado
+          ? `<span class="pill-state pill-tramitado">Tramitado</span>`
+          : `<span class="pill-state pill-pendiente">Pendiente</span>`;
+
+        const codCompleto = normalizarCodigoNA(item.notifical);
+        const codVisual = formatearCodigoNAVisual(item.notifical);
+        const svgId = `mis-bar-${gIdx}-${idx}`;
+
+        const celdaCodigoHtml = codCompleto
+          ? `<svg id="${svgId}"></svg><div class="barcode-label">${escapeHtml(codVisual)}</div>
+             <div><button type="button" class="btn btn-correos btn-xs" data-correos-code="${escapeHtml(codCompleto)}">Consultar en Correos</button></div>`
+          : `<span style="color:var(--muted); font-size:0.8rem;">Pendiente de asignar</span>`;
+
+        const btnEditarHtml = !esTramitado
+          ? `<button type="button" class="btn btn-outline btn-sm" data-user-edit-id="${item.id}">Editar</button> `
+          : "";
+
+        const accionBorradoHtml = item.solicitudBorrado
+          ? `<span class="pill-state pill-solicitud-borrado">Borrado pedido</span>`
+          : `<button type="button" class="btn btn-outline btn-sm" data-solicitar-id="${item.id}" data-solicitar-dest="${escapeHtml(item.destinatario || "")}">Solicitar borrado</button>`;
+
+        filasHtml += `
+          <tr>
+            <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+            <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
+            <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
+            <td>${escapeHtml(item.direccion || "")}</td>
+            <td>${escapeHtml(item.cp || "")}</td>
+            <td>${escapeHtml(item.poblacion || "")}</td>
+            <td>${escapeHtml(provPais)}</td>
+            <td>${estadoBadge}</td>
+            <td class="barcode-cell">${celdaCodigoHtml}</td>
+            <td style="text-align:center; white-space:nowrap;">${btnEditarHtml}${accionBorradoHtml}</td>
+          </tr>
+        `;
+      });
+
+      panel.innerHTML = `
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:46px;">Nº</th>
+                <th>Servicio / Sección</th>
+                <th>Destinatario</th>
+                <th>Dirección</th>
+                <th>CP</th>
+                <th>Población</th>
+                <th>Provincia / País</th>
+                <th>Estado</th>
+                <th style="width:225px; text-align:center;">Código NA y Seguimiento</th>
+                <th style="width:185px; text-align:center;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>${filasHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      panel.querySelectorAll("button[data-correos-code]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          consultarCodigoEnCorreos(btn.getAttribute("data-correos-code"));
+        });
+      });
+
+      panel.querySelectorAll("button[data-user-edit-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const docId = btn.getAttribute("data-user-edit-id");
+          const reg = misEnviosCache.find(x => x.id === docId);
+          if (!reg) return;
+          const actualizado = await solicitarEdicionDestinatarioModal(reg, "Editar notificación pendiente");
+          if (!actualizado) return;
+          try {
+            await updateDoc(doc(db, "notificaciones", docId), {
+              destinatario: actualizado.nombre,
+              direccion: actualizado.direccion,
+              cp: actualizado.cp,
+              poblacion: actualizado.poblacion,
+              provincia: actualizado.provincia,
+              pais: actualizado.pais
+            });
+            msgEl.className = "status-banner ok";
+            msgEl.textContent = "Notificación actualizada correctamente.";
+            msgEl.classList.remove("hidden");
+            await cargarMisEnvios();
+          } catch (err) {
+            msgEl.className = "status-banner err";
+            msgEl.textContent = "Error al guardar los cambios: " + err.message;
+            msgEl.classList.remove("hidden");
+          }
+        });
+      });
+
+      panel.querySelectorAll("button[data-solicitar-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const docId = btn.getAttribute("data-solicitar-id");
+          const destNombre = btn.getAttribute("data-solicitar-dest");
+          const confirmado = await solicitarConfirmacionPersonalizada({
+            titulo: "Solicitar borrado al administrador",
+            badge: "Petición",
+            mensaje: "¿Quieres pedir al administrador que borre esta notificación ya guardada?",
+            detalle: destNombre ? `Destinatario: ${destNombre}` : "",
+            tono: "warn",
+            textoAceptar: "Enviar solicitud",
+            textoCancelar: "Cancelar"
+          });
+          if (!confirmado) return;
+          try {
+            await updateDoc(doc(db, "notificaciones", docId), {
+              solicitudBorrado: true
+            });
+            msgEl.className = "status-banner ok";
+            msgEl.textContent = "Solicitud de borrado enviada al administrador.";
+            msgEl.classList.remove("hidden");
+            await cargarMisEnvios();
+          } catch (err) {
+            msgEl.className = "status-banner err";
+            msgEl.textContent = "No se pudo enviar la solicitud: " + err.message;
+            msgEl.classList.remove("hidden");
+          }
+        });
+      });
+
+      function renderizarBarrasDelPanel() {
+        grupo.items.forEach((item, idx) => {
+          const codCompleto = normalizarCodigoNA(item.notifical);
+          const svgEl = panel.querySelector(`#mis-bar-${gIdx}-${idx}`);
+          if (codCompleto && svgEl && !svgEl.getAttribute("data-rendered")) {
+            try {
+              JsBarcode(svgEl, codCompleto, {
+                format: "CODE128",
+                width: 1.45,
+                height: 34,
+                displayValue: false,
+                margin: 2
+              });
+              svgEl.setAttribute("data-rendered", "1");
+            } catch (_) {}
+          }
+        });
+      }
+
+      trigger.addEventListener("click", () => {
+        const seraAbierto = panel.classList.contains("hidden");
+        fechaAbiertaMisEnvios = seraAbierto ? grupo.fechaEmision : null;
+
+        contenedor.querySelectorAll(".emision-item").forEach(el => el.classList.remove("open"));
+        contenedor.querySelectorAll(".emision-panel").forEach(p => p.classList.add("hidden"));
+        contenedor.querySelectorAll(".emision-chevron").forEach(ch => { ch.textContent = "Ver notificaciones ▼"; });
+        contenedor.querySelectorAll(".emision-trigger").forEach(trBtn => trBtn.setAttribute("aria-expanded", "false"));
+
+        if (seraAbierto) {
+          itemBox.classList.add("open");
+          panel.classList.remove("hidden");
+          trigger.querySelector(".emision-chevron").textContent = "Ocultar notificaciones ▲";
+          trigger.setAttribute("aria-expanded", "true");
+          renderizarBarrasDelPanel();
+        }
+      });
+
+      itemBox.appendChild(trigger);
+      itemBox.appendChild(panel);
+      contenedor.appendChild(itemBox);
+
+      if (estaAbierto) {
+        renderizarBarrasDelPanel();
+      }
+    });
+  }
+
   document.getElementById("btnRefrescarMisEnvios").addEventListener("click", cargarMisEnvios);
+  document.getElementById("misEnviosSearchDest").addEventListener("input", renderMisEnviosAgrupados);
+  document.getElementById("btnLimpiarBusquedaMisEnvios").addEventListener("click", () => {
+    document.getElementById("misEnviosSearchDest").value = "";
+    renderMisEnviosAgrupados();
+  });
 
   // ==========================================
   // FUNCIONES DE ADMINISTRADOR
   // ==========================================
+
+  function actualizarContadorSolicitudesTab(cantidad) {
+    const badge = document.getElementById("badgeSolicitudesTab");
+    if (!badge) return;
+    if (cantidad > 0) {
+      badge.textContent = String(cantidad);
+      badge.classList.remove("hidden");
+    } else {
+      badge.textContent = "0";
+      badge.classList.add("hidden");
+    }
+  }
 
   async function borrarNotificacionDefinitiva(docId, descripcion) {
     if (!isAdmin || !docId) return;
@@ -2219,6 +2718,7 @@
 
     const solicitados = todosLosDocs.filter(x => Boolean(x.solicitudBorrado));
     countEl.textContent = solicitados.length;
+    actualizarContadorSolicitudesTab(solicitados.length);
 
     if (solicitados.length === 0) {
       box.classList.add("hidden");
@@ -2282,6 +2782,7 @@
       const snap = await getDocs(collection(db, "notificaciones"));
       const todosDocs = [];
       snap.forEach(d => todosDocs.push({ id: d.id, ...d.data() }));
+      todosLosEnviosAdminCache = todosDocs;
 
       renderSolicitudesBorradoAdmin(todosDocs);
 
@@ -2343,8 +2844,10 @@
         <td class="barcode-cell">
           <svg id="barcode-${idx}"></svg>
           <div class="barcode-label">${codigoVisual}</div>
+          <div class="no-print"><button type="button" class="btn btn-correos btn-xs" data-admin-correos-code="${codigoCompleto}">Consultar en Correos</button></div>
         </td>
-        <td class="no-print" style="text-align:center;">
+        <td class="no-print" style="text-align:center; white-space:nowrap;">
+          <button type="button" class="btn btn-outline btn-sm" data-admin-edit-id="${item.id}">Editar</button>
           <button type="button" class="btn btn-danger btn-sm" data-del-id="${item.id}" data-del-dest="${escapeHtml(item.destinatario || "")}">Borrar</button>
         </td>
       `;
@@ -2359,6 +2862,41 @@
           margin: 2
         });
       } catch (_) {}
+    });
+
+    tbody.querySelectorAll("button[data-admin-correos-code]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        consultarCodigoEnCorreos(btn.getAttribute("data-admin-correos-code"));
+      });
+    });
+
+    tbody.querySelectorAll("button[data-admin-edit-id]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const docId = btn.getAttribute("data-admin-edit-id");
+        const reg = adminRegistrosActuales.find(x => x.id === docId);
+        if (!reg) return;
+        const actualizado = await solicitarEdicionDestinatarioModal(reg, "Editar notificación del registro");
+        if (!actualizado) return;
+        const adminMsg = document.getElementById("adminMsg");
+        try {
+          await updateDoc(doc(db, "notificaciones", docId), {
+            destinatario: actualizado.nombre,
+            direccion: actualizado.direccion,
+            cp: actualizado.cp,
+            poblacion: actualizado.poblacion,
+            provincia: actualizado.provincia,
+            pais: actualizado.pais
+          });
+          adminMsg.className = "status-banner ok";
+          adminMsg.textContent = "Datos del destinatario actualizados.";
+          adminMsg.classList.remove("hidden");
+          await cargarEnviosAdmin();
+        } catch (err) {
+          adminMsg.className = "status-banner err";
+          adminMsg.textContent = "Error al editar notificación: " + err.message;
+          adminMsg.classList.remove("hidden");
+        }
+      });
     });
 
     tbody.querySelectorAll("button[data-del-id]").forEach(btn => {
@@ -2394,33 +2932,9 @@
     }
   }
 
-  document.getElementById("btnAdminRecargar").addEventListener("click", cargarEnviosAdmin);
-  document.getElementById("btnGenerarListado").addEventListener("click", cargarEnviosAdmin);
-  document.getElementById("adminFilterEstado").addEventListener("change", cargarEnviosAdmin);
-  document.getElementById("adminFilterServicio").addEventListener("change", cargarEnviosAdmin);
-  document.getElementById("adminStartNum").addEventListener("input", renderListadoAdmin);
-
-  document.getElementById("btnImprimirListado").addEventListener("click", () => {
-    window.print();
-  });
-
-  // GENERAR IMPRESO OFICIAL DE CORREOS (RELACIÓN DE CERTIFICADOS)
-  document.getElementById("btnImpresoCorreos").addEventListener("click", async () => {
-    if (adminRegistrosActuales.length === 0) {
-      await mostrarAvisoPersonalizado(
-        "No hay envíos cargados en el listado actual para rellenar el impreso oficial de Correos.",
-        "Listado sin registros",
-        "Comprueba los filtros de estado y servicio en la barra superior.",
-        "warn"
-      );
-      return;
-    }
-
-    const fechaImpreso = await solicitarFechaImpresoModal(obtenerFechaHoyDDMMAAAA());
-    if (!fechaImpreso) return;
-
+  async function abrirImpresoOficialCorreos(registrosParaImprimir, fechaImpreso) {
     const escudoSrc = await obtenerEscudoComoDataUrl();
-    const totalEnvios = adminRegistrosActuales.length;
+    const totalEnvios = registrosParaImprimir.length;
     const filasPorHoja = 10;
     const totalHojas = Math.ceil(totalEnvios / filasPorHoja);
 
@@ -2436,7 +2950,7 @@
 
     for (let p = 0; p < totalHojas; p++) {
       const inicio = p * filasPorHoja;
-      const bloque = adminRegistrosActuales.slice(inicio, inicio + filasPorHoja);
+      const bloque = registrosParaImprimir.slice(inicio, inicio + filasPorHoja);
       let filasHtml = "";
 
       for (let i = 0; i < filasPorHoja; i++) {
@@ -2444,6 +2958,8 @@
         const numFila = i + 1;
 
         if (reg) {
+          const codCompleto = reg._codigoAsignado || normalizarCodigoNA(reg.notifical);
+          const codVisual = reg._codigoVisual || formatearCodigoNAVisual(reg.notifical);
           const esEsp = (reg.pais || "España").trim().toLowerCase() === "españa";
           const lineaLoc = [reg.poblacion, reg.provincia ? `(${reg.provincia})` : "", !esEsp ? reg.pais : ""]
             .filter(Boolean)
@@ -2461,8 +2977,8 @@
               <td class="col-mod">NOTIFICACIÓN<br/>ADMINISTRATIVA</td>
               <td class="col-orig">León</td>
               <td class="col-bar">
-                <svg class="correos-barcode" data-code="${escapeHtml(reg._codigoAsignado)}"></svg>
-                <div class="bar-txt">${escudoCodigoNA}<span>${escapeHtml(reg._codigoVisual)}</span></div>
+                <svg class="correos-barcode" data-code="${escapeHtml(codCompleto)}"></svg>
+                <div class="bar-txt">${escudoCodigoNA}<span>${escapeHtml(codVisual)}</span></div>
               </td>
             </tr>
           `;
@@ -2809,6 +3325,33 @@
       </html>
     `);
     win.document.close();
+  }
+
+  document.getElementById("btnAdminRecargar").addEventListener("click", cargarEnviosAdmin);
+  document.getElementById("btnGenerarListado").addEventListener("click", cargarEnviosAdmin);
+  document.getElementById("adminFilterEstado").addEventListener("change", cargarEnviosAdmin);
+  document.getElementById("adminFilterServicio").addEventListener("change", cargarEnviosAdmin);
+  document.getElementById("adminStartNum").addEventListener("input", renderListadoAdmin);
+
+  document.getElementById("btnImprimirListado").addEventListener("click", () => {
+    window.print();
+  });
+
+  document.getElementById("btnImpresoCorreos").addEventListener("click", async () => {
+    if (adminRegistrosActuales.length === 0) {
+      await mostrarAvisoPersonalizado(
+        "No hay envíos cargados en el listado actual para rellenar el impreso oficial de Correos.",
+        "Listado sin registros",
+        "Comprueba los filtros de estado y servicio en la barra superior.",
+        "warn"
+      );
+      return;
+    }
+
+    const fechaImpreso = await solicitarFechaImpresoModal(obtenerFechaHoyDDMMAAAA());
+    if (!fechaImpreso) return;
+
+    await abrirImpresoOficialCorreos(adminRegistrosActuales, fechaImpreso);
   });
 
   document.getElementById("btnMarcarTramitados").addEventListener("click", async () => {
@@ -2826,11 +3369,14 @@
     const fechaEmision = await solicitarFechaImpresoModal(obtenerFechaHoyDDMMAAAA());
     if (!fechaEmision) return;
 
+    const codigoInicial = adminRegistrosActuales[0]._codigoVisual || "";
+    const codigoFinal = adminRegistrosActuales[adminRegistrosActuales.length - 1]._codigoVisual || "";
+
     const confirmado = await solicitarConfirmacionPersonalizada({
       titulo: "Consolidar y marcar como Tramitados",
       badge: "Asignación NA",
-      mensaje: `¿Guardar los ${adminRegistrosActuales.length} códigos NA con fecha de emisión ${fechaEmision} y marcar estas notificaciones como Tramitadas?`,
-      detalle: "Los usuarios podrán ver de inmediato esta fecha de emisión y su código de barras en 'Mis Remesas Enviadas'.",
+      mensaje: `¿Guardar los ${adminRegistrosActuales.length} códigos NA (${codigoInicial} al ${codigoFinal}) con fecha de emisión ${fechaEmision}?`,
+      detalle: "Se guardará también esta remesa en el Historial de Emisiones Diarias para poder reimprimirla o consultarla en cualquier momento.",
       tono: "accent",
       textoAceptar: "Guardar y tramitar",
       textoCancelar: "Cancelar"
@@ -2839,16 +3385,31 @@
 
     const adminMsg = document.getElementById("adminMsg");
     try {
+      const idsNotificaciones = [];
       for (const item of adminRegistrosActuales) {
+        idsNotificaciones.push(item.id);
         await updateDoc(doc(db, "notificaciones", item.id), {
           estado: "tramitado",
           notifical: item._codigoAsignado || "",
           fechaEmision
         });
       }
+
+      const consolidadorNombre = (currentProfile && currentProfile.nombre) ? currentProfile.nombre : (currentUser.email || ADMIN_EMAIL);
+      await addDoc(collection(db, "emisiones"), {
+        fechaEmision,
+        codigoInicial,
+        codigoFinal,
+        totalEnvios: adminRegistrosActuales.length,
+        consolidadoPor: consolidadorNombre,
+        emailConsolidador: currentUser.email || ADMIN_EMAIL,
+        notificacionIds: idsNotificaciones,
+        creadoEn: serverTimestamp()
+      });
+
       fechaAbiertaMisEnvios = fechaEmision;
       adminMsg.className = "status-banner ok";
-      adminMsg.textContent = `Se han guardado ${adminRegistrosActuales.length} códigos NA con fecha de emisión ${fechaEmision} y marcado los envíos como tramitados.`;
+      adminMsg.textContent = `Se han guardado ${adminRegistrosActuales.length} códigos NA (${codigoInicial} – ${codigoFinal}) con fecha de emisión ${fechaEmision} y registrado la emisión en el historial.`;
       adminMsg.classList.remove("hidden");
       await cargarEnviosAdmin();
     } catch (err) {
@@ -2857,6 +3418,203 @@
       adminMsg.classList.remove("hidden");
     }
   });
+
+  // ==========================================
+  // HISTORIAL DE EMISIONES DIARIAS (ADMINISTRADOR)
+  // ==========================================
+
+  async function cargarHistorialEmisionesAdmin() {
+    if (!isAdmin) return;
+    const tbody = document.getElementById("adminHistorialBody");
+    try {
+      const [emisionesSnap, notifSnap] = await Promise.all([
+        getDocs(collection(db, "emisiones")),
+        getDocs(collection(db, "notificaciones"))
+      ]);
+
+      const todasNotifs = [];
+      notifSnap.forEach(d => todasNotifs.push({ id: d.id, ...d.data() }));
+      todosLosEnviosAdminCache = todasNotifs;
+
+      const emisiones = [];
+      emisionesSnap.forEach(d => emisiones.push({ id: d.id, ...d.data() }));
+
+      const fechasConFicha = new Set(emisiones.map(e => e.fechaEmision));
+      const agrupadasLegacy = new Map();
+      todasNotifs.forEach(n => {
+        if (n.estado === "tramitado" && n.fechaEmision && !fechasConFicha.has(n.fechaEmision)) {
+          if (!agrupadasLegacy.has(n.fechaEmision)) {
+            agrupadasLegacy.set(n.fechaEmision, []);
+          }
+          agrupadasLegacy.get(n.fechaEmision).push(n);
+        }
+      });
+
+      agrupadasLegacy.forEach((items, fechaEm) => {
+        items.sort((a, b) => String(a.notifical || "").localeCompare(String(b.notifical || "")));
+        emisiones.push({
+          id: `legacy_${fechaEm}`,
+          fechaEmision: fechaEm,
+          codigoInicial: formatearCodigoNAVisual(items[0]?.notifical),
+          codigoFinal: formatearCodigoNAVisual(items[items.length - 1]?.notifical),
+          totalEnvios: items.length,
+          consolidadoPor: "Registro histórico",
+          notificacionIds: items.map(x => x.id),
+          creadoEn: items[0]?.creadoEn || null
+        });
+      });
+
+      emisiones.sort((a, b) => {
+        const diffFecha = fechaAOrdenNumerico(b.fechaEmision) - fechaAOrdenNumerico(a.fechaEmision);
+        if (diffFecha !== 0) return diffFecha;
+        return (b.creadoEn?.seconds || 0) - (a.creadoEn?.seconds || 0);
+      });
+
+      if (emisiones.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Aún no hay emisiones consolidadas registradas en el historial.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      emisiones.forEach((em, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(em.fechaEmision || "")}</strong></td>
+          <td><code>${escapeHtml(em.codigoInicial || "—")}</code></td>
+          <td><code>${escapeHtml(em.codigoFinal || "—")}</code></td>
+          <td><strong>${em.totalEnvios || 0}</strong> envío(s)</td>
+          <td>${escapeHtml(em.consolidadoPor || "Administrador")}</td>
+          <td style="text-align:center; white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-hist-ver="${idx}">Ver listado</button>
+            <button type="button" class="btn btn-correos btn-sm" data-hist-print="${idx}">Reimprimir Correos</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      function obtenerNotificacionesDeEmision(em) {
+        let regs = [];
+        if (Array.isArray(em.notificacionIds) && em.notificacionIds.length > 0) {
+          const idSet = new Set(em.notificacionIds);
+          regs = todasNotifs.filter(n => idSet.has(n.id));
+        }
+        if (regs.length === 0) {
+          regs = todasNotifs.filter(n => n.fechaEmision === em.fechaEmision && n.estado === "tramitado");
+        }
+        regs.sort((a, b) => String(a.notifical || "").localeCompare(String(b.notifical || "")));
+        return regs;
+      }
+
+      tbody.querySelectorAll("button[data-hist-ver]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const em = emisiones[Number(btn.getAttribute("data-hist-ver"))];
+          if (!em) return;
+          const regs = obtenerNotificacionesDeEmision(em);
+          if (regs.length === 0) {
+            await mostrarAvisoPersonalizado(
+              "Las notificaciones de esta emisión ya no figuran en la base de datos.",
+              "Sin registros asociados",
+              "",
+              "warn"
+            );
+            return;
+          }
+          mostrarDetalleEmision(em, regs);
+        });
+      });
+
+      tbody.querySelectorAll("button[data-hist-print]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const em = emisiones[Number(btn.getAttribute("data-hist-print"))];
+          if (!em) return;
+          const regs = obtenerNotificacionesDeEmision(em);
+          if (regs.length === 0) {
+            await mostrarAvisoPersonalizado(
+              "No quedan notificaciones asociadas a esta emisión para generar el impreso.",
+              "Sin registros para imprimir",
+              "",
+              "warn"
+            );
+            return;
+          }
+          await abrirImpresoOficialCorreos(regs, em.fechaEmision);
+        });
+      });
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--danger);">Error cargando historial: ${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  function mostrarDetalleEmision(emision, regs) {
+    detalleEmisionActual = { emision, regs };
+    const card = document.getElementById("detalleEmisionCard");
+    const titulo = document.getElementById("detalleEmisionTitulo");
+    const tbody = document.getElementById("detalleEmisionBody");
+
+    titulo.textContent = `Emisión del ${emision.fechaEmision} · ${regs.length} envío(s) (${emision.codigoInicial} – ${emision.codigoFinal})`;
+    tbody.innerHTML = "";
+
+    regs.forEach((item, idx) => {
+      const codCompleto = normalizarCodigoNA(item.notifical);
+      const codVisual = formatearCodigoNAVisual(item.notifical);
+      const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
+      const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} (${item.pais})`;
+      const usuarioManda = item.remitente || item.emailUsuario || "—";
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+        <td><strong>${escapeHtml(usuarioManda)}</strong></td>
+        <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
+        <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
+        <td>${escapeHtml(item.direccion || "")}</td>
+        <td>${escapeHtml(item.cp || "")}</td>
+        <td>${escapeHtml(item.poblacion || "")}</td>
+        <td>${escapeHtml(provPais)}</td>
+        <td class="barcode-cell">
+          <svg id="hist-bar-${idx}"></svg>
+          <div class="barcode-label">${escapeHtml(codVisual)}</div>
+          ${codCompleto ? `<div><button type="button" class="btn btn-correos btn-xs" data-hist-correos-code="${escapeHtml(codCompleto)}">Consultar en Correos</button></div>` : ""}
+        </td>
+      `;
+      tbody.appendChild(tr);
+
+      if (codCompleto) {
+        try {
+          JsBarcode(`#hist-bar-${idx}`, codCompleto, {
+            format: "CODE128",
+            width: 1.45,
+            height: 34,
+            displayValue: false,
+            margin: 2
+          });
+        } catch (_) {}
+      }
+    });
+
+    tbody.querySelectorAll("button[data-hist-correos-code]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        consultarCodigoEnCorreos(btn.getAttribute("data-hist-correos-code"));
+      });
+    });
+
+    card.classList.remove("hidden");
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  document.getElementById("btnRecargarHistorial").addEventListener("click", cargarHistorialEmisionesAdmin);
+  document.getElementById("btnCerrarDetalleEmision").addEventListener("click", () => {
+    document.getElementById("detalleEmisionCard").classList.add("hidden");
+    detalleEmisionActual = null;
+  });
+  document.getElementById("btnReimprimirDetalleCorreos").addEventListener("click", async () => {
+    if (!detalleEmisionActual) return;
+    await abrirImpresoOficialCorreos(detalleEmisionActual.regs, detalleEmisionActual.emision.fechaEmision);
+  });
+
+  // ==========================================
+  // GESTIÓN DE USUARIOS ADMINISTRADOR
+  // ==========================================
 
   async function cargarUsuariosAdmin() {
     if (!isAdmin) return;
