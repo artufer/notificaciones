@@ -731,6 +731,10 @@
 
   const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
 
+  // Pega aquí el contenido Base64 de tu imagen del escudo (ej. "data:image/png;base64,iVBORw0K...")
+  // o indica el nombre de archivo en el mismo directorio (ej. "escudo-correos.png").
+  const ESCUDO_CORREOS_IMG = "";
+
   const SERVICIOS_SECCIONES = {
     "Derechos Sociales": [
       "ABSENTISMO",
@@ -1504,22 +1508,11 @@
     const totalHojas = Math.ceil(totalEnvios / filasPorHoja);
 
     function crearEscudoCorreos(pxW, pxH) {
-      return `
-        <span class="escudo-correos-box" style="width:${pxW}px; height:${pxH}px;">
-          <svg viewBox="0 0 100 100" width="100%" height="100%">
-            <!-- Corona real -->
-            <rect x="47" y="4" width="6" height="12" fill="#0d2247"/>
-            <rect x="43" y="8" width="14" height="5" fill="#0d2247"/>
-            <path d="M22 36 C22 18, 78 18, 78 36 L70 36 C70 25, 56 25, 56 36 L44 36 C44 25, 30 25, 30 36 Z" fill="#0d2247"/>
-            <rect x="26" y="41" width="48" height="6" fill="#0d2247"/>
-            <!-- Corneta postal en espiral -->
-            <path d="M12 56 L36 56 C46 56, 54 64, 54 74 C54 84, 46 91, 36 91 C27 91, 21 84, 21 76 C21 69, 27 64, 34 64 C40 64, 44 68, 44 74 C44 79, 40 82, 36 82 C32 82, 30 79, 30 76"
-                  fill="none" stroke="#0d2247" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M12 56 C12 78, 28 93, 50 93 C72 93, 88 78, 88 56 L80 56 C80 73, 67 85, 50 85 C33 85, 20 73, 20 56 Z" fill="#0d2247"/>
-            <path d="M80 56 C80 52, 85 50, 91 53 L88 60 C84 58, 80 58, 80 56 Z" fill="#0d2247"/>
-          </svg>
-        </span>
-      `;
+      const src = ESCUDO_CORREOS_IMG.trim();
+      if (!src) {
+        return `<span class="escudo-placeholder" style="width:${pxW}px; height:${pxH}px;" title="Añade ESCUDO_CORREOS_IMG"></span>`;
+      }
+      return `<img class="escudo-correos-img" src="${escapeHtml(src)}" alt="Correos" style="width:${pxW}px; height:${pxH}px;" />`;
     }
 
     const escudoCabecera = crearEscudoCorreos(26, 26);
@@ -1687,13 +1680,16 @@
             margin-right: 8px;
             vertical-align: middle;
           }
-          .escudo-correos-box {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: #ffd400;
-            border-radius: 2px;
-            padding: 1px;
+          .escudo-correos-img {
+            display: inline-block;
+            object-fit: contain;
+            vertical-align: middle;
+            flex-shrink: 0;
+          }
+          .escudo-placeholder {
+            display: inline-block;
+            border: 1px dashed #94a3b8;
+            background: #fef9c3;
             vertical-align: middle;
             flex-shrink: 0;
           }
