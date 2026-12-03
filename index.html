@@ -505,7 +505,6 @@
       color: #991b1b;
     }
 
-    /* Notificación flotante breve al copiar código NA */
     .toast-copiado {
       position: fixed;
       bottom: 22px;
@@ -527,7 +526,6 @@
       color: #facc15;
     }
 
-    /* Ventanas modales personalizadas centradas */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -898,7 +896,7 @@
       </div>
     </div>
 
-    <!-- VISTA 2: MIS REMESAS ENVIADAS (AGRUPADAS POR FECHA DE EMISIÓN + BUSCADOR PROPIO + CONSULTA CORREOS) -->
+    <!-- VISTA 2: MIS REMESAS ENVIADAS -->
     <div id="viewMisEnvios" class="hidden">
       <div class="card">
         <div class="card-header">
@@ -1082,8 +1080,9 @@
           <button type="button" id="btnRecargarUsuarios" class="btn btn-outline btn-sm">Actualizar usuarios</button>
         </div>
         <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-          Si un usuario se ha dado de alta por error o con datos incorrectos, puedes <strong>anular su cuenta</strong> para bloquear inmediatamente su acceso a la aplicación.
+          Puedes <strong>editar el puesto</strong> (Servicio o Sección) de cualquier usuario si cambia de destino, <strong>anular su cuenta</strong> para bloquear su acceso o <strong>eliminar su ficha</strong>.
         </p>
+        <div id="adminUsuariosMsg" class="status-banner hidden" style="margin-bottom:12px;"></div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -1104,6 +1103,35 @@
       </div>
     </div>
 
+  </div>
+</div>
+
+<!-- MODAL PARA EDITAR PUESTO (SERVICIO / SECCIÓN) DE UN USUARIO -->
+<div id="editarPuestoUsuarioModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editarPuestoTitle">
+  <div class="modal-card">
+    <div class="modal-header tone-accent">
+      <div class="modal-header-title">
+        <span id="editarPuestoTitle">Cambiar Servicio y Sección</span>
+        <span class="modal-badge badge-light">Destino</span>
+      </div>
+      <button type="button" class="modal-close" id="btnCerrarPuestoModal" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc" id="editarPuestoUsuarioInfo" style="margin-bottom:14px;"></p>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="editUsrServicio">Servicio *</label>
+        <select id="editUsrServicio"></select>
+      </div>
+      <div class="field">
+        <label for="editUsrSeccion">Sección *</label>
+        <select id="editUsrSeccion"></select>
+      </div>
+      <div id="editPuestoError" class="modal-error hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="btnCancelarPuestoModal">Cancelar</button>
+      <button type="button" class="btn btn-accent" id="btnGuardarPuestoModal">Guardar destino</button>
+    </div>
   </div>
 </div>
 
@@ -1525,6 +1553,80 @@
     });
   }
 
+  function solicitarPuestoUsuarioModal(usuarioObj) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById("editarPuestoUsuarioModal");
+      const infoEl = document.getElementById("editarPuestoUsuarioInfo");
+      const selServ = document.getElementById("editUsrServicio");
+      const selSec = document.getElementById("editUsrSeccion");
+      const errEl = document.getElementById("editPuestoError");
+      const btnGuardar = document.getElementById("btnGuardarPuestoModal");
+      const btnCancelar = document.getElementById("btnCancelarPuestoModal");
+      const btnCerrar = document.getElementById("btnCerrarPuestoModal");
+
+      infoEl.textContent = `Usuario: ${usuarioObj.nombre || "Sin nombre"} (${usuarioObj.email || ""})`;
+      poblarServicios(selServ, selSec, usuarioObj.servicio, usuarioObj.seccion);
+      errEl.classList.add("hidden");
+      errEl.textContent = "";
+
+      modal.classList.remove("hidden");
+      setTimeout(() => selServ.focus(), 20);
+
+      function onServChange() {
+        actualizarSecciones(selServ, selSec);
+      }
+
+      function limpiar() {
+        selServ.removeEventListener("change", onServChange);
+        btnGuardar.removeEventListener("click", onGuardar);
+        btnCancelar.removeEventListener("click", onCancelar);
+        btnCerrar.removeEventListener("click", onCancelar);
+        modal.removeEventListener("click", onBackdrop);
+        document.removeEventListener("keydown", onKey);
+      }
+
+      function cerrar(res) {
+        limpiar();
+        modal.classList.add("hidden");
+        resolve(res);
+      }
+
+      function onGuardar() {
+        const servicio = selServ.value;
+        const seccion = selSec.value;
+        if (!servicio || !seccion) {
+          errEl.textContent = "Selecciona un servicio y una sección.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        cerrar({ servicio, seccion });
+      }
+
+      function onCancelar() {
+        cerrar(null);
+      }
+
+      function onBackdrop(e) {
+        if (e.target === modal) cerrar(null);
+      }
+
+      function onKey(e) {
+        if (e.key === "Escape") cerrar(null);
+        if (e.key === "Enter") {
+          e.preventDefault();
+          onGuardar();
+        }
+      }
+
+      selServ.addEventListener("change", onServChange);
+      btnGuardar.addEventListener("click", onGuardar);
+      btnCancelar.addEventListener("click", onCancelar);
+      btnCerrar.addEventListener("click", onCancelar);
+      modal.addEventListener("click", onBackdrop);
+      document.addEventListener("keydown", onKey);
+    });
+  }
+
   function solicitarEdicionDestinatarioModal(datosActuales, titulo = "Editar datos del destinatario") {
     return new Promise((resolve) => {
       const modal = document.getElementById("editarNotifModal");
@@ -1760,7 +1862,7 @@
 
   function guardarRespaldoLocalPerfil(uid, email, perfil) {
     try {
-      localStorage.setItem(`perfil_dipuleon_${uid}`, JSON.stringify(perfil));
+      if (uid) localStorage.setItem(`perfil_dipuleon_${uid}`, JSON.stringify(perfil));
       if (email) {
         localStorage.setItem(`perfil_dipuleon_email_${normalizarTexto(email)}`, JSON.stringify(perfil));
       }
@@ -1769,8 +1871,10 @@
 
   function leerRespaldoLocalPerfil(uid, email) {
     try {
-      const porUid = localStorage.getItem(`perfil_dipuleon_${uid}`);
-      if (porUid) return JSON.parse(porUid);
+      if (uid) {
+        const porUid = localStorage.getItem(`perfil_dipuleon_${uid}`);
+        if (porUid) return JSON.parse(porUid);
+      }
       if (email) {
         const porEmail = localStorage.getItem(`perfil_dipuleon_email_${normalizarTexto(email)}`);
         if (porEmail) return JSON.parse(porEmail);
@@ -2389,7 +2493,7 @@
   }
 
   // ==========================================
-  // MIS REMESAS ENVIADAS (SOLO LAS DEL USUARIO + BÚSQUEDA POR DESTINATARIO + CONSULTA CORREOS)
+  // MIS REMESAS ENVIADAS
   // ==========================================
 
   async function cargarMisEnvios() {
@@ -3619,6 +3723,8 @@
   async function cargarUsuariosAdmin() {
     if (!isAdmin) return;
     const tbody = document.getElementById("adminUsuariosBody");
+    const msgEl = document.getElementById("adminUsuariosMsg");
+
     try {
       const snap = await getDocs(collection(db, "usuarios"));
       const usuarios = [];
@@ -3646,6 +3752,7 @@
           <td>${escapeHtml(u.seccion || "")}</td>
           <td>${estadoHtml}</td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-action="puesto" data-id="${u.id}">Editar puesto</button>
             ${anulado
               ? `<button type="button" class="btn btn-accent btn-sm" data-action="reactivar" data-id="${u.id}" data-user="${escapeHtml(descUsuario)}">Reactivar</button>`
               : `<button type="button" class="btn btn-warn btn-sm" data-action="anular" data-id="${u.id}" data-user="${escapeHtml(descUsuario)}">Anular cuenta</button>`
@@ -3661,8 +3768,48 @@
           const id = btn.getAttribute("data-id");
           const action = btn.getAttribute("data-action");
           const userDesc = btn.getAttribute("data-user");
+          const usrObj = usuarios.find(x => x.id === id);
 
-          if (action === "anular") {
+          if (action === "puesto" && usrObj) {
+            const nuevoPuesto = await solicitarPuestoUsuarioModal(usrObj);
+            if (!nuevoPuesto) return;
+            try {
+              await updateDoc(doc(db, "usuarios", id), {
+                servicio: nuevoPuesto.servicio,
+                seccion: nuevoPuesto.seccion,
+                actualizadoEn: serverTimestamp()
+              });
+
+              const respaldoPrevio = leerRespaldoLocalPerfil(usrObj.uid || id, usrObj.email);
+              guardarRespaldoLocalPerfil(usrObj.uid || id, usrObj.email, {
+                ...(respaldoPrevio || {}),
+                uid: usrObj.uid || id,
+                email: usrObj.email || "",
+                nombre: usrObj.nombre || "",
+                servicio: nuevoPuesto.servicio,
+                seccion: nuevoPuesto.seccion,
+                anulado: Boolean(usrObj.anulado)
+              });
+
+              if (currentUser && (currentUser.uid === id || currentUser.uid === usrObj.uid || (currentUser.email || "").toLowerCase() === (usrObj.email || "").toLowerCase())) {
+                currentProfile = {
+                  ...currentProfile,
+                  servicio: nuevoPuesto.servicio,
+                  seccion: nuevoPuesto.seccion
+                };
+                poblarServicios(solServicio, solSeccion, nuevoPuesto.servicio, nuevoPuesto.seccion);
+                document.getElementById("userInfoBadge").textContent = `${currentProfile.nombre || currentUser.email} · ${nuevoPuesto.servicio}`;
+              }
+
+              msgEl.className = "status-banner ok";
+              msgEl.textContent = `Destino actualizado para ${usrObj.nombre || usrObj.email}: ${nuevoPuesto.servicio} · ${nuevoPuesto.seccion}.`;
+              msgEl.classList.remove("hidden");
+            } catch (err) {
+              msgEl.className = "status-banner err";
+              msgEl.textContent = "Error al actualizar el puesto: " + err.message;
+              msgEl.classList.remove("hidden");
+            }
+          } else if (action === "anular") {
             const confirmado = await solicitarConfirmacionPersonalizada({
               titulo: "Anular cuenta de usuario",
               badge: "Bloqueo de acceso",
