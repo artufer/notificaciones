@@ -84,7 +84,7 @@
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 24px auto;
       padding: 0 16px;
     }
@@ -354,6 +354,7 @@
     .pill-tramitado { background: #dcfce7; color: #166534; }
     .pill-anulado { background: #fee2e2; color: #991b1b; }
     .pill-activo { background: #dbeafe; color: #1e40af; }
+    .pill-solicitud-borrado { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
     .barcode-cell {
       text-align: center;
@@ -370,7 +371,6 @@
       margin-top: 2px;
     }
 
-    /* Contenedores de remesas agrupadas por fecha de emisión (Mis Remesas Enviadas) */
     .emision-list {
       display: flex;
       flex-direction: column;
@@ -446,6 +446,20 @@
     .emision-panel {
       padding: 16px;
       background: #ffffff;
+    }
+
+    .solicitudes-box {
+      border: 1.5px solid #fca5a5;
+      background: #fef2f2;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .solicitudes-box h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: #991b1b;
     }
 
     /* Ventana modal personalizada centrada */
@@ -744,7 +758,7 @@
 
         <div style="margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
           <button type="button" id="btnAddDestinatario" class="btn btn-primary">+ Añadir y pedir siguiente</button>
-          <span style="font-size:0.83rem; color:var(--muted);">Añade todos tus destinatarios y después pulsa <strong>"Finalizar remesa y guardar"</strong> debajo.</span>
+          <span style="font-size:0.83rem; color:var(--muted);">Puedes <strong>Quitar</strong> cualquier fila antes de guardar. Cuando esté lista, pulsa <strong>"Finalizar remesa y guardar"</strong>.</span>
         </div>
       </div>
 
@@ -765,7 +779,7 @@
                 <th>Población</th>
                 <th>Provincia</th>
                 <th>País</th>
-                <th>Acción</th>
+                <th>Borrar antes de guardar</th>
               </tr>
             </thead>
             <tbody id="remesaTableBody">
@@ -789,8 +803,9 @@
           <button type="button" id="btnRefrescarMisEnvios" class="btn btn-outline btn-sm">Actualizar lista</button>
         </div>
         <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-          Pulsa sobre una fecha de emisión para abrir su contenedor y consultar los destinatarios, el código de barras y el número <strong>NA...</strong> asignado.
+          Pulsa sobre una fecha de emisión para abrir su contenedor y consultar los destinatarios, el código de barras y el número <strong>NA...</strong> asignado. Si necesitas borrar una notificación ya guardada, pulsa <strong>Solicitar borrado</strong> para avisar al administrador.
         </p>
+        <div id="misEnviosMsg" class="status-banner hidden" style="margin-bottom:12px;"></div>
         <div id="misEnviosContenedor" class="emision-list">
           <div style="text-align:center; color:var(--muted); padding:16px;">Cargando remesas...</div>
         </div>
@@ -799,6 +814,28 @@
 
     <!-- VISTA 3: CONSOLIDACIÓN DIARIA ADMINISTRADOR -->
     <div id="viewAdminConsolidar" class="hidden">
+      <div id="adminSolicitudesBorradoBox" class="solicitudes-box no-print hidden">
+        <h3>Solicitudes de borrado enviadas por usuarios (<span id="adminSolicitudesCount">0</span>)</h3>
+        <p style="font-size:0.85rem; color:#7f1d1d; margin:0 0 12px;">
+          Estos usuarios han pedido borrar notificaciones ya guardadas. Puedes <strong>Borrar notificación</strong> de forma definitiva o <strong>Rechazar solicitud</strong> para quitar el aviso.
+        </p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario que pide borrar</th>
+                <th>Servicio / Sección</th>
+                <th>Destinatario</th>
+                <th>Dirección / CP / Población</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminSolicitudesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card no-print">
         <div class="card-header">
           <h2>Consolidación de Envíos y Generación de Códigos NA</h2>
@@ -854,10 +891,11 @@
                 <th>Población</th>
                 <th>Provincia / País</th>
                 <th style="width:230px; text-align:center;">Código Notifical y Barras</th>
+                <th class="no-print" style="width:92px; text-align:center;">Borrar</th>
               </tr>
             </thead>
             <tbody id="adminListadoBody">
-              <tr><td colspan="9" style="text-align:center; color:var(--muted);">Cargando envíos...</td></tr>
+              <tr><td colspan="10" style="text-align:center; color:var(--muted);">Cargando envíos...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1693,6 +1731,7 @@
           estado: "pendiente",
           notifical: "",
           fechaEmision: "",
+          solicitudBorrado: false,
           fechaTexto: fechaHoy,
           creadoEn: serverTimestamp()
         });
@@ -1730,6 +1769,7 @@
   async function cargarMisEnvios() {
     if (!currentUser) return;
     const contenedor = document.getElementById("misEnviosContenedor");
+    const msgEl = document.getElementById("misEnviosMsg");
     try {
       const q = query(collection(db, "notificaciones"), where("uid", "==", currentUser.uid));
       const snap = await getDocs(q);
@@ -1741,7 +1781,6 @@
         return;
       }
 
-      // Agrupar por fecha de emisión (si aún no se ha emitido, se agrupa como "Pendiente de emisión")
       const gruposMap = new Map();
       docs.forEach(item => {
         const claveFecha = (item.fechaEmision || "").trim() || "Pendiente de emisión";
@@ -1809,6 +1848,10 @@
             ? `<svg id="${svgId}"></svg><div class="barcode-label">${escapeHtml(codVisual)}</div>`
             : `<span style="color:var(--muted); font-size:0.8rem;">Pendiente de asignar</span>`;
 
+          const accionBorradoHtml = item.solicitudBorrado
+            ? `<span class="pill-state pill-solicitud-borrado">Borrado pedido</span>`
+            : `<button type="button" class="btn btn-outline btn-sm" data-solicitar-id="${item.id}">Solicitar borrado</button>`;
+
           filasHtml += `
             <tr>
               <td style="text-align:center; font-weight:700;">${idx + 1}</td>
@@ -1820,6 +1863,7 @@
               <td>${escapeHtml(provPais)}</td>
               <td>${estadoBadge}</td>
               <td class="barcode-cell">${celdaCodigoHtml}</td>
+              <td style="text-align:center;">${accionBorradoHtml}</td>
             </tr>
           `;
         });
@@ -1838,12 +1882,33 @@
                   <th>Provincia / País</th>
                   <th>Estado</th>
                   <th style="width:220px; text-align:center;">Código NA y Barras</th>
+                  <th style="width:125px; text-align:center;">Borrado</th>
                 </tr>
               </thead>
               <tbody>${filasHtml}</tbody>
             </table>
           </div>
         `;
+
+        panel.querySelectorAll("button[data-solicitar-id]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const docId = btn.getAttribute("data-solicitar-id");
+            if (!confirm("¿Pedir al administrador que borre esta notificación ya guardada?")) return;
+            try {
+              await updateDoc(doc(db, "notificaciones", docId), {
+                solicitudBorrado: true
+              });
+              msgEl.className = "status-banner ok";
+              msgEl.textContent = "Solicitud de borrado enviada al administrador.";
+              msgEl.classList.remove("hidden");
+              cargarMisEnvios();
+            } catch (err) {
+              msgEl.className = "status-banner err";
+              msgEl.textContent = "No se pudo enviar la solicitud: " + err.message;
+              msgEl.classList.remove("hidden");
+            }
+          });
+        });
 
         function renderizarBarrasDelPanel() {
           grupo.items.forEach((item, idx) => {
@@ -1901,6 +1966,73 @@
   // FUNCIONES DE ADMINISTRADOR
   // ==========================================
 
+  async function borrarNotificacionDefinitiva(docId, descripcion) {
+    if (!isAdmin || !docId) return;
+    if (!confirm(`¿Borrar definitivamente esta notificación de ${descripcion}? Esta acción no se puede deshacer.`)) return;
+
+    const adminMsg = document.getElementById("adminMsg");
+    try {
+      await deleteDoc(doc(db, "notificaciones", docId));
+      adminMsg.className = "status-banner ok";
+      adminMsg.textContent = "Notificación borrada definitivamente del registro.";
+      adminMsg.classList.remove("hidden");
+      await cargarEnviosAdmin();
+    } catch (err) {
+      adminMsg.className = "status-banner err";
+      adminMsg.textContent = "Error al borrar la notificación: " + err.message;
+      adminMsg.classList.remove("hidden");
+    }
+  }
+
+  function renderSolicitudesBorradoAdmin(todosLosDocs) {
+    const box = document.getElementById("adminSolicitudesBorradoBox");
+    const tbody = document.getElementById("adminSolicitudesBody");
+    const countEl = document.getElementById("adminSolicitudesCount");
+
+    const solicitados = todosLosDocs.filter(x => Boolean(x.solicitudBorrado));
+    countEl.textContent = solicitados.length;
+
+    if (solicitados.length === 0) {
+      box.classList.add("hidden");
+      tbody.innerHTML = "";
+      return;
+    }
+
+    box.classList.remove("hidden");
+    tbody.innerHTML = "";
+
+    solicitados.forEach(item => {
+      const usuarioManda = item.remitente || item.emailUsuario || "—";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(usuarioManda)}</strong><br><span style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.emailUsuario || "")}</span></td>
+        <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
+        <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
+        <td>${escapeHtml(item.direccion || "")} · ${escapeHtml(item.cp || "")} ${escapeHtml(item.poblacion || "")}</td>
+        <td><span class="pill-state pill-solicitud-borrado">Pide borrar</span></td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger btn-sm" data-sol-borrar="${item.id}" data-dest="${escapeHtml(item.destinatario || "")}">Borrar notificación</button>
+          <button type="button" class="btn btn-outline btn-sm" data-sol-rechazar="${item.id}">Rechazar solicitud</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll("button[data-sol-borrar]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        borrarNotificacionDefinitiva(btn.getAttribute("data-sol-borrar"), btn.getAttribute("data-dest"));
+      });
+    });
+
+    tbody.querySelectorAll("button[data-sol-rechazar]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const docId = btn.getAttribute("data-sol-rechazar");
+        await updateDoc(doc(db, "notificaciones", docId), { solicitudBorrado: false });
+        await cargarEnviosAdmin();
+      });
+    });
+  }
+
   async function cargarEnviosAdmin() {
     if (!isAdmin) return;
     const estadoFiltro = document.getElementById("adminFilterEstado").value;
@@ -1909,9 +2041,12 @@
 
     try {
       const snap = await getDocs(collection(db, "notificaciones"));
-      let lista = [];
-      snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+      const todosDocs = [];
+      snap.forEach(d => todosDocs.push({ id: d.id, ...d.data() }));
 
+      renderSolicitudesBorradoAdmin(todosDocs);
+
+      let lista = [...todosDocs];
       if (estadoFiltro !== "todos") {
         lista = lista.filter(x => (x.estado || "pendiente") === estadoFiltro);
       }
@@ -1938,7 +2073,7 @@
     document.getElementById("adminPrintDate").textContent = `Fecha de emisión: ${obtenerFechaHoyDDMMAAAA()}`;
 
     if (adminRegistrosActuales.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">No hay notificaciones que coincidan con el filtro seleccionado.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted);">No hay notificaciones que coincidan con el filtro seleccionado.</td></tr>`;
       return;
     }
 
@@ -1954,11 +2089,12 @@
       const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} · <strong>${escapeHtml(item.pais)}</strong>`;
       const usuarioManda = item.remitente || item.emailUsuario || "—";
       const correoSecundario = item.remitente && item.emailUsuario ? `<br><span style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.emailUsuario)}</span>` : "";
+      const avisoSolicitud = item.solicitudBorrado ? `<br><span class="pill-state pill-solicitud-borrado" style="margin-top:4px;">Pide borrar</span>` : "";
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td style="text-align:center; font-weight:700;">${idx + 1}</td>
-        <td><strong>${escapeHtml(usuarioManda)}</strong>${correoSecundario}</td>
+        <td><strong>${escapeHtml(usuarioManda)}</strong>${correoSecundario}${avisoSolicitud}</td>
         <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
         <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
         <td>${escapeHtml(item.direccion || "")}</td>
@@ -1968,6 +2104,9 @@
         <td class="barcode-cell">
           <svg id="barcode-${idx}"></svg>
           <div class="barcode-label">${codigoVisual}</div>
+        </td>
+        <td class="no-print" style="text-align:center;">
+          <button type="button" class="btn btn-danger btn-sm" data-del-id="${item.id}" data-del-dest="${escapeHtml(item.destinatario || "")}">Borrar</button>
         </td>
       `;
       tbody.appendChild(tr);
@@ -1981,6 +2120,12 @@
           margin: 2
         });
       } catch (_) {}
+    });
+
+    tbody.querySelectorAll("button[data-del-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        borrarNotificacionDefinitiva(btn.getAttribute("data-del-id"), btn.getAttribute("data-del-dest"));
+      });
     });
   }
 
