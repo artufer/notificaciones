@@ -820,6 +820,14 @@
   let cpLookupTimer = null;
   let escudoDataUrlCache = null;
 
+  function obtenerFechaHoyDDMMAAAA() {
+    const hoy = new Date();
+    const dd = String(hoy.getDate()).padStart(2, "0");
+    const mm = String(hoy.getMonth() + 1).padStart(2, "0");
+    const aaaa = hoy.getFullYear();
+    return `${dd}/${mm}/${aaaa}`;
+  }
+
   function normalizarTexto(str) {
     return String(str || "")
       .normalize("NFD")
@@ -1322,7 +1330,7 @@
     banner.textContent = "Guardando notificaciones en el Registro...";
     banner.classList.remove("hidden");
 
-    const fechaHoy = new Date().toLocaleDateString("es-ES");
+    const fechaHoy = obtenerFechaHoyDDMMAAAA();
 
     try {
       for (const dest of borradorRemesa) {
@@ -1440,7 +1448,7 @@
     const baseNum = BigInt(startRaw || "62580988");
 
     document.getElementById("adminTotalCount").textContent = adminRegistrosActuales.length;
-    document.getElementById("adminPrintDate").textContent = `Fecha de emisión: ${new Date().toLocaleDateString("es-ES")}`;
+    document.getElementById("adminPrintDate").textContent = `Fecha de emisión: ${obtenerFechaHoyDDMMAAAA()}`;
 
     if (adminRegistrosActuales.length === 0) {
       tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">No hay notificaciones que coincidan con el filtro seleccionado.</td></tr>`;
@@ -1529,6 +1537,11 @@
       return;
     }
 
+    const fechaDefecto = obtenerFechaHoyDDMMAAAA();
+    const fechaEntrada = prompt("Fecha de admisión para el impreso de Correos (DD/MM/AAAA):", fechaDefecto);
+    if (fechaEntrada === null) return;
+    const fechaImpreso = fechaEntrada.trim() || fechaDefecto;
+
     const escudoSrc = await obtenerEscudoComoDataUrl();
     const totalEnvios = adminRegistrosActuales.length;
     const filasPorHoja = 10;
@@ -1613,11 +1626,18 @@
               </tr>
               <tr>
                 <th colspan="2" class="head-label">
-                  <div>NOMBRE: <span class="head-val">DIPUTACIÓN DE LEÓN</span></div>
-                  <div class="head-subline">PABELLÓN NIÑO JESÚS</div>
+                  <div class="head-name-row">
+                    <span class="head-name-lbl">NOMBRE:</span>
+                    <span class="head-name-lines">
+                      <span class="head-val">DIPUTACIÓN DE LEÓN</span>
+                      <span class="head-subline">PABELLÓN NIÑO JESÚS</span>
+                    </span>
+                  </div>
                 </th>
                 <th class="head-sublabel">NIF/CIF</th>
-                <th colspan="3" rowspan="2" class="head-sello-box"></th>
+                <th colspan="3" rowspan="2" class="head-sello-box">
+                  <div class="sello-fecha-txt">${escapeHtml(fechaImpreso)}</div>
+                </th>
               </tr>
               <tr>
                 <th colspan="2" class="head-label">Número total de envíos certificados: <span class="head-total">${totalEnvios} ${totalHojas > 1 ? `(Hoja ${p + 1}/${totalHojas})` : ""}</span></th>
@@ -1747,11 +1767,25 @@
             padding: 3px 6px;
             line-height: 1.25;
           }
+          .head-name-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+          }
+          .head-name-lbl {
+            flex-shrink: 0;
+          }
+          .head-name-lines {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+          }
           .head-subline {
+            display: block;
             font-size: 8.5pt;
             font-weight: bold;
-            padding-left: 56px;
             white-space: nowrap;
+            margin-top: 1px;
           }
           .head-sublabel {
             text-align: center;
@@ -1760,9 +1794,9 @@
             white-space: nowrap;
           }
           .head-val {
+            display: block;
             font-size: 9pt;
             font-weight: bold;
-            margin-left: 4px;
             white-space: nowrap;
           }
           .head-val-center {
@@ -1779,6 +1813,14 @@
           }
           .head-sello-box {
             height: 15mm;
+            text-align: center;
+            vertical-align: middle;
+          }
+          .sello-fecha-txt {
+            font-family: Arial, sans-serif;
+            font-size: 11pt;
+            font-weight: bold;
+            letter-spacing: 0.04em;
           }
           .col-headers th {
             text-align: center;
@@ -1868,7 +1910,7 @@
       </head>
       <body>
         <div class="no-print-bar">
-          <span>Vista previa del Impreso Oficial de Correos (${totalEnvios} envío/s en ${totalHojas} hoja/s)</span>
+          <span>Vista previa del Impreso Oficial de Correos · Fecha: ${escapeHtml(fechaImpreso)} (${totalEnvios} envío/s en ${totalHojas} hoja/s)</span>
           <button onclick="window.print()">Imprimir / Guardar PDF</button>
         </div>
         ${paginasHtml}
