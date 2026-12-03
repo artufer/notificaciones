@@ -731,9 +731,8 @@
 
   const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
 
-  // Pega aquí el contenido Base64 de tu imagen del escudo (ej. "data:image/png;base64,iVBORw0K...")
-  // o indica el nombre de archivo en el mismo directorio (ej. "escudo-correos.png").
-  const ESCUDO_CORREOS_IMG = "";
+  // Archivo de imagen en el repositorio (se convierte a Base64 al abrir la vista de impresión)
+  const ESCUDO_CORREOS_IMG = "escudo-correos.png";
 
   const SERVICIOS_SECCIONES = {
     "Derechos Sociales": [
@@ -819,6 +818,7 @@
   let borradorRemesa = [];
   let adminRegistrosActuales = [];
   let cpLookupTimer = null;
+  let escudoDataUrlCache = null;
 
   function normalizarTexto(str) {
     return String(str || "")
@@ -1486,6 +1486,32 @@
     });
   }
 
+  async function obtenerEscudoComoDataUrl() {
+    if (escudoDataUrlCache) return escudoDataUrlCache;
+    const raw = ESCUDO_CORREOS_IMG.trim();
+    if (!raw) return "";
+    if (raw.startsWith("data:")) {
+      escudoDataUrlCache = raw;
+      return escudoDataUrlCache;
+    }
+    try {
+      const urlAbsoluta = new URL(raw, window.location.href).href;
+      const res = await fetch(urlAbsoluta, { cache: "no-store" });
+      if (!res.ok) return urlAbsoluta;
+      const blob = await res.blob();
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+      escudoDataUrlCache = dataUrl;
+      return escudoDataUrlCache;
+    } catch (_) {
+      return new URL(raw, window.location.href).href;
+    }
+  }
+
   document.getElementById("btnAdminRecargar").addEventListener("click", cargarEnviosAdmin);
   document.getElementById("btnGenerarListado").addEventListener("click", cargarEnviosAdmin);
   document.getElementById("adminFilterEstado").addEventListener("change", cargarEnviosAdmin);
@@ -1497,22 +1523,20 @@
   });
 
   // GENERAR IMPRESO OFICIAL DE CORREOS (RELACIÓN DE CERTIFICADOS)
-  document.getElementById("btnImpresoCorreos").addEventListener("click", () => {
+  document.getElementById("btnImpresoCorreos").addEventListener("click", async () => {
     if (adminRegistrosActuales.length === 0) {
       alert("No hay envíos cargados en el listado para rellenar el impreso de Correos.");
       return;
     }
 
+    const escudoSrc = await obtenerEscudoComoDataUrl();
     const totalEnvios = adminRegistrosActuales.length;
     const filasPorHoja = 10;
     const totalHojas = Math.ceil(totalEnvios / filasPorHoja);
 
     function crearEscudoCorreos(pxW, pxH) {
-      const src = ESCUDO_CORREOS_IMG.trim();
-      if (!src) {
-        return `<span class="escudo-placeholder" style="width:${pxW}px; height:${pxH}px;" title="Añade ESCUDO_CORREOS_IMG"></span>`;
-      }
-      return `<img class="escudo-correos-img" src="${escapeHtml(src)}" alt="Correos" style="width:${pxW}px; height:${pxH}px;" />`;
+      if (!escudoSrc) return "";
+      return `<img class="escudo-correos-img" src="${escapeHtml(escudoSrc)}" alt="Correos" style="width:${pxW}px; height:${pxH}px;" />`;
     }
 
     const escudoCabecera = crearEscudoCorreos(26, 26);
@@ -1683,13 +1707,6 @@
           .escudo-correos-img {
             display: inline-block;
             object-fit: contain;
-            vertical-align: middle;
-            flex-shrink: 0;
-          }
-          .escudo-placeholder {
-            display: inline-block;
-            border: 1px dashed #94a3b8;
-            background: #fef9c3;
             vertical-align: middle;
             flex-shrink: 0;
           }
