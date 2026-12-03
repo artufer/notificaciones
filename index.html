@@ -84,7 +84,7 @@
     }
 
     .container {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 24px auto;
       padding: 0 16px;
     }
@@ -370,8 +370,228 @@
       margin-top: 2px;
     }
 
+    /* Contenedores de remesas agrupadas por fecha de emisión (Mis Remesas Enviadas) */
+    .emision-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .emision-item {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .emision-item.open {
+      border-color: var(--primary);
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.08);
+    }
+
+    .emision-trigger {
+      width: 100%;
+      background: #f8fafc;
+      border: none;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s;
+    }
+
+    .emision-trigger:hover {
+      background: #eff6ff;
+    }
+
+    .emision-item.open .emision-trigger {
+      background: #e0e7ff;
+      border-bottom: 1px solid #c7d2fe;
+    }
+
+    .emision-fecha-grupo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .emision-fecha-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .emision-meta {
+      font-size: 0.86rem;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .emision-chevron {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .emision-panel {
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    /* Ventana modal personalizada centrada */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+      animation: modalFadeIn 0.16s ease-out;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.28);
+      animation: modalScaleIn 0.18s ease-out;
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .modal-badge {
+      background: #eab308;
+      color: #0f172a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    .modal-date-input {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-align: center;
+      padding: 11px 14px;
+    }
+
+    .modal-helper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    .link-hoy {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    .modal-error {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      border: 1px solid #fca5a5;
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalScaleIn {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
     @media print {
-      header, .no-print, .tabs { display: none !important; }
+      header, .no-print, .tabs, .modal-backdrop { display: none !important; }
       body { background: #fff; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
@@ -561,32 +781,18 @@
       </div>
     </div>
 
-    <!-- VISTA 2: MIS REMESAS ENVIADAS -->
+    <!-- VISTA 2: MIS REMESAS ENVIADAS (AGRUPADAS POR FECHA DE EMISIÓN) -->
     <div id="viewMisEnvios" class="hidden">
       <div class="card">
         <div class="card-header">
-          <h2>Historial de mis notificaciones registradas</h2>
+          <h2>Mis Remesas por Fecha de Emisión</h2>
           <button type="button" id="btnRefrescarMisEnvios" class="btn btn-outline btn-sm">Actualizar lista</button>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Servicio / Sección</th>
-                <th>Destinatario</th>
-                <th>Dirección</th>
-                <th>CP</th>
-                <th>Población</th>
-                <th>Provincia / País</th>
-                <th>Estado</th>
-                <th>Notifical</th>
-              </tr>
-            </thead>
-            <tbody id="misEnviosBody">
-              <tr><td colspan="9" style="text-align:center; color:var(--muted);">Cargando registros...</td></tr>
-            </tbody>
-          </table>
+        <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+          Pulsa sobre una fecha de emisión para abrir su contenedor y consultar los destinatarios, el código de barras y el número <strong>NA...</strong> asignado.
+        </p>
+        <div id="misEnviosContenedor" class="emision-list">
+          <div style="text-align:center; color:var(--muted); padding:16px;">Cargando remesas...</div>
         </div>
       </div>
     </div>
@@ -640,6 +846,7 @@
             <thead>
               <tr>
                 <th style="width:52px;">Nº</th>
+                <th>Usuario que manda</th>
                 <th>Servicio / Sección</th>
                 <th>Destinatario</th>
                 <th>Dirección</th>
@@ -650,7 +857,7 @@
               </tr>
             </thead>
             <tbody id="adminListadoBody">
-              <tr><td colspan="8" style="text-align:center; color:var(--muted);">Cargando envíos...</td></tr>
+              <tr><td colspan="9" style="text-align:center; color:var(--muted);">Cargando envíos...</td></tr>
             </tbody>
           </table>
         </div>
@@ -687,6 +894,44 @@
       </div>
     </div>
 
+  </div>
+</div>
+
+<!-- MODAL PERSONALIZADO PARA LA FECHA DEL IMPRESO DE CORREOS -->
+<div id="fechaCorreosModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalFechaTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-header-title">
+        <span id="modalFechaTitle">Fecha de Admisión · Correos</span>
+        <span class="modal-badge">Sello de fechas</span>
+      </div>
+      <button type="button" class="modal-close" id="btnCerrarModalFecha" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">
+        Indica la fecha que aparecerá impresa en el sello de admisión del impreso oficial de certificados.
+      </p>
+      <div class="field">
+        <label for="inputFechaCorreos">Fecha de admisión (DD/MM/AAAA)</label>
+        <input
+          type="text"
+          id="inputFechaCorreos"
+          class="modal-date-input"
+          maxlength="10"
+          placeholder="DD/MM/AAAA"
+          autocomplete="off"
+        />
+      </div>
+      <div class="modal-helper-bar">
+        <span>Formato obligatorio: día/mes/año</span>
+        <button type="button" class="link-hoy" id="btnUsarFechaHoy">Usar fecha de hoy</button>
+      </div>
+      <div id="modalFechaError" class="modal-error hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="btnCancelarModalFecha">Cancelar</button>
+      <button type="button" class="btn btn-correos" id="btnConfirmarModalFecha">Generar Impreso</button>
+    </div>
   </div>
 </div>
 
@@ -819,6 +1064,7 @@
   let adminRegistrosActuales = [];
   let cpLookupTimer = null;
   let escudoDataUrlCache = null;
+  let fechaAbiertaMisEnvios = null;
 
   function obtenerFechaHoyDDMMAAAA() {
     const hoy = new Date();
@@ -826,6 +1072,104 @@
     const mm = String(hoy.getMonth() + 1).padStart(2, "0");
     const aaaa = hoy.getFullYear();
     return `${dd}/${mm}/${aaaa}`;
+  }
+
+  function esFechaValidaDDMMAAAA(valor) {
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valor);
+    if (!match) return false;
+    const dia = Number(match[1]);
+    const mes = Number(match[2]);
+    const anio = Number(match[3]);
+    if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return false;
+    const fecha = new Date(anio, mes - 1, dia);
+    return (
+      fecha.getFullYear() === anio &&
+      fecha.getMonth() === mes - 1 &&
+      fecha.getDate() === dia
+    );
+  }
+
+  function fechaAOrdenNumerico(fechaStr) {
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(fechaStr || "").trim());
+    if (!match) return 0;
+    return Number(`${match[3]}${match[2]}${match[1]}`);
+  }
+
+  function solicitarFechaImpresoModal(fechaInicial) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById("fechaCorreosModal");
+      const input = document.getElementById("inputFechaCorreos");
+      const errorEl = document.getElementById("modalFechaError");
+      const btnConfirmar = document.getElementById("btnConfirmarModalFecha");
+      const btnCancelar = document.getElementById("btnCancelarModalFecha");
+      const btnCerrar = document.getElementById("btnCerrarModalFecha");
+      const btnHoy = document.getElementById("btnUsarFechaHoy");
+
+      input.value = fechaInicial;
+      errorEl.classList.add("hidden");
+      errorEl.textContent = "";
+      modal.classList.remove("hidden");
+
+      setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 20);
+
+      function limpiarListeners() {
+        btnConfirmar.removeEventListener("click", onConfirmar);
+        btnCancelar.removeEventListener("click", onCancelar);
+        btnCerrar.removeEventListener("click", onCancelar);
+        btnHoy.removeEventListener("click", onHoy);
+        modal.removeEventListener("click", onBackdropClick);
+        document.removeEventListener("keydown", onKeyDown);
+      }
+
+      function cerrar(resultado) {
+        limpiarListeners();
+        modal.classList.add("hidden");
+        resolve(resultado);
+      }
+
+      function onConfirmar() {
+        const valor = input.value.trim();
+        if (!esFechaValidaDDMMAAAA(valor)) {
+          errorEl.textContent = "Introduce una fecha válida en formato DD/MM/AAAA (por ejemplo, 03/12/2026).";
+          errorEl.classList.remove("hidden");
+          input.focus();
+          return;
+        }
+        cerrar(valor);
+      }
+
+      function onCancelar() {
+        cerrar(null);
+      }
+
+      function onHoy() {
+        input.value = obtenerFechaHoyDDMMAAAA();
+        errorEl.classList.add("hidden");
+        input.focus();
+      }
+
+      function onBackdropClick(e) {
+        if (e.target === modal) cerrar(null);
+      }
+
+      function onKeyDown(e) {
+        if (e.key === "Escape") onCancelar();
+        if (e.key === "Enter") {
+          e.preventDefault();
+          onConfirmar();
+        }
+      }
+
+      btnConfirmar.addEventListener("click", onConfirmar);
+      btnCancelar.addEventListener("click", onCancelar);
+      btnCerrar.addEventListener("click", onCancelar);
+      btnHoy.addEventListener("click", onHoy);
+      modal.addEventListener("click", onBackdropClick);
+      document.addEventListener("keydown", onKeyDown);
+    });
   }
 
   function normalizarTexto(str) {
@@ -1348,6 +1692,7 @@
           pais: dest.pais,
           estado: "pendiente",
           notifical: "",
+          fechaEmision: "",
           fechaTexto: fechaHoy,
           creadoEn: serverTimestamp()
         });
@@ -1366,45 +1711,187 @@
     }
   });
 
+  function normalizarCodigoNA(rawCode) {
+    const limpio = String(rawCode || "").trim().toUpperCase();
+    if (!limpio) return "";
+    const soloDigitos = limpio.replace(/^NA\s*/i, "").replace(/\D/g, "");
+    if (!soloDigitos) return limpio;
+    return `NA${soloDigitos.padStart(11, "0")}`;
+  }
+
+  function formatearCodigoNAVisual(rawCode) {
+    const limpio = String(rawCode || "").trim().toUpperCase();
+    if (!limpio) return "—";
+    const soloDigitos = limpio.replace(/^NA\s*/i, "").replace(/\D/g, "");
+    if (!soloDigitos) return limpio;
+    return `NA ${soloDigitos.padStart(11, "0")}`;
+  }
+
   async function cargarMisEnvios() {
     if (!currentUser) return;
-    const tbody = document.getElementById("misEnviosBody");
+    const contenedor = document.getElementById("misEnviosContenedor");
     try {
       const q = query(collection(db, "notificaciones"), where("uid", "==", currentUser.uid));
       const snap = await getDocs(q);
       const docs = [];
       snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
-      docs.sort((a, b) => (b.creadoEn?.seconds || 0) - (a.creadoEn?.seconds || 0));
 
       if (docs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">No tienes notificaciones registradas todavía.</td></tr>`;
+        contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">No tienes notificaciones registradas todavía.</div>`;
         return;
       }
 
-      tbody.innerHTML = "";
+      // Agrupar por fecha de emisión (si aún no se ha emitido, se agrupa como "Pendiente de emisión")
+      const gruposMap = new Map();
       docs.forEach(item => {
-        const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
-        const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} (${item.pais})`;
-        const estadoBadge = item.estado === "tramitado"
-          ? `<span class="pill-state pill-tramitado">Tramitado</span>`
-          : `<span class="pill-state pill-pendiente">Pendiente</span>`;
+        const claveFecha = (item.fechaEmision || "").trim() || "Pendiente de emisión";
+        if (!gruposMap.has(claveFecha)) {
+          gruposMap.set(claveFecha, {
+            fechaEmision: claveFecha,
+            esPendiente: claveFecha === "Pendiente de emisión",
+            items: []
+          });
+        }
+        gruposMap.get(claveFecha).items.push(item);
+      });
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${escapeHtml(item.fechaTexto || "")}</td>
-          <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
-          <td>${escapeHtml(item.destinatario || "")}</td>
-          <td>${escapeHtml(item.direccion || "")}</td>
-          <td>${escapeHtml(item.cp || "")}</td>
-          <td>${escapeHtml(item.poblacion || "")}</td>
-          <td>${escapeHtml(provPais)}</td>
-          <td>${estadoBadge}</td>
-          <td><code>${escapeHtml(item.notifical || "—")}</code></td>
+      const grupos = Array.from(gruposMap.values()).sort((a, b) => {
+        if (a.esPendiente && !b.esPendiente) return -1;
+        if (!a.esPendiente && b.esPendiente) return 1;
+        return fechaAOrdenNumerico(b.fechaEmision) - fechaAOrdenNumerico(a.fechaEmision);
+      });
+
+      if (!fechaAbiertaMisEnvios && grupos.length > 0) {
+        fechaAbiertaMisEnvios = grupos[0].fechaEmision;
+      }
+
+      contenedor.innerHTML = "";
+      grupos.forEach((grupo, gIdx) => {
+        grupo.items.sort((a, b) => (a.creadoEn?.seconds || 0) - (b.creadoEn?.seconds || 0));
+        const estaAbierto = fechaAbiertaMisEnvios === grupo.fechaEmision;
+
+        const itemBox = document.createElement("div");
+        itemBox.className = `emision-item${estaAbierto ? " open" : ""}`;
+
+        const tramitadosCount = grupo.items.filter(x => x.estado === "tramitado" || x.notifical).length;
+        const resumenEstado = grupo.esPendiente
+          ? "Aún no consolidada ni emitida"
+          : `${tramitadosCount} con código NA asignado`;
+
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "emision-trigger";
+        trigger.setAttribute("aria-expanded", estaAbierto ? "true" : "false");
+        trigger.innerHTML = `
+          <div class="emision-fecha-grupo">
+            <span class="emision-fecha-badge">${escapeHtml(grupo.fechaEmision)}</span>
+            <span class="emision-meta">${grupo.items.length} notificación(es) · ${escapeHtml(resumenEstado)}</span>
+          </div>
+          <span class="emision-chevron">${estaAbierto ? "Ocultar notificaciones ▲" : "Ver notificaciones ▼"}</span>
         `;
-        tbody.appendChild(tr);
+
+        const panel = document.createElement("div");
+        panel.className = `emision-panel${estaAbierto ? "" : " hidden"}`;
+
+        let filasHtml = "";
+        grupo.items.forEach((item, idx) => {
+          const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
+          const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} (${item.pais})`;
+          const estadoBadge = item.estado === "tramitado"
+            ? `<span class="pill-state pill-tramitado">Tramitado</span>`
+            : `<span class="pill-state pill-pendiente">Pendiente</span>`;
+
+          const codCompleto = normalizarCodigoNA(item.notifical);
+          const codVisual = formatearCodigoNAVisual(item.notifical);
+          const svgId = `mis-bar-${gIdx}-${idx}`;
+
+          const celdaCodigoHtml = codCompleto
+            ? `<svg id="${svgId}"></svg><div class="barcode-label">${escapeHtml(codVisual)}</div>`
+            : `<span style="color:var(--muted); font-size:0.8rem;">Pendiente de asignar</span>`;
+
+          filasHtml += `
+            <tr>
+              <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+              <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
+              <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
+              <td>${escapeHtml(item.direccion || "")}</td>
+              <td>${escapeHtml(item.cp || "")}</td>
+              <td>${escapeHtml(item.poblacion || "")}</td>
+              <td>${escapeHtml(provPais)}</td>
+              <td>${estadoBadge}</td>
+              <td class="barcode-cell">${celdaCodigoHtml}</td>
+            </tr>
+          `;
+        });
+
+        panel.innerHTML = `
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:46px;">Nº</th>
+                  <th>Servicio / Sección</th>
+                  <th>Destinatario</th>
+                  <th>Dirección</th>
+                  <th>CP</th>
+                  <th>Población</th>
+                  <th>Provincia / País</th>
+                  <th>Estado</th>
+                  <th style="width:220px; text-align:center;">Código NA y Barras</th>
+                </tr>
+              </thead>
+              <tbody>${filasHtml}</tbody>
+            </table>
+          </div>
+        `;
+
+        function renderizarBarrasDelPanel() {
+          grupo.items.forEach((item, idx) => {
+            const codCompleto = normalizarCodigoNA(item.notifical);
+            const svgEl = panel.querySelector(`#mis-bar-${gIdx}-${idx}`);
+            if (codCompleto && svgEl && !svgEl.getAttribute("data-rendered")) {
+              try {
+                JsBarcode(svgEl, codCompleto, {
+                  format: "CODE128",
+                  width: 1.45,
+                  height: 34,
+                  displayValue: false,
+                  margin: 2
+                });
+                svgEl.setAttribute("data-rendered", "1");
+              } catch (_) {}
+            }
+          });
+        }
+
+        trigger.addEventListener("click", () => {
+          const seraAbierto = panel.classList.contains("hidden");
+          fechaAbiertaMisEnvios = seraAbierto ? grupo.fechaEmision : null;
+
+          contenedor.querySelectorAll(".emision-item").forEach(el => el.classList.remove("open"));
+          contenedor.querySelectorAll(".emision-panel").forEach(p => p.classList.add("hidden"));
+          contenedor.querySelectorAll(".emision-chevron").forEach(ch => { ch.textContent = "Ver notificaciones ▼"; });
+          contenedor.querySelectorAll(".emision-trigger").forEach(trBtn => trBtn.setAttribute("aria-expanded", "false"));
+
+          if (seraAbierto) {
+            itemBox.classList.add("open");
+            panel.classList.remove("hidden");
+            trigger.querySelector(".emision-chevron").textContent = "Ocultar notificaciones ▲";
+            trigger.setAttribute("aria-expanded", "true");
+            renderizarBarrasDelPanel();
+          }
+        });
+
+        itemBox.appendChild(trigger);
+        itemBox.appendChild(panel);
+        contenedor.appendChild(itemBox);
+
+        if (estaAbierto) {
+          renderizarBarrasDelPanel();
+        }
       });
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="9" style="color:var(--danger);">Error cargando historial: ${escapeHtml(err.message)}</td></tr>`;
+      contenedor.innerHTML = `<div style="color:var(--danger); padding:12px;">Error cargando remesas: ${escapeHtml(err.message)}</div>`;
     }
   }
 
@@ -1451,7 +1938,7 @@
     document.getElementById("adminPrintDate").textContent = `Fecha de emisión: ${obtenerFechaHoyDDMMAAAA()}`;
 
     if (adminRegistrosActuales.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">No hay notificaciones que coincidan con el filtro seleccionado.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">No hay notificaciones que coincidan con el filtro seleccionado.</td></tr>`;
       return;
     }
 
@@ -1465,10 +1952,13 @@
 
       const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
       const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} · <strong>${escapeHtml(item.pais)}</strong>`;
+      const usuarioManda = item.remitente || item.emailUsuario || "—";
+      const correoSecundario = item.remitente && item.emailUsuario ? `<br><span style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.emailUsuario)}</span>` : "";
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+        <td><strong>${escapeHtml(usuarioManda)}</strong>${correoSecundario}</td>
         <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
         <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
         <td>${escapeHtml(item.direccion || "")}</td>
@@ -1537,10 +2027,8 @@
       return;
     }
 
-    const fechaDefecto = obtenerFechaHoyDDMMAAAA();
-    const fechaEntrada = prompt("Fecha de admisión para el impreso de Correos (DD/MM/AAAA):", fechaDefecto);
-    if (fechaEntrada === null) return;
-    const fechaImpreso = fechaEntrada.trim() || fechaDefecto;
+    const fechaImpreso = await solicitarFechaImpresoModal(obtenerFechaHoyDDMMAAAA());
+    if (!fechaImpreso) return;
 
     const escudoSrc = await obtenerEscudoComoDataUrl();
     const totalEnvios = adminRegistrosActuales.length;
@@ -1936,19 +2424,26 @@
 
   document.getElementById("btnMarcarTramitados").addEventListener("click", async () => {
     if (!isAdmin || adminRegistrosActuales.length === 0) return;
-    if (!confirm(`¿Guardar los ${adminRegistrosActuales.length} códigos NA asignados y marcar estas notificaciones como Tramitadas?`)) return;
+
+    const fechaEmision = await solicitarFechaImpresoModal(obtenerFechaHoyDDMMAAAA());
+    if (!fechaEmision) return;
+
+    if (!confirm(`¿Guardar los ${adminRegistrosActuales.length} códigos NA con fecha de emisión ${fechaEmision} y marcar estas notificaciones como Tramitadas?`)) return;
 
     const adminMsg = document.getElementById("adminMsg");
     try {
       for (const item of adminRegistrosActuales) {
         await updateDoc(doc(db, "notificaciones", item.id), {
           estado: "tramitado",
-          notifical: item._codigoAsignado || ""
+          notifical: item._codigoAsignado || "",
+          fechaEmision
         });
       }
+      fechaAbiertaMisEnvios = fechaEmision;
       adminMsg.className = "status-banner ok";
-      adminMsg.textContent = `Se han guardado ${adminRegistrosActuales.length} códigos NA y marcado los envíos como tramitados.`;
+      adminMsg.textContent = `Se han guardado ${adminRegistrosActuales.length} códigos NA con fecha de emisión ${fechaEmision} y marcado los envíos como tramitados.`;
       adminMsg.classList.remove("hidden");
+      await cargarEnviosAdmin();
     } catch (err) {
       adminMsg.className = "status-banner err";
       adminMsg.textContent = "Error al actualizar registros: " + err.message;
