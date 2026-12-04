@@ -1133,7 +1133,7 @@
     writeBatch
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
- const firebaseConfig = {
+  const firebaseConfig = {
     apiKey: "AIzaSyC28BRBhkXAE2i79Z0Y1QEUUIWe7kYSqeM",
     authDomain: "notificaciones-oficinas.firebaseapp.com",
     databaseURL: "https://notificaciones-oficinas-default-rtdb.europe-west1.firebasedatabase.app",
@@ -1493,7 +1493,7 @@
       errEl.classList.add("hidden");
 
       if (reg.estado === "tramitado") {
-        avisoEl.textContent = "Este envío ya estaba tramitado. Si modificas su código NA se actualizará su etiqueta y su etiqueta en el historial de emisiones.";
+        avisoEl.textContent = "Este envío ya estaba tramitado. Si modificas su código NA se actualizará su etiqueta y su registro en el historial de emisiones.";
         avisoEl.classList.remove("hidden");
       } else {
         avisoEl.textContent = "Si guardas un código NA manual, ese código se respetará al generar o consolidar la remesa y los siguientes correlativos avanzarán a partir de él.";
@@ -2207,8 +2207,7 @@
     try {
       const q = query(
         collection(db, "notificaciones"),
-        where("uidUsuario", "==", currentUser.uid),
-        orderBy("creadoEn", "desc")
+        where("uidUsuario", "==", currentUser.uid)
       );
       const snap = await getDocs(q);
 
@@ -2226,6 +2225,12 @@
           ...data,
           fechaGrupo: data.fechaEmision || formatearFechaTimestamp(data.creadoEn)
         };
+      });
+
+      misEnviosCache.sort((a, b) => {
+        const tA = a.creadoEn && a.creadoEn.toMillis ? a.creadoEn.toMillis() : 0;
+        const tB = b.creadoEn && b.creadoEn.toMillis ? b.creadoEn.toMillis() : 0;
+        return tB - tA;
       });
 
       renderMisEnviosAgrupados();
@@ -2460,7 +2465,7 @@
         if (n !== null && n > maxNum) maxNum = n;
       });
 
-      const snapEmis = await getDocs(collection(db, "emisiones_diarias"));
+      const snapEmis = await getDocs(collection(db, "emisiones"));
       snapEmis.forEach(d => {
         const nFin = extraerNumeroDeCodigoNA(d.data().codigoFinal);
         if (nFin !== null && nFin > maxNum) maxNum = nFin;
@@ -2771,7 +2776,7 @@
 
   async function sincronizarCodigoEnHistorialEmisiones(notifId, nuevoCodigo) {
     try {
-      const snap = await getDocs(collection(db, "emisiones_diarias"));
+      const snap = await getDocs(collection(db, "emisiones"));
       for (const d of snap.docs) {
         const em = d.data();
         const items = Array.isArray(em.items) ? em.items : [];
@@ -2789,7 +2794,7 @@
             .map(x => normalizarCodigoNA(x.notifical))
             .filter(Boolean)
             .sort();
-          await updateDoc(doc(db, "emisiones_diarias", d.id), {
+          await updateDoc(doc(db, "emisiones", d.id), {
             items: nuevosItems,
             codigoInicial: codigosOrdenados[0] || em.codigoInicial || "",
             codigoFinal: codigosOrdenados[codigosOrdenados.length - 1] || em.codigoFinal || ""
@@ -2832,7 +2837,7 @@
     if (!fechaEmision) return;
 
     const qEmisionExistente = query(
-      collection(db, "emisiones_diarias"),
+      collection(db, "emisiones"),
       where("fechaEmision", "==", fechaEmision)
     );
     const snapExistente = await getDocs(qEmisionExistente);
@@ -2910,7 +2915,7 @@
           .filter(Boolean)
           .sort();
 
-        const emisionRef = doc(db, "emisiones_diarias", emisionAActualizar.id);
+        const emisionRef = doc(db, "emisiones", emisionAActualizar.id);
         batch.update(emisionRef, {
           codigoInicial: codigosOrdenados[0] || "",
           codigoFinal: codigosOrdenados[codigosOrdenados.length - 1] || "",
@@ -2925,7 +2930,7 @@
           .filter(Boolean)
           .sort();
 
-        const emisionRef = doc(collection(db, "emisiones_diarias"));
+        const emisionRef = doc(collection(db, "emisiones"));
         batch.set(emisionRef, {
           fechaEmision,
           codigoInicial: codigosOrdenados[0] || "",
@@ -3410,9 +3415,15 @@
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Cargando historial de emisiones...</td></tr>`;
 
     try {
-      const q = query(collection(db, "emisiones_diarias"), orderBy("creadoEn", "desc"));
-      const snap = await getDocs(q);
+      const snap = await getDocs(collection(db, "emisiones"));
       emisionesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      emisionesCache.sort((a, b) => {
+        const fCmp = fechaClaveOrden(b.fechaEmision).localeCompare(fechaClaveOrden(a.fechaEmision));
+        if (fCmp !== 0) return fCmp;
+        const tA = a.creadoEn && a.creadoEn.toMillis ? a.creadoEn.toMillis() : 0;
+        const tB = b.creadoEn && b.creadoEn.toMillis ? b.creadoEn.toMillis() : 0;
+        return tB - tA;
+      });
 
       if (emisionesCache.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Aún no hay emisiones diarias consolidadas.</td></tr>`;
@@ -3454,7 +3465,7 @@
     }
   }
 
-  function ejecutarBusquedaCodigoNA() {
+  async function ejecutarBusquedaCodigoNA() {
     const input = document.getElementById("adminBuscarCodigoNA");
     const box = document.getElementById("adminBuscarCodigoNAResultado");
     const raw = input.value.trim();
@@ -3468,10 +3479,12 @@
     const qNorm = normalizarTexto(raw);
     const qSinEspacios = raw.toUpperCase().replace(/\s+/g, "");
     const resultados = [];
+    const idsEnEmisiones = new Set();
 
     emisionesCache.forEach(em => {
       const items = Array.isArray(em.items) ? em.items : [];
       items.forEach((it, idx) => {
+        if (it.id) idsEnEmisiones.add(it.id);
         const cod = normalizarCodigoNA(it.notifical);
         const destNorm = normalizarTexto(it.destinatario);
         const coincideCodigo = cod && (cod.includes(qSinEspacios) || cod.replace(/^NA0*/, "").includes(qSinEspacios.replace(/^NA0*/, "")));
@@ -3480,6 +3493,7 @@
         if (coincideCodigo || coincideDest) {
           resultados.push({
             emision: em,
+            fecha: em.fechaEmision || "",
             item: it,
             fila: idx + 1
           });
@@ -3487,8 +3501,29 @@
       });
     });
 
+    try {
+      const snapNotif = await getDocs(collection(db, "notificaciones"));
+      snapNotif.forEach(d => {
+        if (idsEnEmisiones.has(d.id)) return;
+        const it = { id: d.id, ...d.data() };
+        const cod = normalizarCodigoNA(it.notifical);
+        const destNorm = normalizarTexto(it.destinatario);
+        const coincideCodigo = cod && (cod.includes(qSinEspacios) || cod.replace(/^NA0*/, "").includes(qSinEspacios.replace(/^NA0*/, "")));
+        const coincideDest = destNorm.includes(qNorm);
+
+        if (coincideCodigo || coincideDest) {
+          resultados.push({
+            emision: null,
+            fecha: it.fechaTramitado || it.fechaEmision || "Sin consolidar",
+            item: it,
+            fila: "-"
+          });
+        }
+      });
+    } catch (_) {}
+
     if (resultados.length === 0) {
-      box.innerHTML = `<div style="font-size:0.84rem; color:#991b1b; font-weight:600;">No se encontró ningún envío en las emisiones consolidadas con "${escapeHtml(raw)}".</div>`;
+      box.innerHTML = `<div style="font-size:0.84rem; color:#991b1b; font-weight:600;">No se encontró ningún envío con "${escapeHtml(raw)}".</div>`;
       box.classList.remove("hidden");
       return;
     }
@@ -3513,15 +3548,15 @@
           <tbody>
             ${resultados.map((res, rIdx) => `
               <tr>
-                <td><strong>${escapeHtml(res.emision.fechaEmision || "")}</strong></td>
-                <td style="text-align:center;">#${res.fila}</td>
-                <td style="font-family:monospace; font-weight:700;">${escapeHtml(formatearCodigoNAVisual(res.item.notifical))}</td>
+                <td><strong>${escapeHtml(res.fecha)}</strong></td>
+                <td style="text-align:center;">${res.fila === "-" ? "—" : "#" + res.fila}</td>
+                <td style="font-family:monospace; font-weight:700;">${escapeHtml(formatearCodigoNAVisual(res.item.notifical) || "Pendiente")}</td>
                 <td><strong>${escapeHtml(res.item.destinatario || "")}</strong></td>
                 <td>${escapeHtml(res.item.direccion || "")} (${escapeHtml(res.item.cp || "")} ${escapeHtml(res.item.poblacion || "")})</td>
                 <td>${escapeHtml(res.item.remitente || "")} <small>(${escapeHtml(res.item.servicio || "")})</small></td>
                 <td style="text-align:center; white-space:nowrap;">
-                  <button type="button" class="btn btn-correos btn-xs btn-lookup-correos" data-ridx="${rIdx}">Seguir en Correos</button>
-                  <button type="button" class="btn btn-outline btn-xs btn-lookup-emision" data-ridx="${rIdx}">Ver emisión</button>
+                  ${res.item.notifical ? `<button type="button" class="btn btn-correos btn-xs btn-lookup-correos" data-ridx="${rIdx}">Seguir en Correos</button>` : ""}
+                  ${res.emision ? `<button type="button" class="btn btn-outline btn-xs btn-lookup-emision" data-ridx="${rIdx}">Ver emisión</button>` : ""}
                 </td>
               </tr>
             `).join("")}
