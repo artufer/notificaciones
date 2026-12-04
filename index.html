@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Gestión de Notificaciones · Diputación de León</title>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <style>
@@ -22,7 +23,7 @@
       --radius: 10px;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -668,7 +669,8 @@
         <button id="tabAdminHistorial" class="tab-btn hidden" data-view="viewAdminHistorial" type="button">Historial de Emisiones</button>
         <button id="tabAdminUsuarios" class="tab-btn hidden" data-view="viewAdminUsuarios" type="button">Gestión de Usuarios</button>
       </div>
-<!-- VISTA 1: NUEVA REMESA DE NOTIFICACIONES -->
+
+      <!-- VISTA 1: NUEVA REMESA DE NOTIFICACIONES -->
       <div id="viewSolicitud">
         <div class="card">
           <div class="step-title"><span class="step-num">1</span> Datos del remitente (se mantienen para toda la remesa)</div>
@@ -1107,6 +1109,7 @@
 
   <!-- AVISO FLOTANTE DE COPIADO PARA CORREOS -->
   <div id="toastCopiado" class="toast-correos hidden" role="status" aria-live="polite"></div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -1119,7 +1122,6 @@
   import {
     getFirestore,
     collection,
-    addDoc,
     getDocs,
     doc,
     getDoc,
@@ -1144,6 +1146,7 @@
 
   const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
   const ESCUDO_CORREOS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ffdd00"/><path d="M29 12h6v6h-6zm-4 6h14v4H25zm7 6c-8.8 0-16 6.3-16 14s7.2 14 16 14 16-6.3 16-14-7.2-14-16-14zm0 6c4.4 0 8 3.6 8 8s-3.6 8-8 8-8-3.6-8-8 3.6-8 8-8z" fill="#002d72"/></svg>`;
+
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
@@ -1218,6 +1221,14 @@
   let adminListadoActual = [];
   let detalleEmisionActual = null;
   let usuariosMapaCache = {};
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   function rellenarSelectServicios(selectServ, selectSec, servicioInicial = "", seccionInicial = "") {
     const servicios = Object.keys(CATALOGO_SERVICIOS);
@@ -1300,6 +1311,12 @@
       .trim();
   }
 
+  function normalizarEstado(est) {
+    const v = String(est || "").trim().toLowerCase();
+    if (v === "tramitado" || v === "tramitados" || v === "emitido") return "tramitado";
+    return "pendiente";
+  }
+
   function normalizarCodigoNA(raw) {
     const limpio = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
     if (!limpio) return "";
@@ -1339,9 +1356,7 @@
       (currentUser && reg.uidUsuario === currentUser.uid && currentProfile) ? currentProfile.nombre : ""
     ];
 
-    const nombreValido = candidatosNombre.find(v => typeof v === "string" && v.trim().length > 1)
-      || candidatosNombre.find(v => typeof v === "string" && v.trim().length > 0)
-      || "";
+    const nombreValido = candidatosNombre.find(v => typeof v === "string" && v.trim().length > 0) || "";
     const nombreRaw = String(nombreValido).trim();
     let iniciales = "";
 
@@ -1519,13 +1534,12 @@
       inputEl.value = reg.notifical ? normalizarCodigoNA(reg.notifical) : "";
       errEl.classList.add("hidden");
 
-      if (reg.estado === "tramitado") {
+      if (normalizarEstado(reg.estado) === "tramitado") {
         avisoEl.textContent = "Este envío ya estaba tramitado. Si modificas su código NA se actualizará su etiqueta y su registro en el historial de emisiones.";
-        avisoEl.classList.remove("hidden");
       } else {
         avisoEl.textContent = "Si guardas un código NA manual, ese código se respetará al generar o consolidar la remesa y los siguientes correlativos avanzarán a partir de él.";
-        avisoEl.classList.remove("hidden");
       }
+      avisoEl.classList.remove("hidden");
 
       modal.classList.remove("hidden");
       inputEl.focus();
@@ -1836,8 +1850,8 @@
     if (isAdmin) {
       await cargarCachePerfilesUsuarios();
       await actualizarNumeroInicialSugerido();
-      cargarAdminListado();
-      cargarHistorialEmisiones();
+      await cargarAdminListado();
+      await cargarHistorialEmisiones();
     }
   });
 
@@ -2027,7 +2041,7 @@
     document.getElementById("destNombre").focus();
   }
 
-  async function comprobarDuplicadosDestinatario(destinatario, cp, poblacion, excludingId = null) {
+  async function comprobarDuplicadosDestinatario(destinatario, cp, poblacion) {
     const normDest = normalizarTexto(destinatario);
     const normCp = String(cp || "").trim();
     const normPob = normalizarTexto(poblacion);
@@ -2041,11 +2055,10 @@
     });
 
     try {
-      const qPend = query(collection(db, "notificaciones"), where("estado", "==", "pendiente"));
-      const snap = await getDocs(qPend);
+      const snap = await getDocs(collection(db, "notificaciones"));
       snap.forEach(d => {
-        if (excludingId && d.id === excludingId) return;
         const data = d.data();
+        if (normalizarEstado(data.estado) !== "pendiente") return;
         const mismoNombre = normalizarTexto(data.destinatario) === normDest;
         const mismoLugar = (String(data.cp || "").trim() === normCp) || (normalizarTexto(data.poblacion) === normPob);
         if (mismoNombre && mismoLugar) {
@@ -2272,6 +2285,7 @@
         return {
           id: d.id,
           ...data,
+          estado: normalizarEstado(data.estado),
           fechaGrupo: data.fechaEmision || formatearFechaTimestamp(data.creadoEn)
         };
       });
@@ -2305,11 +2319,7 @@
       ? misEnviosCache.filter(r => normalizarTexto(r.destinatario).includes(filtroTexto))
       : misEnviosCache;
 
-    if (filtroTexto) {
-      searchInfo.textContent = `${registrosFiltrados.length} coincidencia(s) encontrada(s)`;
-    } else {
-      searchInfo.textContent = "";
-    }
+    searchInfo.textContent = filtroTexto ? `${registrosFiltrados.length} coincidencia(s) encontrada(s)` : "";
 
     if (registrosFiltrados.length === 0) {
       contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">No se ha encontrado ningún destinatario que coincida con "${escapeHtml(searchInput.value.trim())}".</div>`;
@@ -2325,10 +2335,8 @@
 
     const fechasOrdenadas = [...gruposMap.keys()].sort((a, b) => fechaClaveOrden(b).localeCompare(fechaClaveOrden(a)));
 
-    if (!filtroTexto) {
-      if (!fechaAbiertaUsuario || !gruposMap.has(fechaAbiertaUsuario)) {
-        fechaAbiertaUsuario = fechasOrdenadas[0];
-      }
+    if (!filtroTexto && (!fechaAbiertaUsuario || !gruposMap.has(fechaAbiertaUsuario))) {
+      fechaAbiertaUsuario = fechasOrdenadas[0];
     }
 
     contenedor.innerHTML = fechasOrdenadas.map(fecha => {
@@ -2579,7 +2587,7 @@
           <td>${escapeHtml(r.servicio || "")}<br/><small>${escapeHtml(r.seccion || "")}</small></td>
           <td><strong>${escapeHtml(r.destinatario || "")}</strong></td>
           <td>${escapeHtml(r.direccion || "")} (${escapeHtml(r.cp || "")} ${escapeHtml(r.poblacion || "")})</td>
-          <td>${escapeHtml(r.estado || "")}${codVisual ? `<br/><small style="font-family:monospace;">${escapeHtml(codVisual)}</small>` : ""}</td>
+          <td>${escapeHtml(normalizarEstado(r.estado))}${codVisual ? `<br/><small style="font-family:monospace;">${escapeHtml(codVisual)}</small>` : ""}</td>
           <td style="white-space:nowrap;">
             <button type="button" class="btn btn-danger btn-xs btn-admin-approve-del" data-id="${d.id}" data-dest="${escapeHtml(r.destinatario || "")}">Aprobar y borrar</button>
             <button type="button" class="btn btn-outline btn-xs btn-admin-reject-del" data-id="${d.id}">Rechazar</button>
@@ -2635,13 +2643,19 @@
     adminListadoBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted);">Cargando notificaciones...</td></tr>`;
 
     try {
-      let q = collection(db, "notificaciones");
-      if (filtroEstado !== "todos") {
-        q = query(q, where("estado", "==", filtroEstado));
-      }
+      const snap = await getDocs(collection(db, "notificaciones"));
+      let registros = snap.docs.map(d => {
+        const data = d.data();
+        return {
+          id: d.id,
+          ...data,
+          estado: normalizarEstado(data.estado)
+        };
+      });
 
-      const snap = await getDocs(q);
-      let registros = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (filtroEstado !== "todos") {
+        registros = registros.filter(r => r.estado === filtroEstado);
+      }
 
       if (filtroServicio !== "TODOS") {
         registros = registros.filter(r => r.servicio === filtroServicio);
@@ -2683,6 +2697,7 @@
         const codigoVisual = formatearCodigoNAVisual(codigoCompleto);
         const claveDup = `${normalizarTexto(r.destinatario)}|${String(r.cp || "").trim()}`;
         const esDuplicado = conteoDuplicados[claveDup] > 1;
+
         return {
           ...r,
           _codigoAsignado: codigoCompleto,
@@ -2732,7 +2747,7 @@
 
       adminListadoBody.querySelectorAll(".barcode-svg").forEach(svg => {
         const code = svg.getAttribute("data-code");
-        if (code) {
+        if (code && typeof JsBarcode === "function") {
           JsBarcode(svg, code, {
             format: "CODE128",
             width: 1.25,
@@ -3042,6 +3057,14 @@
   }
 
   async function abrirImpresoOficialCorreos(registrosParaImprimir, fechaImpreso) {
+    const win = window.open("", "_blank");
+    if (!win) {
+      adminMsg.textContent = "El navegador bloqueó la ventana emergente. Permite ventanas emergentes para este sitio e inténtalo de nuevo.";
+      adminMsg.className = "status-banner warn";
+      adminMsg.classList.remove("hidden");
+      return;
+    }
+
     await cargarCachePerfilesUsuarios();
     const escudoSrc = await obtenerEscudoComoDataUrl();
     const totalEnvios = registrosParaImprimir.length;
@@ -3168,7 +3191,6 @@
       `;
     }
 
-    const win = window.open("", "_blank");
     win.document.write(`
       <!DOCTYPE html>
       <html lang="es">
@@ -3181,7 +3203,7 @@
             size: A4 portrait;
             margin: 10mm 10mm 10mm 10mm;
           }
-          * {
+          *, *::before, *::after {
             box-sizing: border-box;
             print-color-adjust: exact;
             -webkit-print-color-adjust: exact;
@@ -3428,7 +3450,7 @@
         <script>
           document.querySelectorAll('.correos-barcode').forEach(svg => {
             const code = svg.getAttribute('data-code');
-            if (code) {
+            if (code && typeof JsBarcode === 'function') {
               JsBarcode(svg, code, {
                 format: "CODE128",
                 width: 1.05,
@@ -3463,32 +3485,29 @@
       snap.forEach(d => mapa.set(d.id, { id: d.id, ...d.data() }));
     }
 
-    const reconstruidos = [];
-    for (const id of ids) {
+    return ids.map(id => {
       const reg = mapa.get(id);
       if (reg) {
-        reconstruidos.push({
+        return {
           ...reg,
           id: reg.id || id,
           notifical: reg.notifical || em.codigoInicial || ""
-        });
-      } else {
-        reconstruidos.push({
-          id,
-          destinatario: `Documento no encontrado (${id})`,
-          direccion: "",
-          cp: "",
-          poblacion: "",
-          provincia: "",
-          pais: "España",
-          remitente: "",
-          servicio: "",
-          seccion: "",
-          notifical: ""
-        });
+        };
       }
-    }
-    return reconstruidos;
+      return {
+        id,
+        destinatario: `Documento no encontrado (${id})`,
+        direccion: "",
+        cp: "",
+        poblacion: "",
+        provincia: "",
+        pais: "España",
+        remitente: "",
+        servicio: "",
+        seccion: "",
+        notifical: ""
+      };
+    });
   }
 
   async function cargarHistorialEmisiones() {
@@ -3742,7 +3761,7 @@
 
     tbody.querySelectorAll(".det-barcode-svg").forEach(svg => {
       const code = svg.getAttribute("data-code");
-      if (code) {
+      if (code && typeof JsBarcode === "function") {
         JsBarcode(svg, code, {
           format: "CODE128",
           width: 1.2,
@@ -3879,14 +3898,6 @@
   }
 
   document.getElementById("btnRecargarUsuarios").addEventListener("click", cargarUsuariosAdmin);
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
 </script>
 </body>
 </html>
