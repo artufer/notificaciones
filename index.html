@@ -1128,7 +1128,6 @@
     deleteDoc,
     query,
     where,
-    orderBy,
     serverTimestamp,
     writeBatch
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1144,7 +1143,7 @@
   };
 
   const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
-  const ESCUDO_CORREOS_URL = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Correos_logo.svg/240px-Correos_logo.svg.png";
+  const ESCUDO_CORREOS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ffdd00"/><path d="M29 12h6v6h-6zm-4 6h14v4H25zm7 6c-8.8 0-16 6.3-16 14s7.2 14 16 14 16-6.3 16-14-7.2-14-16-14zm0 6c4.4 0 8 3.6 8 8s-3.6 8-8 8-8-3.6-8-8 3.6-8 8-8z" fill="#002d72"/></svg>`;
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
@@ -1218,7 +1217,7 @@
   let editandoBorradorIdx = -1;
   let adminListadoActual = [];
   let detalleEmisionActual = null;
-  let escudoDataUrlCache = null;
+  let usuariosMapaCache = {};
 
   function rellenarSelectServicios(selectServ, selectSec, servicioInicial = "", seccionInicial = "") {
     const servicios = Object.keys(CATALOGO_SERVICIOS);
@@ -1325,7 +1324,25 @@
   }
 
   function formatearRemitenteCorto(reg) {
-    const nombreRaw = String(reg.remitente || "").trim();
+    const emailNorm = String(reg.emailUsuario || "").trim().toLowerCase();
+    const perfilCache = (reg.uidUsuario && usuariosMapaCache[reg.uidUsuario])
+      || (emailNorm && usuariosMapaCache[emailNorm])
+      || null;
+
+    const candidatosNombre = [
+      reg.remitente,
+      reg.nombreRemitente,
+      reg.remitenteNombre,
+      reg.usuarioNombre,
+      reg.nombre,
+      perfilCache ? perfilCache.nombre : "",
+      (currentUser && reg.uidUsuario === currentUser.uid && currentProfile) ? currentProfile.nombre : ""
+    ];
+
+    const nombreValido = candidatosNombre.find(v => typeof v === "string" && v.trim().length > 1)
+      || candidatosNombre.find(v => typeof v === "string" && v.trim().length > 0)
+      || "";
+    const nombreRaw = String(nombreValido).trim();
     let iniciales = "";
 
     if (nombreRaw) {
@@ -1337,11 +1354,21 @@
 
       if (partes.length >= 3) {
         iniciales = (partes[0].charAt(0) + partes[1].charAt(0) + partes[2].charAt(0)).toUpperCase();
-      } else {
-        iniciales = partes.map(p => p.charAt(0).toUpperCase()).join("");
+      } else if (partes.length === 2) {
+        iniciales = (partes[0].charAt(0) + partes[1].charAt(0)).toUpperCase();
+      } else if (partes.length === 1) {
+        iniciales = partes[0].slice(0, 3).toUpperCase();
       }
-    } else if (reg.emailUsuario) {
-      iniciales = String(reg.emailUsuario).split("@")[0].slice(0, 3).toUpperCase();
+    } else if (emailNorm) {
+      const prefijoEmail = emailNorm.split("@")[0];
+      const trozos = prefijoEmail.split(/[._-]+/).filter(Boolean);
+      if (trozos.length >= 3) {
+        iniciales = (trozos[0].charAt(0) + trozos[1].charAt(0) + trozos[2].charAt(0)).toUpperCase();
+      } else if (trozos.length === 2) {
+        iniciales = (trozos[0].charAt(0) + trozos[1].charAt(0)).toUpperCase();
+      } else {
+        iniciales = prefijoEmail.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase();
+      }
     }
 
     const seccion = String(reg.seccion || reg.servicio || "").trim();
@@ -1719,6 +1746,22 @@
     await signOut(auth);
   });
 
+  async function cargarCachePerfilesUsuarios() {
+    if (!isAdmin) return;
+    try {
+      const snap = await getDocs(collection(db, "usuarios"));
+      const mapa = {};
+      snap.forEach(d => {
+        const data = d.data();
+        mapa[d.id] = data;
+        if (data.email) {
+          mapa[String(data.email).trim().toLowerCase()] = data;
+        }
+      });
+      usuariosMapaCache = mapa;
+    } catch (_) {}
+  }
+
   onAuthStateChanged(auth, async (user) => {
     const authSection = document.getElementById("authSection");
     const appSection = document.getElementById("appSection");
@@ -1728,6 +1771,7 @@
       currentUser = null;
       currentProfile = null;
       isAdmin = false;
+      usuariosMapaCache = {};
       authSection.classList.remove("hidden");
       appSection.classList.add("hidden");
       userBar.style.display = "none";
@@ -1790,6 +1834,7 @@
     cargarMisEnvios();
 
     if (isAdmin) {
+      await cargarCachePerfilesUsuarios();
       await actualizarNumeroInicialSugerido();
       cargarAdminListado();
       cargarHistorialEmisiones();
@@ -1807,10 +1852,14 @@
       });
       if (target === "viewMisEnvios") cargarMisEnvios();
       if (target === "viewAdminConsolidar" && isAdmin) {
+        await cargarCachePerfilesUsuarios();
         await actualizarNumeroInicialSugerido();
         cargarAdminListado();
       }
-      if (target === "viewAdminHistorial" && isAdmin) cargarHistorialEmisiones();
+      if (target === "viewAdminHistorial" && isAdmin) {
+        await cargarCachePerfilesUsuarios();
+        cargarHistorialEmisiones();
+      }
       if (target === "viewAdminUsuarios" && isAdmin) cargarUsuariosAdmin();
     });
   });
@@ -2478,13 +2527,17 @@
   }
 
   document.getElementById("btnAdminRecargar").addEventListener("click", async () => {
+    await cargarCachePerfilesUsuarios();
     if (document.getElementById("adminFilterEstado").value === "pendiente") {
       await actualizarNumeroInicialSugerido();
     }
     cargarAdminListado();
   });
 
-  document.getElementById("btnGenerarListado").addEventListener("click", cargarAdminListado);
+  document.getElementById("btnGenerarListado").addEventListener("click", async () => {
+    await cargarCachePerfilesUsuarios();
+    cargarAdminListado();
+  });
 
   document.getElementById("btnImprimirListado").addEventListener("click", () => {
     document.getElementById("adminPrintDate").textContent = `Fecha de impresión: ${fechaHoyDDMMAAAA()}`;
@@ -2892,6 +2945,7 @@
 
         nuevosItemsSnapshot.push({
           id: r.id,
+          uidUsuario: r.uidUsuario || "",
           remitente: r.remitente || "",
           emailUsuario: r.emailUsuario || "",
           servicio: r.servicio || "",
@@ -2984,26 +3038,11 @@
   });
 
   async function obtenerEscudoComoDataUrl() {
-    if (escudoDataUrlCache) return escudoDataUrlCache;
-    try {
-      const resp = await fetch(ESCUDO_CORREOS_URL, { mode: "cors" });
-      if (!resp.ok) return "";
-      const blob = await resp.blob();
-      return await new Promise(resolve => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          escudoDataUrlCache = reader.result || "";
-          resolve(escudoDataUrlCache);
-        };
-        reader.onerror = () => resolve("");
-        reader.readAsDataURL(blob);
-      });
-    } catch (_) {
-      return "";
-    }
+    return "data:image/svg+xml;utf8," + encodeURIComponent(ESCUDO_CORREOS_SVG);
   }
 
   async function abrirImpresoOficialCorreos(registrosParaImprimir, fechaImpreso) {
+    await cargarCachePerfilesUsuarios();
     const escudoSrc = await obtenerEscudoComoDataUrl();
     const totalEnvios = registrosParaImprimir.length;
     const filasPorHoja = 10;
