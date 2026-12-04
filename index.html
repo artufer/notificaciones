@@ -1111,11 +1111,10 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
     getAuth,
-    createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    signOut,
+    createUserWithEmailAndPassword,
     onAuthStateChanged,
-    updateProfile
+    signOut
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     getFirestore,
@@ -1129,73 +1128,75 @@
     deleteDoc,
     query,
     where,
-    serverTimestamp
+    orderBy,
+    serverTimestamp,
+    writeBatch
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
-    apiKey: "AIzaSyC28BRBhkXAE2i79Z0Y1QEUUIWe7kYSqeM",
-    authDomain: "notificaciones-oficinas.firebaseapp.com",
-    databaseURL: "https://notificaciones-oficinas-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "notificaciones-oficinas",
-    storageBucket: "notificaciones-oficinas.firebasestorage.app",
-    messagingSenderId: "367571385295",
-    appId: "1:367571385295:web:24bd6b72c5de838683b0ba"
+    apiKey: "AIzaSyD4P_Ejemplo_ReemplazarConTuClaveReal",
+    authDomain: "notif-dipuleon.firebaseapp.com",
+    projectId: "notif-dipuleon",
+    storageBucket: "notif-dipuleon.appspot.com",
+    messagingSenderId: "123456789012",
+    appId: "1:123456789012:web:abcdef1234567890"
   };
 
+  const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
+  const ESCUDO_CORREOS_URL = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Correos_logo.svg/240px-Correos_logo.svg.png";
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  const ADMIN_EMAIL = "arturo.fernandez@dipuleon.es";
-  const ESCUDO_CORREOS_IMG = "escudo-correos.png";
-  const CORREOS_SEGUIMIENTO_URL = "https://www.correos.es/es/es/herramientas";
-
-  const SERVICIOS_SECCIONES = {
-    "Derechos Sociales": [
-      "ABSENTISMO",
-      "AYUDA A DOMICILIO",
-      "CONSUMO",
-      "COOPERACION AL DESARROLLO",
-      "COORDINACIÓN DE CEAS",
-      "COORDINACIÓN SERVICIOS BÁSICOS",
+  const CATALOGO_SERVICIOS = {
+    "COOPERACIÓN": [
+      "COOPERACIÓN",
+      "SERVICIO DE COOPERACIÓN",
+      "PLANES PROVINCIALES"
+    ],
+    "DERECHOS SOCIALES": [
       "DERECHOS SOCIALES",
-      "FISCALIZACION",
-      "JEFATURA",
-      "SECCIÓN DE COORDINACIÓN",
-      "SECCIÓN DE DEPENDENCIA",
-      "SECCIÓN DE PROGRAMAS",
-      "SECCIÓN DE PROGRAMAS - ADICCIONES",
-      "SECCIÓN DE PROGRAMAS - EDIS",
-      "SECCIÓN DE PROGRAMAS - FAMILIA EAF",
-      "SECCIÓN DE PROGRAMAS - MUJER",
-      "TELEASISTENCIA"
+      "COORDINACIÓN DE CEAS",
+      "ACCIÓN SOCIAL",
+      "DEPENDENCIA Y MAYORES"
     ],
-    "Desarrollo Rural": [
-      "ACCION FORMATIVA MONTE SAN ISIDRO",
-      "DESARROLLO AGRO-PECUARIO GRAL",
+    "DESARROLLO RURAL Y MEDIO AMBIENTE": [
+      "DESARROLLO RURAL",
       "MEDIO AMBIENTE",
-      "MONTE SAN ISIDRO",
-      "PARQUE MONTE SAN ISIDRO",
-      "TRATAMIENTO DE RESIDUOS"
+      "AGRICULTURA Y GANADERÍA"
     ],
-    "Cooperación": [
-      "COOPERACIÓN"
-    ],
-    "Imprenta": [
-      "IMPRENTA"
-    ],
-    "Asuntos Generales": [
-      "MANTENIMIENTO"
-    ],
-    "Centros de Atención Especializada": [
-      "CENTRO DE ATENCIÓN ESPECIALIZADA"
+    "MANTENIMIENTO": [
+      "MANTENIMIENTO",
+      "OBRAS Y CONSERVACIÓN",
+      "PARQUE MÓVIL"
     ],
     "SEPEIS": [
-      "SEPEIS"
+      "SEPEIS",
+      "PREVENCIÓN Y EXTINCIÓN DE INCENDIOS"
+    ],
+    "CONSUMO": [
+      "CONSUMO",
+      "OMIC / ARBITRAJE DE CONSUMO"
+    ],
+    "IMPRENTA": [
+      "IMPRENTA",
+      "PUBLICACIONES Y REPROGRAFÍA"
+    ],
+    "CENTROS DE ATENCIÓN ESPECIALIZADA": [
+      "CENTROS DE ATENCIÓN ESPECIALIZADA",
+      "RESIDENCIA SANTA LUISA",
+      "COSAMAI",
+      "NUESTRA SEÑORA DEL VALLE",
+      "SAGRADO CORAZÓN"
+    ],
+    "OTROS SERVICIOS": [
+      "REGISTRO GENERAL",
+      "SECRETARÍA / INTERVENCIÓN",
+      "OTRA SECCIÓN"
     ]
   };
 
-  const PROVINCIAS_CP = {
+  const PROVINCIAS_ES = {
     "01": "Álava", "02": "Albacete", "03": "Alicante", "04": "Almería", "05": "Ávila",
     "06": "Badajoz", "07": "Illes Balears", "08": "Barcelona", "09": "Burgos", "10": "Cáceres",
     "11": "Cádiz", "12": "Castellón", "13": "Ciudad Real", "14": "Córdoba", "15": "A Coruña",
@@ -1209,98 +1210,154 @@
     "51": "Ceuta", "52": "Melilla"
   };
 
-  const CP_LEON_RESPALDO = {
-    "24001": ["León"], "24002": ["León"], "24003": ["León"], "24004": ["León"],
-    "24005": ["León"], "24006": ["León"], "24007": ["León"], "24008": ["León"],
-    "24009": ["León"], "24010": ["Trobajo del Camino", "San Andrés del Rabanedo"],
-    "24115": ["Navatejera", "Villaquilambre", "Villamoros de las Regueras"],
-    "24193": ["Navatejera", "Villaquilambre"],
-    "24198": ["La Virgen del Camino", "Valverde de la Virgen"],
-    "24200": ["Valencia de Don Juan"],
-    "24300": ["Bembibre"],
-    "24400": ["Ponferrada"], "24401": ["Ponferrada"], "24402": ["Ponferrada"], "24403": ["Ponferrada"], "24404": ["Ponferrada"],
-    "24500": ["Villafranca del Bierzo"],
-    "24700": ["Astorga"],
-    "24750": ["La Bañeza"],
-    "24800": ["Cistierna"],
-    "24840": ["Boñar"],
-    "24850": ["La Robla"],
-    "24830": ["Cármenes"]
-  };
-
   let currentUser = null;
   let currentProfile = null;
   let isAdmin = false;
-  let borradorRemesa = [];
-  let adminRegistrosActuales = [];
-  let todosLosEnviosAdminCache = [];
-  let misEnviosCache = [];
+  let remesaBorrador = [];
+  let editandoBorradorIdx = -1;
+  let adminListadoActual = [];
   let detalleEmisionActual = null;
-  let cpLookupTimer = null;
-  let toastTimer = null;
   let escudoDataUrlCache = null;
-  let fechaAbiertaMisEnvios = null;
 
-  // ==========================================
-  // CONSULTAR CÓDIGO NA EN CORREOS
-  // ==========================================
-
-  function mostrarToastCopiado(codigoNA) {
-    const toast = document.getElementById("toastCopiado");
-    if (!toast) return;
-    clearTimeout(toastTimer);
-    toast.innerHTML = `Código <strong>${escapeHtml(codigoNA)}</strong> copiado al portapapeles.<br>Pégalo (<strong>Ctrl+V</strong>) en el localizador de Correos que se acaba de abrir.`;
-    toast.classList.remove("hidden");
-    toastTimer = setTimeout(() => {
-      toast.classList.add("hidden");
-    }, 6500);
+  function rellenarSelectServicios(selectServ, selectSec, servicioInicial = "", seccionInicial = "") {
+    const servicios = Object.keys(CATALOGO_SERVICIOS);
+    selectServ.innerHTML = servicios.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    if (servicioInicial && CATALOGO_SERVICIOS[servicioInicial]) {
+      selectServ.value = servicioInicial;
+    }
+    actualizarSelectSecciones(selectServ, selectSec, seccionInicial);
   }
 
-  async function consultarCodigoEnCorreos(rawCode) {
-    const codigoLimpio = normalizarCodigoNA(rawCode);
-    if (!codigoLimpio) return;
+  function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "") {
+    const serv = selectServ.value;
+    const lista = CATALOGO_SERVICIOS[serv] || [serv];
+    selectSec.innerHTML = lista.map(sec => `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`).join("");
+    if (seccionPreferida && lista.includes(seccionPreferida)) {
+      selectSec.value = seccionPreferida;
+    }
+  }
 
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(codigoLimpio);
+  const regServicioEl = document.getElementById("regServicio");
+  const regSeccionEl = document.getElementById("regSeccion");
+  const solServicioEl = document.getElementById("solServicio");
+  const solSeccionEl = document.getElementById("solSeccion");
+  const adminFilterServicioEl = document.getElementById("adminFilterServicio");
+
+  rellenarSelectServicios(regServicioEl, regSeccionEl);
+  rellenarSelectServicios(solServicioEl, solSeccionEl);
+
+  regServicioEl.addEventListener("change", () => actualizarSelectSecciones(regServicioEl, regSeccionEl));
+  solServicioEl.addEventListener("change", () => actualizarSelectSecciones(solServicioEl, solSeccionEl));
+
+  Object.keys(CATALOGO_SERVICIOS).forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s;
+    opt.textContent = s;
+    adminFilterServicioEl.appendChild(opt);
+  });
+
+  function fechaHoyDDMMAAAA() {
+    const d = new Date();
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function esFechaDDMMAAAAValida(str) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(str || "").trim());
+    if (!m) return false;
+    const dia = parseInt(m[1], 10);
+    const mes = parseInt(m[2], 10);
+    const anio = parseInt(m[3], 10);
+    if (mes < 1 || mes > 12 || dia < 1 || dia > 31 || anio < 2000 || anio > 2100) return false;
+    const dt = new Date(anio, mes - 1, dia);
+    return dt.getFullYear() === anio && dt.getMonth() === mes - 1 && dt.getDate() === dia;
+  }
+
+  function formatearFechaTimestamp(ts) {
+    if (!ts) return fechaHoyDDMMAAAA();
+    const d = ts.toDate ? ts.toDate() : new Date(ts);
+    if (isNaN(d.getTime())) return fechaHoyDDMMAAAA();
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function fechaClaveOrden(ddmmaaaa) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(ddmmaaaa || "").trim());
+    if (!m) return "00000000";
+    return `${m[3]}${m[2]}${m[1]}`;
+  }
+
+  function normalizarTexto(txt) {
+    return String(txt || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function normalizarCodigoNA(raw) {
+    const limpio = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+    if (!limpio) return "";
+    const sinPrefijo = limpio.startsWith("NA") ? limpio.slice(2) : limpio;
+    if (!/^\d{1,11}$/.test(sinPrefijo)) return limpio;
+    return `NA${sinPrefijo.padStart(11, "0")}`;
+  }
+
+  function formatearCodigoNAVisual(raw) {
+    const norm = normalizarCodigoNA(raw);
+    if (!norm) return "";
+    if (/^NA\d{11}$/.test(norm)) {
+      return `NA ${norm.slice(2)}`;
+    }
+    return norm;
+  }
+
+  function extraerNumeroDeCodigoNA(raw) {
+    const norm = normalizarCodigoNA(raw);
+    const m = /^NA(\d{11})$/.exec(norm);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  function formatearRemitenteCorto(reg) {
+    const nombreRaw = String(reg.remitente || "").trim();
+    let iniciales = "";
+
+    if (nombreRaw) {
+      const conectores = new Set(["de", "del", "la", "las", "los", "el", "y", "e", "van", "von", "da", "do"]);
+      const partes = nombreRaw
+        .split(/\s+/)
+        .map(p => p.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, ""))
+        .filter(p => p.length > 0 && !conectores.has(p.toLowerCase()));
+
+      if (partes.length >= 3) {
+        iniciales = (partes[0].charAt(0) + partes[1].charAt(0) + partes[2].charAt(0)).toUpperCase();
       } else {
-        const tempInput = document.createElement("input");
-        tempInput.value = codigoLimpio;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand("copy");
-        document.body.removeChild(tempInput);
+        iniciales = partes.map(p => p.charAt(0).toUpperCase()).join("");
       }
-    } catch (_) {}
+    } else if (reg.emailUsuario) {
+      iniciales = String(reg.emailUsuario).split("@")[0].slice(0, 3).toUpperCase();
+    }
 
-    mostrarToastCopiado(codigoLimpio);
-    window.open(CORREOS_SEGUIMIENTO_URL, "_blank", "noopener,noreferrer");
+    const seccion = String(reg.seccion || reg.servicio || "").trim();
+    if (iniciales && seccion) return `${iniciales} - ${seccion}`;
+    return iniciales || seccion;
   }
 
-  // ==========================================
-  // VENTANAS MODALES PERSONALIZADAS
-  // ==========================================
-
-  function abrirDialogoPersonalizado({
-    titulo = "Aviso",
-    badge = "Información",
-    mensaje = "",
-    detalle = "",
-    tono = "primary",
-    mostrarCancelar = false,
-    textoAceptar = "Aceptar",
-    textoCancelar = "Cancelar"
-  }) {
-    return new Promise((resolve) => {
+  function mostrarDialogo({ titulo = "Aviso", mensaje = "", detalle = "", tono = "primary", textoAceptar = "Aceptar", textoCancelar = "" }) {
+    return new Promise(resolve => {
       const modal = document.getElementById("dialogoPersonalizadoModal");
       const header = document.getElementById("dialogoPersonalizadoHeader");
       const titleEl = document.getElementById("dialogoPersonalizadoTitulo");
-      const badgeEl = document.getElementById("dialogoPersonalizadoBadge");
       const msgEl = document.getElementById("dialogoPersonalizadoMensaje");
       const detEl = document.getElementById("dialogoPersonalizadoDetalle");
-      const btnAceptar = document.getElementById("btnAceptarDialogo");
-      const btnCancelar = document.getElementById("btnCancelarDialogo");
-      const btnCerrar = document.getElementById("btnCerrarDialogo");
+      const btnOk = document.getElementById("btnAceptarDialogo");
+      const btnCancel = document.getElementById("btnCancelarDialogo");
+      const btnX = document.getElementById("btnCerrarDialogo");
 
       header.className = "modal-header";
       if (tono === "danger") header.classList.add("tone-danger");
@@ -1308,567 +1365,292 @@
       else if (tono === "accent") header.classList.add("tone-accent");
 
       titleEl.textContent = titulo;
-      badgeEl.textContent = badge;
       msgEl.textContent = mensaje;
 
       if (detalle) {
-        detEl.textContent = detalle;
+        detEl.innerHTML = detalle;
         detEl.classList.remove("hidden");
       } else {
-        detEl.textContent = "";
+        detEl.innerHTML = "";
         detEl.classList.add("hidden");
       }
 
-      btnAceptar.textContent = textoAceptar;
-      btnAceptar.className = "btn";
-      if (tono === "danger") btnAceptar.classList.add("btn-danger");
-      else if (tono === "warn") btnAceptar.classList.add("btn-warn");
-      else if (tono === "accent") btnAceptar.classList.add("btn-accent");
-      else btnAceptar.classList.add("btn-primary");
+      btnOk.textContent = textoAceptar;
+      btnOk.className = "btn";
+      if (tono === "danger") btnOk.classList.add("btn-danger");
+      else if (tono === "warn") btnOk.classList.add("btn-warn");
+      else if (tono === "accent") btnOk.classList.add("btn-accent");
+      else btnOk.classList.add("btn-primary");
 
-      if (mostrarCancelar) {
-        btnCancelar.textContent = textoCancelar;
-        btnCancelar.classList.remove("hidden");
+      if (textoCancelar) {
+        btnCancel.textContent = textoCancelar;
+        btnCancel.classList.remove("hidden");
       } else {
-        btnCancelar.classList.add("hidden");
+        btnCancel.classList.add("hidden");
       }
 
       modal.classList.remove("hidden");
 
-      setTimeout(() => {
-        btnAceptar.focus();
-      }, 20);
-
-      function limpiar() {
-        btnAceptar.removeEventListener("click", onAceptar);
-        btnCancelar.removeEventListener("click", onCancelar);
-        btnCerrar.removeEventListener("click", onCerrarX);
-        modal.removeEventListener("click", onBackdrop);
-        document.removeEventListener("keydown", onKey);
-      }
-
-      function cerrar(resultado) {
-        limpiar();
+      const limpiar = (resultado) => {
         modal.classList.add("hidden");
+        btnOk.removeEventListener("click", onOk);
+        btnCancel.removeEventListener("click", onCancel);
+        btnX.removeEventListener("click", onCancel);
         resolve(resultado);
-      }
+      };
 
-      function onAceptar() { cerrar(true); }
-      function onCancelar() { cerrar(false); }
-      function onCerrarX() { cerrar(null); }
-      function onBackdrop(e) { if (e.target === modal) cerrar(null); }
-      function onKey(e) {
-        if (e.key === "Escape") cerrar(null);
-        if (e.key === "Enter") {
-          e.preventDefault();
-          cerrar(true);
+      const onOk = () => limpiar(true);
+      const onCancel = () => limpiar(false);
+
+      btnOk.addEventListener("click", onOk);
+      btnCancel.addEventListener("click", onCancel);
+      btnX.addEventListener("click", onCancel);
+    });
+  }
+
+  let toastTimer = null;
+  function mostrarToast(htmlContenido) {
+    const el = document.getElementById("toastCopiado");
+    el.innerHTML = htmlContenido;
+    el.classList.remove("hidden");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.add("hidden");
+    }, 3600);
+  }
+
+  function pedirFechaModal(titulo, fechaPorDefecto) {
+    return new Promise(resolve => {
+      const modal = document.getElementById("fechaCorreosModal");
+      const titleEl = document.getElementById("fechaCorreosModalTitle");
+      const inputEl = document.getElementById("inputFechaCorreos");
+      const errEl = document.getElementById("modalFechaError");
+      const btnOk = document.getElementById("btnConfirmarModalFecha");
+      const btnCancel = document.getElementById("btnCancelarModalFecha");
+      const btnX = document.getElementById("btnCerrarModalFecha");
+      const btnHoy = document.getElementById("btnUsarFechaHoy");
+
+      titleEl.textContent = titulo;
+      inputEl.value = fechaPorDefecto || fechaHoyDDMMAAAA();
+      errEl.classList.add("hidden");
+      modal.classList.remove("hidden");
+      inputEl.focus();
+      inputEl.select();
+
+      const cerrar = (valor) => {
+        modal.classList.add("hidden");
+        btnOk.removeEventListener("click", onConfirm);
+        btnCancel.removeEventListener("click", onCancel);
+        btnX.removeEventListener("click", onCancel);
+        btnHoy.removeEventListener("click", onHoy);
+        inputEl.removeEventListener("keydown", onKey);
+        resolve(valor);
+      };
+
+      const onConfirm = () => {
+        const val = inputEl.value.trim();
+        if (!esFechaDDMMAAAAValida(val)) {
+          errEl.textContent = "Introduce una fecha válida con formato DD/MM/AAAA.";
+          errEl.classList.remove("hidden");
+          return;
         }
-      }
+        cerrar(val);
+      };
 
-      btnAceptar.addEventListener("click", onAceptar);
-      btnCancelar.addEventListener("click", onCancelar);
-      btnCerrar.addEventListener("click", onCerrarX);
-      modal.addEventListener("click", onBackdrop);
-      document.addEventListener("keydown", onKey);
+      const onCancel = () => cerrar(null);
+      const onHoy = () => {
+        inputEl.value = fechaHoyDDMMAAAA();
+        errEl.classList.add("hidden");
+      };
+      const onKey = (e) => {
+        if (e.key === "Enter") { e.preventDefault(); onConfirm(); }
+        if (e.key === "Escape") { e.preventDefault(); onCancel(); }
+      };
+
+      btnOk.addEventListener("click", onConfirm);
+      btnCancel.addEventListener("click", onCancel);
+      btnX.addEventListener("click", onCancel);
+      btnHoy.addEventListener("click", onHoy);
+      inputEl.addEventListener("keydown", onKey);
     });
   }
 
-  function mostrarAvisoPersonalizado(mensaje, titulo = "Aviso", detalle = "", tono = "warn") {
-    return abrirDialogoPersonalizado({
-      titulo,
-      badge: "Diputación de León",
-      mensaje,
-      detalle,
-      tono,
-      mostrarCancelar: false,
-      textoAceptar: "Entendido"
-    });
-  }
-
-  function solicitarConfirmacionPersonalizada({
-    titulo = "Confirmar acción",
-    badge = "Confirmación",
-    mensaje = "",
-    detalle = "",
-    tono = "primary",
-    textoAceptar = "Confirmar",
-    textoCancelar = "Cancelar"
-  }) {
-    return abrirDialogoPersonalizado({
-      titulo,
-      badge,
-      mensaje,
-      detalle,
-      tono,
-      mostrarCancelar: true,
-      textoAceptar,
-      textoCancelar
-    });
-  }
-
-  function solicitarCodigoNAManualModal(registroObj, codigoActualRaw) {
-    return new Promise((resolve) => {
+  function pedirCambioCodigoNAModal(reg) {
+    return new Promise(resolve => {
       const modal = document.getElementById("cambiarCodigoNAModal");
       const infoEl = document.getElementById("cambiarCodigoNADestInfo");
       const inputEl = document.getElementById("inputCodigoNAManual");
       const avisoEl = document.getElementById("codigoNAModalAviso");
-      const errorEl = document.getElementById("codigoNAModalError");
-      const btnGuardar = document.getElementById("btnGuardarCodigoNAModal");
-      const btnCancelar = document.getElementById("btnCancelarCodigoNAModal");
-      const btnCerrar = document.getElementById("btnCerrarCodigoNAModal");
-      const btnLimpiar = document.getElementById("btnLimpiarCodigoNAManual");
+      const errEl = document.getElementById("codigoNAModalError");
+      const btnSave = document.getElementById("btnGuardarCodigoNAModal");
+      const btnCancel = document.getElementById("btnCancelarCodigoNAModal");
+      const btnX = document.getElementById("btnCerrarCodigoNAModal");
+      const btnClear = document.getElementById("btnLimpiarCodigoNAManual");
 
-      const codigoInicialNorm = normalizarCodigoNA(codigoActualRaw);
-      infoEl.textContent = `Destinatario: ${registroObj.destinatario || "—"} (${registroObj.servicio || ""} · ${registroObj.seccion || ""})`;
-      inputEl.value = codigoInicialNorm;
-      errorEl.classList.add("hidden");
-      errorEl.textContent = "";
+      infoEl.innerHTML = `<strong>Destinatario:</strong> ${escapeHtml(reg.destinatario || "")}<br/><strong>Dirección:</strong> ${escapeHtml(reg.direccion || "")} (${escapeHtml(reg.cp || "")} ${escapeHtml(reg.poblacion || "")})`;
+      inputEl.value = reg.notifical ? normalizarCodigoNA(reg.notifical) : "";
+      errEl.classList.add("hidden");
 
-      function revisarDuplicados() {
-        const valor = inputEl.value.trim();
-        if (!valor) {
-          avisoEl.classList.add("hidden");
-          avisoEl.textContent = "";
-          return;
-        }
-        const norm = normalizarCodigoNA(valor);
-        const dup = todosLosEnviosAdminCache.find(
-          x => x.id !== registroObj.id && normalizarCodigoNA(x.notifical) === norm && norm !== ""
-        );
-        if (dup) {
-          avisoEl.textContent = `Aviso: el código ${norm} ya figura asignado a ${dup.destinatario || "otro envío"} (${dup.fechaEmision || "sin fecha"}).`;
-          avisoEl.classList.remove("hidden");
-        } else {
-          avisoEl.classList.add("hidden");
-          avisoEl.textContent = "";
-        }
+      if (reg.estado === "tramitado") {
+        avisoEl.textContent = "Este envío ya estaba tramitado. Si modificas su código NA se actualizará su etiqueta y su etiqueta en el historial de emisiones.";
+        avisoEl.classList.remove("hidden");
+      } else {
+        avisoEl.textContent = "Si guardas un código NA manual, ese código se respetará al generar o consolidar la remesa y los siguientes correlativos avanzarán a partir de él.";
+        avisoEl.classList.remove("hidden");
       }
 
-      revisarDuplicados();
       modal.classList.remove("hidden");
-      setTimeout(() => {
-        inputEl.focus();
-        inputEl.select();
-      }, 20);
+      inputEl.focus();
+      inputEl.select();
 
-      function limpiarListeners() {
-        inputEl.removeEventListener("input", revisarDuplicados);
-        btnGuardar.removeEventListener("click", onGuardar);
-        btnCancelar.removeEventListener("click", onCancelar);
-        btnCerrar.removeEventListener("click", onCancelar);
-        btnLimpiar.removeEventListener("click", onLimpiar);
-        modal.removeEventListener("click", onBackdrop);
-        document.removeEventListener("keydown", onKey);
-      }
-
-      function cerrar(res) {
-        limpiarListeners();
+      const cerrar = (resultado) => {
         modal.classList.add("hidden");
-        resolve(res);
-      }
+        btnSave.removeEventListener("click", onSave);
+        btnCancel.removeEventListener("click", onCancel);
+        btnX.removeEventListener("click", onCancel);
+        btnClear.removeEventListener("click", onClear);
+        inputEl.removeEventListener("keydown", onKey);
+        resolve(resultado);
+      };
 
-      function onGuardar() {
+      const onSave = () => {
         const raw = inputEl.value.trim();
         if (!raw) {
-          cerrar({ codigoNormalizado: "", codigoVisual: "" });
+          cerrar({ accion: "vaciar" });
           return;
         }
-        const soloDigitos = raw.toUpperCase().replace(/^NA\s*/i, "").replace(/\D/g, "");
-        if (!soloDigitos || soloDigitos.length > 11) {
-          errorEl.textContent = "Introduce un número de hasta 11 dígitos o un código en formato NA00062580988.";
-          errorEl.classList.remove("hidden");
-          inputEl.focus();
+        const norm = normalizarCodigoNA(raw);
+        if (!/^NA\d{11}$/.test(norm)) {
+          errEl.textContent = "Formato no válido. Introduce hasta 11 dígitos (ej. 62580988 o NA00062580988).";
+          errEl.classList.remove("hidden");
           return;
         }
-        const correlativo = soloDigitos.padStart(11, "0");
-        cerrar({
-          codigoNormalizado: `NA${correlativo}`,
-          codigoVisual: `NA ${correlativo}`
-        });
-      }
+        cerrar({ accion: "guardar", codigo: norm });
+      };
 
-      function onLimpiar() {
+      const onCancel = () => cerrar(null);
+      const onClear = () => {
         inputEl.value = "";
-        errorEl.classList.add("hidden");
-        revisarDuplicados();
+        errEl.classList.add("hidden");
         inputEl.focus();
-      }
+      };
+      const onKey = (e) => {
+        if (e.key === "Enter") { e.preventDefault(); onSave(); }
+        if (e.key === "Escape") { e.preventDefault(); onCancel(); }
+      };
 
-      function onCancelar() { cerrar(null); }
-      function onBackdrop(e) { if (e.target === modal) cerrar(null); }
-      function onKey(e) {
-        if (e.key === "Escape") cerrar(null);
-        if (e.key === "Enter") {
-          e.preventDefault();
-          onGuardar();
-        }
-      }
-
-      inputEl.addEventListener("input", revisarDuplicados);
-      btnGuardar.addEventListener("click", onGuardar);
-      btnCancelar.addEventListener("click", onCancelar);
-      btnCerrar.addEventListener("click", onCancelar);
-      btnLimpiar.addEventListener("click", onLimpiar);
-      modal.addEventListener("click", onBackdrop);
-      document.addEventListener("keydown", onKey);
+      btnSave.addEventListener("click", onSave);
+      btnCancel.addEventListener("click", onCancel);
+      btnX.addEventListener("click", onCancel);
+      btnClear.addEventListener("click", onClear);
+      inputEl.addEventListener("keydown", onKey);
     });
   }
 
-  function solicitarPuestoUsuarioModal(usuarioObj) {
-    return new Promise((resolve) => {
+  function pedirEdicionNotificacionModal(reg) {
+    return new Promise(resolve => {
+      const modal = document.getElementById("editarNotifModal");
+      const nomEl = document.getElementById("editDestNombre");
+      const dirEl = document.getElementById("editDestDireccion");
+      const cpEl = document.getElementById("editDestCP");
+      const pobEl = document.getElementById("editDestPoblacion");
+      const provEl = document.getElementById("editDestProvincia");
+      const paisEl = document.getElementById("editDestPais");
+      const errEl = document.getElementById("editModalError");
+      const btnSave = document.getElementById("btnGuardarEditarModal");
+      const btnCancel = document.getElementById("btnCancelarEditarModal");
+      const btnX = document.getElementById("btnCerrarEditarModal");
+
+      nomEl.value = reg.destinatario || "";
+      dirEl.value = reg.direccion || "";
+      cpEl.value = reg.cp || "";
+      pobEl.value = reg.poblacion || "";
+      provEl.value = reg.provincia || "";
+      paisEl.value = reg.pais || "España";
+      errEl.classList.add("hidden");
+      modal.classList.remove("hidden");
+      nomEl.focus();
+
+      const cerrar = (datos) => {
+        modal.classList.add("hidden");
+        btnSave.removeEventListener("click", onSave);
+        btnCancel.removeEventListener("click", onCancel);
+        btnX.removeEventListener("click", onCancel);
+        resolve(datos);
+      };
+
+      const onSave = () => {
+        const destinatario = nomEl.value.trim();
+        const direccion = dirEl.value.trim();
+        const cp = cpEl.value.trim();
+        const poblacion = pobEl.value.trim();
+        const provincia = provEl.value.trim();
+        const pais = paisEl.value.trim() || "España";
+
+        if (!destinatario || !direccion || !cp || !poblacion) {
+          errEl.textContent = "Completa al menos Destinatario, Dirección, Código Postal y Población.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        cerrar({ destinatario, direccion, cp, poblacion, provincia, pais });
+      };
+
+      const onCancel = () => cerrar(null);
+
+      btnSave.addEventListener("click", onSave);
+      btnCancel.addEventListener("click", onCancel);
+      btnX.addEventListener("click", onCancel);
+    });
+  }
+
+  function pedirCambioPuestoUsuarioModal(usr) {
+    return new Promise(resolve => {
       const modal = document.getElementById("editarPuestoUsuarioModal");
       const infoEl = document.getElementById("editarPuestoUsuarioInfo");
-      const selServ = document.getElementById("editUsrServicio");
-      const selSec = document.getElementById("editUsrSeccion");
+      const servEl = document.getElementById("editUsrServicio");
+      const secEl = document.getElementById("editUsrSeccion");
       const errEl = document.getElementById("editPuestoError");
-      const btnGuardar = document.getElementById("btnGuardarPuestoModal");
-      const btnCancelar = document.getElementById("btnCancelarPuestoModal");
-      const btnCerrar = document.getElementById("btnCerrarPuestoModal");
+      const btnSave = document.getElementById("btnGuardarPuestoModal");
+      const btnCancel = document.getElementById("btnCancelarPuestoModal");
+      const btnX = document.getElementById("btnCerrarPuestoModal");
 
-      infoEl.textContent = `Usuario: ${usuarioObj.nombre || "Sin nombre"} (${usuarioObj.email || ""})`;
-      poblarServicios(selServ, selSec, usuarioObj.servicio, usuarioObj.seccion);
+      infoEl.innerHTML = `<strong>Usuario:</strong> ${escapeHtml(usr.nombre || "Sin nombre")}<br/><strong>Correo:</strong> ${escapeHtml(usr.email || "")}`;
+      rellenarSelectServicios(servEl, secEl, usr.servicio || "", usr.seccion || "");
       errEl.classList.add("hidden");
-      errEl.textContent = "";
-
       modal.classList.remove("hidden");
-      setTimeout(() => selServ.focus(), 20);
 
-      function onServChange() { actualizarSecciones(selServ, selSec); }
+      const onServChange = () => actualizarSelectSecciones(servEl, secEl);
+      servEl.addEventListener("change", onServChange);
 
-      function limpiar() {
-        selServ.removeEventListener("change", onServChange);
-        btnGuardar.removeEventListener("click", onGuardar);
-        btnCancelar.removeEventListener("click", onCancelar);
-        btnCerrar.removeEventListener("click", onCancelar);
-        modal.removeEventListener("click", onBackdrop);
-        document.removeEventListener("keydown", onKey);
-      }
-
-      function cerrar(res) {
-        limpiar();
+      const cerrar = (datos) => {
         modal.classList.add("hidden");
-        resolve(res);
-      }
+        servEl.removeEventListener("change", onServChange);
+        btnSave.removeEventListener("click", onSave);
+        btnCancel.removeEventListener("click", onCancel);
+        btnX.removeEventListener("click", onCancel);
+        resolve(datos);
+      };
 
-      function onGuardar() {
-        const servicio = selServ.value;
-        const seccion = selSec.value;
+      const onSave = () => {
+        const servicio = servEl.value.trim();
+        const seccion = secEl.value.trim();
         if (!servicio || !seccion) {
-          errEl.textContent = "Selecciona un servicio y una sección.";
+          errEl.textContent = "Selecciona Servicio y Sección.";
           errEl.classList.remove("hidden");
           return;
         }
         cerrar({ servicio, seccion });
-      }
+      };
 
-      function onCancelar() { cerrar(null); }
-      function onBackdrop(e) { if (e.target === modal) cerrar(null); }
-      function onKey(e) {
-        if (e.key === "Escape") cerrar(null);
-        if (e.key === "Enter") {
-          e.preventDefault();
-          onGuardar();
-        }
-      }
+      const onCancel = () => cerrar(null);
 
-      selServ.addEventListener("change", onServChange);
-      btnGuardar.addEventListener("click", onGuardar);
-      btnCancelar.addEventListener("click", onCancelar);
-      btnCerrar.addEventListener("click", onCancelar);
-      modal.addEventListener("click", onBackdrop);
-      document.addEventListener("keydown", onKey);
+      btnSave.addEventListener("click", onSave);
+      btnCancel.addEventListener("click", onCancel);
+      btnX.addEventListener("click", onCancel);
     });
   }
 
-  function solicitarEdicionDestinatarioModal(datosActuales, titulo = "Editar datos del destinatario") {
-    return new Promise((resolve) => {
-      const modal = document.getElementById("editarNotifModal");
-      const titleEl = document.getElementById("editarNotifTitle");
-      const inNombre = document.getElementById("editDestNombre");
-      const inDireccion = document.getElementById("editDestDireccion");
-      const inCP = document.getElementById("editDestCP");
-      const inPoblacion = document.getElementById("editDestPoblacion");
-      const inProvincia = document.getElementById("editDestProvincia");
-      const inPais = document.getElementById("editDestPais");
-      const errorEl = document.getElementById("editModalError");
-      const btnGuardar = document.getElementById("btnGuardarEditarModal");
-      const btnCancelar = document.getElementById("btnCancelarEditarModal");
-      const btnCerrar = document.getElementById("btnCerrarEditarModal");
-
-      titleEl.textContent = titulo;
-      inNombre.value = datosActuales.nombre || datosActuales.destinatario || "";
-      inDireccion.value = datosActuales.direccion || "";
-      inCP.value = datosActuales.cp || "";
-      inPoblacion.value = datosActuales.poblacion || "";
-      inProvincia.value = datosActuales.provincia || "";
-      inPais.value = datosActuales.pais || "España";
-      errorEl.classList.add("hidden");
-      errorEl.textContent = "";
-
-      modal.classList.remove("hidden");
-      setTimeout(() => { inNombre.focus(); }, 20);
-
-      function onCpChange() {
-        const raw = inCP.value.trim();
-        if (/^\d{5}$/.test(raw) && PROVINCIAS_CP[raw.slice(0, 2)]) {
-          inProvincia.value = PROVINCIAS_CP[raw.slice(0, 2)];
-          inPais.value = "España";
-          if (CP_LEON_RESPALDO[raw]) {
-            inPoblacion.value = CP_LEON_RESPALDO[raw][0];
-          }
-        }
-      }
-
-      function limpiar() {
-        inCP.removeEventListener("input", onCpChange);
-        btnGuardar.removeEventListener("click", onGuardar);
-        btnCancelar.removeEventListener("click", onCancelar);
-        btnCerrar.removeEventListener("click", onCancelar);
-        modal.removeEventListener("click", onBackdrop);
-        document.removeEventListener("keydown", onKey);
-      }
-
-      function cerrar(resultado) {
-        limpiar();
-        modal.classList.add("hidden");
-        resolve(resultado);
-      }
-
-      function onGuardar() {
-        const nombre = inNombre.value.trim();
-        const direccion = inDireccion.value.trim();
-        const cp = inCP.value.trim();
-        const poblacion = inPoblacion.value.trim();
-        const provincia = inProvincia.value.trim();
-        const pais = inPais.value.trim() || "España";
-
-        if (!nombre || !direccion || !cp || !poblacion || !provincia || !pais) {
-          errorEl.textContent = "Todos los campos son obligatorios para guardar los cambios.";
-          errorEl.classList.remove("hidden");
-          return;
-        }
-        cerrar({ nombre, direccion, cp, poblacion, provincia, pais });
-      }
-
-      function onCancelar() { cerrar(null); }
-      function onBackdrop(e) { if (e.target === modal) cerrar(null); }
-      function onKey(e) {
-        if (e.key === "Escape") cerrar(null);
-        if (e.key === "Enter") {
-          e.preventDefault();
-          onGuardar();
-        }
-      }
-
-      inCP.addEventListener("input", onCpChange);
-      btnGuardar.addEventListener("click", onGuardar);
-      btnCancelar.addEventListener("click", onCancelar);
-      btnCerrar.addEventListener("click", onCancelar);
-      modal.addEventListener("click", onBackdrop);
-      document.addEventListener("keydown", onKey);
-    });
-  }
-
-  function obtenerFechaHoyDDMMAAAA() {
-    const hoy = new Date();
-    const dd = String(hoy.getDate()).padStart(2, "0");
-    const mm = String(hoy.getMonth() + 1).padStart(2, "0");
-    const aaaa = hoy.getFullYear();
-    return `${dd}/${mm}/${aaaa}`;
-  }
-
-  function esFechaValidaDDMMAAAA(valor) {
-    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valor);
-    if (!match) return false;
-    const dia = Number(match[1]);
-    const mes = Number(match[2]);
-    const anio = Number(match[3]);
-    if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return false;
-    const fecha = new Date(anio, mes - 1, dia);
-    return (
-      fecha.getFullYear() === anio &&
-      fecha.getMonth() === mes - 1 &&
-      fecha.getDate() === dia
-    );
-  }
-
-  function fechaAOrdenNumerico(fechaStr) {
-    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(fechaStr || "").trim());
-    if (!match) return 0;
-    return Number(`${match[3]}${match[2]}${match[1]}`);
-  }
-
-  function solicitarFechaImpresoModal(fechaInicial) {
-    return new Promise((resolve) => {
-      const modal = document.getElementById("fechaCorreosModal");
-      const input = document.getElementById("inputFechaCorreos");
-      const errorEl = document.getElementById("modalFechaError");
-      const btnConfirmar = document.getElementById("btnConfirmarModalFecha");
-      const btnCancelar = document.getElementById("btnCancelarModalFecha");
-      const btnCerrar = document.getElementById("btnCerrarModalFecha");
-      const btnHoy = document.getElementById("btnUsarFechaHoy");
-
-      input.value = fechaInicial;
-      errorEl.classList.add("hidden");
-      errorEl.textContent = "";
-      modal.classList.remove("hidden");
-
-      setTimeout(() => {
-        input.focus();
-        input.select();
-      }, 20);
-
-      function limpiarListeners() {
-        btnConfirmar.removeEventListener("click", onConfirmar);
-        btnCancelar.removeEventListener("click", onCancelar);
-        btnCerrar.removeEventListener("click", onCancelar);
-        btnHoy.removeEventListener("click", onHoy);
-        modal.removeEventListener("click", onBackdropClick);
-        document.removeEventListener("keydown", onKeyDown);
-      }
-
-      function cerrar(resultado) {
-        limpiarListeners();
-        modal.classList.add("hidden");
-        resolve(resultado);
-      }
-
-      function onConfirmar() {
-        const valor = input.value.trim();
-        if (!esFechaValidaDDMMAAAA(valor)) {
-          errorEl.textContent = "Introduce una fecha válida en formato DD/MM/AAAA (por ejemplo, 04/12/2026).";
-          errorEl.classList.remove("hidden");
-          input.focus();
-          return;
-        }
-        cerrar(valor);
-      }
-
-      function onCancelar() { cerrar(null); }
-      function onHoy() {
-        input.value = obtenerFechaHoyDDMMAAAA();
-        errorEl.classList.add("hidden");
-        input.focus();
-      }
-      function onBackdropClick(e) { if (e.target === modal) cerrar(null); }
-      function onKeyDown(e) {
-        if (e.key === "Escape") onCancelar();
-        if (e.key === "Enter") {
-          e.preventDefault();
-          onConfirmar();
-        }
-      }
-
-      btnConfirmar.addEventListener("click", onConfirmar);
-      btnCancelar.addEventListener("click", onCancelar);
-      btnCerrar.addEventListener("click", onCancelar);
-      btnHoy.addEventListener("click", onHoy);
-      modal.addEventListener("click", onBackdropClick);
-      document.addEventListener("keydown", onKeyDown);
-    });
-  }
-
-  function normalizarTexto(str) {
-    return String(str || "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .trim()
-      .toLowerCase();
-  }
-
-  function claveDuplicado(nombre, cp) {
-    return `${normalizarTexto(nombre)}|${normalizarTexto(cp)}`;
-  }
-
-  function resolverServicio(valor) {
-    const keys = Object.keys(SERVICIOS_SECCIONES);
-    if (!valor) return keys[0];
-    const exacto = keys.find(k => k === valor);
-    if (exacto) return exacto;
-    const norm = normalizarTexto(valor);
-    return keys.find(k => normalizarTexto(k) === norm) || keys[0];
-  }
-
-  function resolverSeccion(servicio, valor) {
-    const secciones = SERVICIOS_SECCIONES[servicio] || [];
-    if (!valor) return secciones[0] || "";
-    const exacto = secciones.find(s => s === valor);
-    if (exacto) return exacto;
-    const norm = normalizarTexto(valor);
-    return secciones.find(s => normalizarTexto(s) === norm) || secciones[0] || "";
-  }
-
-  function guardarRespaldoLocalPerfil(uid, email, perfil) {
-    try {
-      if (uid) localStorage.setItem(`perfil_dipuleon_${uid}`, JSON.stringify(perfil));
-      if (email) {
-        localStorage.setItem(`perfil_dipuleon_email_${normalizarTexto(email)}`, JSON.stringify(perfil));
-      }
-    } catch (_) {}
-  }
-
-  function leerRespaldoLocalPerfil(uid, email) {
-    try {
-      if (uid) {
-        const porUid = localStorage.getItem(`perfil_dipuleon_${uid}`);
-        if (porUid) return JSON.parse(porUid);
-      }
-      if (email) {
-        const porEmail = localStorage.getItem(`perfil_dipuleon_email_${normalizarTexto(email)}`);
-        if (porEmail) return JSON.parse(porEmail);
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  function poblarServicios(selectServicioEl, selectSeccionEl, defaultServicio = null, defaultSeccion = null) {
-    const servResuelto = resolverServicio(defaultServicio);
-    selectServicioEl.innerHTML = "";
-    Object.keys(SERVICIOS_SECCIONES).forEach(serv => {
-      const opt = document.createElement("option");
-      opt.value = serv;
-      opt.textContent = serv;
-      selectServicioEl.appendChild(opt);
-    });
-    selectServicioEl.value = servResuelto;
-    actualizarSecciones(selectServicioEl, selectSeccionEl, defaultSeccion);
-  }
-
-  function actualizarSecciones(selectServicioEl, selectSeccionEl, defaultSeccion = null) {
-    const serv = selectServicioEl.value;
-    const secciones = SERVICIOS_SECCIONES[serv] || [];
-    const secResuelta = resolverSeccion(serv, defaultSeccion);
-    selectSeccionEl.innerHTML = "";
-    secciones.forEach(sec => {
-      const opt = document.createElement("option");
-      opt.value = sec;
-      opt.textContent = sec;
-      selectSeccionEl.appendChild(opt);
-    });
-    if (secResuelta) {
-      selectSeccionEl.value = secResuelta;
-    }
-  }
-
-  const regServicio = document.getElementById("regServicio");
-  const regSeccion = document.getElementById("regSeccion");
-  const solServicio = document.getElementById("solServicio");
-  const solSeccion = document.getElementById("solSeccion");
-
-  poblarServicios(regServicio, regSeccion);
-  poblarServicios(solServicio, solSeccion);
-
-  regServicio.addEventListener("change", () => actualizarSecciones(regServicio, regSeccion));
-  solServicio.addEventListener("change", () => actualizarSecciones(solServicio, solSeccion));
-
-  const adminFilterServicio = document.getElementById("adminFilterServicio");
-  Object.keys(SERVICIOS_SECCIONES).forEach(serv => {
-    const opt = document.createElement("option");
-    opt.value = serv;
-    opt.textContent = serv;
-    adminFilterServicio.appendChild(opt);
-  });
-
+  // CAMBIO DE PESTAÑAS LOGIN / REGISTRO
   const tabLogin = document.getElementById("tabLogin");
   const tabRegister = document.getElementById("tabRegister");
   const loginForm = document.getElementById("loginForm");
@@ -1891,560 +1673,563 @@
     authMsg.classList.add("hidden");
   });
 
-  function showAuthMsg(text, type = "err") {
-    authMsg.textContent = text;
-    authMsg.className = `status-banner ${type}`;
+  function showAuthError(msg) {
+    authMsg.textContent = msg;
     authMsg.classList.remove("hidden");
   }
 
-  registerForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const nombre = document.getElementById("regNombre").value.trim();
-    const servicio = regServicio.value;
-    const seccion = regSeccion.value;
-    const email = document.getElementById("regEmail").value.trim();
-    const pass = document.getElementById("regPass").value;
-
-    if (!nombre || !servicio || !seccion) {
-      showAuthMsg("Completa nombre, servicio y sección.");
-      return;
-    }
-
-    try {
-      const cred = await createUserWithEmailAndPassword(auth, email, pass);
-      const perfilData = {
-        uid: cred.user.uid,
-        nombre,
-        servicio,
-        seccion,
-        email,
-        anulado: false
-      };
-      guardarRespaldoLocalPerfil(cred.user.uid, email, perfilData);
-
-      try {
-        await updateProfile(cred.user, {
-          displayName: `${nombre}|${servicio}|${seccion}`
-        });
-      } catch (_) {}
-
-      try {
-        await setDoc(doc(db, "usuarios", cred.user.uid), {
-          ...perfilData,
-          creadoEn: serverTimestamp()
-        });
-      } catch (_) {}
-    } catch (err) {
-      showAuthMsg("No se pudo crear la cuenta: " + err.message);
-    }
-  });
-
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const email = document.getElementById("loginEmail").value.trim();
+    authMsg.classList.add("hidden");
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
     const pass = document.getElementById("loginPass").value;
     try {
       await signInWithEmailAndPassword(auth, email, pass);
     } catch (err) {
-      showAuthMsg("Error de acceso: comprueba correo y contraseña.");
+      showAuthError("Error al iniciar sesión: " + err.message);
     }
   });
 
-  document.getElementById("btnLogout").addEventListener("click", () => signOut(auth));
+  registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    authMsg.classList.add("hidden");
+    const nombre = document.getElementById("regNombre").value.trim();
+    const servicio = regServicioEl.value.trim();
+    const seccion = regSeccionEl.value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const pass = document.getElementById("regPass").value;
+
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await setDoc(doc(db, "usuarios", cred.user.uid), {
+        nombre,
+        servicio,
+        seccion,
+        email,
+        activo: true,
+        creadoEn: serverTimestamp()
+      });
+    } catch (err) {
+      showAuthError("Error al crear cuenta: " + err.message);
+    }
+  });
+
+  document.getElementById("btnLogout").addEventListener("click", async () => {
+    await signOut(auth);
+  });
 
   onAuthStateChanged(auth, async (user) => {
+    const authSection = document.getElementById("authSection");
+    const appSection = document.getElementById("appSection");
+    const userBar = document.getElementById("userBar");
+
     if (!user) {
       currentUser = null;
       currentProfile = null;
       isAdmin = false;
-      document.getElementById("authSection").classList.remove("hidden");
-      document.getElementById("appSection").classList.add("hidden");
-      document.getElementById("userBar").style.display = "none";
+      authSection.classList.remove("hidden");
+      appSection.classList.add("hidden");
+      userBar.style.display = "none";
       return;
     }
 
     currentUser = user;
-    isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    const email = (user.email || "").toLowerCase();
+    isAdmin = (email === ADMIN_EMAIL);
 
-    let profile = {
-      nombre: "",
-      servicio: "Derechos Sociales",
-      seccion: "ABSENTISMO",
-      anulado: false
-    };
+    const userRef = doc(db, "usuarios", user.uid);
+    const snap = await getDoc(userRef);
 
-    const localBackup = leerRespaldoLocalPerfil(user.uid, user.email);
-    if (localBackup) {
-      profile = { ...profile, ...localBackup };
+    if (snap.exists()) {
+      currentProfile = snap.data();
+    } else {
+      currentProfile = {
+        nombre: isAdmin ? "Arturo Fernández" : "",
+        servicio: isAdmin ? "MANTENIMIENTO" : "COOPERACIÓN",
+        seccion: isAdmin ? "MANTENIMIENTO" : "COOPERACIÓN",
+        email,
+        activo: true
+      };
+      await setDoc(userRef, {
+        ...currentProfile,
+        creadoEn: serverTimestamp()
+      });
     }
 
-    if (user.displayName && user.displayName.includes("|")) {
-      const parts = user.displayName.split("|");
-      profile.nombre = parts[0] || profile.nombre;
-      profile.servicio = parts[1] || profile.servicio;
-      profile.seccion = parts[2] || profile.seccion;
-    }
-
-    try {
-      const snap = await getDoc(doc(db, "usuarios", user.uid));
-      if (snap.exists()) {
-        const fsData = snap.data();
-        profile = {
-          ...profile,
-          ...fsData,
-          nombre: fsData.nombre || profile.nombre,
-          servicio: fsData.servicio || profile.servicio,
-          seccion: fsData.seccion || profile.seccion
-        };
-        guardarRespaldoLocalPerfil(user.uid, user.email, profile);
-      }
-    } catch (_) {}
-
-    if (profile.anulado && !isAdmin) {
+    if (currentProfile.activo === false && !isAdmin) {
       await signOut(auth);
-      showAuthMsg("Tu cuenta ha sido anulada por el administrador del edificio. Contacta con Registro.", "err");
+      showAuthError("Tu cuenta ha sido desactivada por el Administrador.");
       return;
     }
 
-    profile.servicio = resolverServicio(profile.servicio);
-    profile.seccion = resolverSeccion(profile.servicio, profile.seccion);
-    currentProfile = profile;
+    authSection.classList.add("hidden");
+    appSection.classList.remove("hidden");
+    userBar.style.display = "flex";
 
-    document.getElementById("authSection").classList.add("hidden");
-    document.getElementById("appSection").classList.remove("hidden");
-    document.getElementById("userBar").style.display = "flex";
-    document.getElementById("userInfoBadge").textContent = `${profile.nombre || user.email} · ${profile.servicio}`;
+    document.getElementById("userInfoBadge").textContent =
+      `${currentProfile.nombre || email} · ${currentProfile.servicio || ""} (${currentProfile.seccion || ""})`;
 
-    poblarServicios(solServicio, solSeccion, profile.servicio, profile.seccion);
-    document.getElementById("solNombre").value = profile.nombre || "";
+    document.getElementById("adminBadge").classList.toggle("hidden", !isAdmin);
+    document.getElementById("tabAdminConsolidar").classList.toggle("hidden", !isAdmin);
+    document.getElementById("tabAdminHistorial").classList.toggle("hidden", !isAdmin);
+    document.getElementById("tabAdminUsuarios").classList.toggle("hidden", !isAdmin);
+
+    rellenarSelectServicios(solServicioEl, solSeccionEl, currentProfile.servicio || "", currentProfile.seccion || "");
+    document.getElementById("solNombre").value = currentProfile.nombre || "";
 
     const perfilAviso = document.getElementById("perfilAviso");
-    if (!profile.nombre) {
-      perfilAviso.className = "status-banner warn";
-      perfilAviso.textContent = "Escribe tu nombre y apellidos y selecciona tu servicio/sección; luego pulsa 'Guardar estos datos en mi perfil' para que queden memorizados.";
+    if (!currentProfile.nombre) {
+      perfilAviso.textContent = "Completa tus datos de Servicio, Sección y Nombre antes de preparar tu remesa.";
       perfilAviso.classList.remove("hidden");
     } else {
       perfilAviso.classList.add("hidden");
     }
 
-    if (isAdmin) {
-      document.getElementById("adminBadge").classList.remove("hidden");
-      document.getElementById("tabAdminConsolidar").classList.remove("hidden");
-      document.getElementById("tabAdminHistorial").classList.remove("hidden");
-      document.getElementById("tabAdminUsuarios").classList.remove("hidden");
-      cargarEnviosAdmin(true);
-    } else {
-      document.getElementById("adminBadge").classList.add("hidden");
-      document.getElementById("tabAdminConsolidar").classList.add("hidden");
-      document.getElementById("tabAdminHistorial").classList.add("hidden");
-      document.getElementById("tabAdminUsuarios").classList.add("hidden");
-    }
-
+    renderBorradorRemesa();
     cargarMisEnvios();
-  });
 
-  document.getElementById("btnGuardarPerfilRemitente").addEventListener("click", async () => {
-    if (!currentUser) return;
-    const nombre = document.getElementById("solNombre").value.trim();
-    const servicio = solServicio.value;
-    const seccion = solSeccion.value;
-    const perfilAviso = document.getElementById("perfilAviso");
-
-    if (!nombre) {
-      perfilAviso.className = "status-banner err";
-      perfilAviso.textContent = "Indica tu nombre y apellidos antes de guardar el perfil.";
-      perfilAviso.classList.remove("hidden");
-      return;
+    if (isAdmin) {
+      await actualizarNumeroInicialSugerido();
+      cargarAdminListado();
+      cargarHistorialEmisiones();
     }
-
-    const nuevoPerfil = {
-      uid: currentUser.uid,
-      email: currentUser.email,
-      nombre,
-      servicio,
-      seccion,
-      anulado: false
-    };
-    currentProfile = { ...currentProfile, ...nuevoPerfil };
-    guardarRespaldoLocalPerfil(currentUser.uid, currentUser.email, currentProfile);
-    document.getElementById("userInfoBadge").textContent = `${nombre} · ${servicio}`;
-
-    try {
-      await updateProfile(currentUser, { displayName: `${nombre}|${servicio}|${seccion}` });
-    } catch (_) {}
-
-    try {
-      await setDoc(doc(db, "usuarios", currentUser.uid), {
-        ...nuevoPerfil,
-        actualizadoEn: serverTimestamp()
-      }, { merge: true });
-    } catch (_) {}
-
-    perfilAviso.className = "status-banner ok";
-    perfilAviso.textContent = "Datos del remitente guardados en tu perfil.";
-    perfilAviso.classList.remove("hidden");
   });
 
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  // NAVEGACIÓN ENTRE PESTAÑAS
+  document.querySelectorAll(".tab-btn[data-view]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      document.querySelectorAll(".tab-btn[data-view]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const target = btn.getAttribute("data-view");
       ["viewSolicitud", "viewMisEnvios", "viewAdminConsolidar", "viewAdminHistorial", "viewAdminUsuarios"].forEach(v => {
         document.getElementById(v).classList.toggle("hidden", v !== target);
       });
       if (target === "viewMisEnvios") cargarMisEnvios();
-      if (target === "viewAdminConsolidar") cargarEnviosAdmin(true);
-      if (target === "viewAdminHistorial") cargarHistorialEmisionesAdmin();
-      if (target === "viewAdminUsuarios") cargarUsuariosAdmin();
+      if (target === "viewAdminConsolidar" && isAdmin) {
+        await actualizarNumeroInicialSugerido();
+        cargarAdminListado();
+      }
+      if (target === "viewAdminHistorial" && isAdmin) cargarHistorialEmisiones();
+      if (target === "viewAdminUsuarios" && isAdmin) cargarUsuariosAdmin();
     });
   });
 
-  const destCP = document.getElementById("destCP");
-  const destPoblacion = document.getElementById("destPoblacion");
-  const destProvincia = document.getElementById("destProvincia");
-  const destPais = document.getElementById("destPais");
+  // GUARDAR PERFIL REMITENTE
+  document.getElementById("btnGuardarPerfilRemitente").addEventListener("click", async () => {
+    if (!currentUser) return;
+    const servicio = solServicioEl.value.trim();
+    const seccion = solSeccionEl.value.trim();
+    const nombre = document.getElementById("solNombre").value.trim();
+    const perfilAviso = document.getElementById("perfilAviso");
+
+    if (!servicio || !seccion || !nombre) {
+      perfilAviso.textContent = "Debes indicar Servicio, Sección y Nombre de quien lo manda.";
+      perfilAviso.className = "status-banner err";
+      perfilAviso.classList.remove("hidden");
+      return;
+    }
+
+    await setDoc(doc(db, "usuarios", currentUser.uid), {
+      servicio,
+      seccion,
+      nombre,
+      email: currentUser.email.toLowerCase(),
+      activo: true
+    }, { merge: true });
+
+    currentProfile = { ...currentProfile, servicio, seccion, nombre };
+    document.getElementById("userInfoBadge").textContent = `${nombre} · ${servicio} (${seccion})`;
+    perfilAviso.textContent = "Datos del remitente guardados en tu perfil.";
+    perfilAviso.className = "status-banner ok";
+    perfilAviso.classList.remove("hidden");
+  });
+
+  // DETECCIÓN AUTOMÁTICA POR CÓDIGO POSTAL (ESPAÑA + INTERNACIONAL)
+  const destCPInput = document.getElementById("destCP");
+  const destPoblacionInput = document.getElementById("destPoblacion");
+  const destProvinciaInput = document.getElementById("destProvincia");
+  const destPaisInput = document.getElementById("destPais");
   const cpHelperBanner = document.getElementById("cpHelperBanner");
   const cpLocalitiesContainer = document.getElementById("cpLocalitiesContainer");
 
-  function renderLocalitiesChips(places) {
-    cpLocalitiesContainer.innerHTML = "";
-    if (!places || places.length <= 1) {
-      cpLocalitiesContainer.classList.add("hidden");
-      return;
-    }
-    const label = document.createElement("span");
-    label.style.fontSize = "0.78rem";
-    label.style.color = "#475569";
-    label.textContent = "Localidades en este CP:";
-    cpLocalitiesContainer.appendChild(label);
+  let cpLookupTimer = null;
 
-    places.forEach(place => {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "chip-btn";
-      chip.textContent = place;
-      chip.addEventListener("click", () => {
-        destPoblacion.value = place;
-      });
-      cpLocalitiesContainer.appendChild(chip);
-    });
-    cpLocalitiesContainer.classList.remove("hidden");
-  }
-
-  async function buscarPoblacionPorCP(cp) {
-    if (CP_LEON_RESPALDO[cp]) {
-      const locales = CP_LEON_RESPALDO[cp];
-      destPoblacion.value = locales[0];
-      renderLocalitiesChips(locales);
-    }
-
-    try {
-      const res = await fetch(`https://api.zippopotam.us/es/${cp}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data && Array.isArray(data.places) && data.places.length > 0) {
-        const nombres = [...new Set(data.places.map(p => p["place name"]).filter(Boolean))];
-        if (nombres.length > 0) {
-          destPoblacion.value = nombres[0];
-          renderLocalitiesChips(nombres);
-          cpHelperBanner.innerHTML = `CP español <strong>${cp}</strong> reconocido: Población <strong>${nombres[0]}</strong> · Provincia <strong>${destProvincia.value}</strong> · País <strong>España</strong>.`;
-        }
-      }
-    } catch (_) {}
-  }
-
-  destCP.addEventListener("input", () => {
-    const raw = destCP.value.trim();
+  destCPInput.addEventListener("input", () => {
     clearTimeout(cpLookupTimer);
+    const cpRaw = destCPInput.value.trim();
     cpLocalitiesContainer.classList.add("hidden");
+    cpLocalitiesContainer.innerHTML = "";
 
-    if (!raw) {
-      cpHelperBanner.className = "status-banner";
+    if (!cpRaw) {
       cpHelperBanner.textContent = "Introduce el Código Postal para detectar automáticamente la población, la provincia y el país.";
+      cpHelperBanner.className = "status-banner";
       return;
     }
 
-    const soloDigitos = /^\d{5}$/.test(raw);
-    const prefijo = raw.slice(0, 2);
-
-    if (soloDigitos && PROVINCIAS_CP[prefijo]) {
-      const prov = PROVINCIAS_CP[prefijo];
-      destProvincia.value = prov;
-      destPais.value = "España";
-      cpHelperBanner.className = "status-banner ok";
-      cpHelperBanner.innerHTML = `Código Postal español reconocido (<strong>${prefijo}</strong>): Provincia <strong>${prov}</strong> · País fijado en <strong>España</strong>. Buscando población...`;
-
-      cpLookupTimer = setTimeout(() => buscarPoblacionPorCP(raw), 220);
-    } else if (/^\d{2}$/.test(raw) && PROVINCIAS_CP[raw]) {
-      destProvincia.value = PROVINCIAS_CP[raw];
-      destPais.value = "España";
-      cpHelperBanner.className = "status-banner ok";
-      cpHelperBanner.innerHTML = `Prefijo provincial <strong>${raw}</strong> (${PROVINCIAS_CP[raw]}). Completa los 5 dígitos del CP para obtener la población.`;
-    } else if (raw.length >= 4) {
-      if (destPais.value.trim().toLowerCase() === "españa") {
-        destPais.value = "";
-      }
-      cpHelperBanner.className = "status-banner warn";
-      cpHelperBanner.textContent = "Código Postal no reconocido como español (01000–52999). Indica manualmente la Población, Provincia/Región y el País de destino.";
-    }
+    cpLookupTimer = setTimeout(() => detectarDestinoPorCP(cpRaw), 320);
   });
 
-  function renderBorradorTable() {
-    const tbody = document.getElementById("remesaTableBody");
-    document.getElementById("remesaCount").textContent = borradorRemesa.length;
+  async function detectarDestinoPorCP(cp) {
+    if (/^\d{5}$/.test(cp)) {
+      const prefijo = cp.slice(0, 2);
+      const provNombre = PROVINCIAS_ES[prefijo];
 
-    if (borradorRemesa.length === 0) {
+      if (!provNombre) {
+        cpHelperBanner.textContent = `El código postal ${cp} no corresponde a una provincia española válida (01 a 52).`;
+        cpHelperBanner.className = "status-banner warn";
+        return;
+      }
+
+      destPaisInput.value = "España";
+      destProvinciaInput.value = provNombre;
+      cpHelperBanner.textContent = `Buscando localidades para el C.P. ${cp} (${provNombre})...`;
+      cpHelperBanner.className = "status-banner";
+
+      try {
+        const resp = await fetch(`https://api.zippopotam.us/es/${cp}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          const lugares = Array.isArray(data.places) ? data.places : [];
+          if (lugares.length > 0) {
+            const nombresUnicos = [...new Set(lugares.map(p => p["place name"]).filter(Boolean))];
+            destPoblacionInput.value = nombresUnicos[0];
+            cpHelperBanner.textContent = `C.P. ${cp} detectado: ${nombresUnicos[0]} (${provNombre}, España).`;
+            cpHelperBanner.className = "status-banner ok";
+
+            if (nombresUnicos.length > 1) {
+              cpLocalitiesContainer.innerHTML =
+                `<span style="font-size:0.78rem; color:#475569; font-weight:600;">Varias entidades en este C.P.:</span>` +
+                nombresUnicos.map(nom =>
+                  `<button type="button" class="chip-btn" data-loc="${escapeHtml(nom)}">${escapeHtml(nom)}</button>`
+                ).join("");
+              cpLocalitiesContainer.classList.remove("hidden");
+              cpLocalitiesContainer.querySelectorAll(".chip-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                  destPoblacionInput.value = btn.getAttribute("data-loc");
+                });
+              });
+            }
+            return;
+          }
+        }
+      } catch (_) {}
+
+      cpHelperBanner.textContent = `Provincia detectada: ${provNombre} (España). Escribe la población manualmente si es necesario.`;
+      cpHelperBanner.className = "status-banner warn";
+      return;
+    }
+
+    const candidatos = [
+      { code: "pt", nombre: "Portugal", re: /^\d{4}-\d{3}$/ },
+      { code: "fr", nombre: "Francia", re: /^\d{5}$/ },
+      { code: "de", nombre: "Alemania", re: /^\d{5}$/ },
+      { code: "it", nombre: "Italia", re: /^\d{5}$/ },
+      { code: "gb", nombre: "Reino Unido", re: /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/ },
+      { code: "us", nombre: "Estados Unidos", re: /^\d{5}(-\d{4})?$/ }
+    ];
+
+    for (const pais of candidatos) {
+      if (!pais.re.test(cp)) continue;
+      const cpConsulta = pais.code === "gb" ? cp.split(/\s+/)[0] : cp;
+      try {
+        const resp = await fetch(`https://api.zippopotam.us/${pais.code}/${encodeURIComponent(cpConsulta)}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          const lugares = Array.isArray(data.places) ? data.places : [];
+          if (lugares.length > 0) {
+            destPoblacionInput.value = lugares[0]["place name"] || "";
+            destProvinciaInput.value = lugares[0]["state"] || "";
+            destPaisInput.value = pais.nombre;
+            cpHelperBanner.textContent = `Destino internacional detectado: ${destPoblacionInput.value}, ${pais.nombre}.`;
+            cpHelperBanner.className = "status-banner ok";
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+
+    cpHelperBanner.textContent = "Código postal no identificado automáticamente. Puedes rellenar Población, Provincia y País manualmente.";
+    cpHelperBanner.className = "status-banner warn";
+  }
+
+  // GESTIÓN DEL BORRADOR DE REMESA (PASO 2 Y PASO 3)
+  const envioStatusBanner = document.getElementById("envioStatusBanner");
+
+  function mostrarAvisoEnvio(msg, tipo = "ok") {
+    envioStatusBanner.textContent = msg;
+    envioStatusBanner.className = `status-banner ${tipo}`;
+    envioStatusBanner.classList.remove("hidden");
+  }
+
+  function limpiarFormularioDestinatario() {
+    document.getElementById("destNombre").value = "";
+    document.getElementById("destDireccion").value = "";
+    document.getElementById("destCP").value = "";
+    document.getElementById("destPoblacion").value = "";
+    document.getElementById("destProvincia").value = "";
+    document.getElementById("destPais").value = "";
+    cpLocalitiesContainer.classList.add("hidden");
+    cpLocalitiesContainer.innerHTML = "";
+    cpHelperBanner.textContent = "Introduce el Código Postal para detectar automáticamente la población, la provincia y el país.";
+    cpHelperBanner.className = "status-banner";
+    editandoBorradorIdx = -1;
+    document.getElementById("btnAddDestinatario").textContent = "+ Añadir y pedir siguiente";
+    document.getElementById("destNombre").focus();
+  }
+
+  async function comprobarDuplicadosDestinatario(destinatario, cp, poblacion, excludingId = null) {
+    const normDest = normalizarTexto(destinatario);
+    const normCp = String(cp || "").trim();
+    const normPob = normalizarTexto(poblacion);
+    const coincidencias = [];
+
+    remesaBorrador.forEach((item, idx) => {
+      if (idx === editandoBorradorIdx) return;
+      if (normalizarTexto(item.destinatario) === normDest && String(item.cp || "").trim() === normCp) {
+        coincidencias.push(`En esta misma remesa (fila ${idx + 1}): ${item.destinatario} · ${item.direccion} (${item.cp} ${item.poblacion})`);
+      }
+    });
+
+    try {
+      const qPend = query(collection(db, "notificaciones"), where("estado", "==", "pendiente"));
+      const snap = await getDocs(qPend);
+      snap.forEach(d => {
+        if (excludingId && d.id === excludingId) return;
+        const data = d.data();
+        const mismoNombre = normalizarTexto(data.destinatario) === normDest;
+        const mismoLugar = (String(data.cp || "").trim() === normCp) || (normalizarTexto(data.poblacion) === normPob);
+        if (mismoNombre && mismoLugar) {
+          coincidencias.push(
+            `Pendiente en Registro (enviado por ${data.remitente || "otro usuario"} - ${data.servicio || ""}): ${data.destinatario} · ${data.direccion} (${data.cp} ${data.poblacion})`
+          );
+        }
+      });
+    } catch (_) {}
+
+    return coincidencias;
+  }
+
+  document.getElementById("btnAddDestinatario").addEventListener("click", async () => {
+    const destinatario = document.getElementById("destNombre").value.trim();
+    const direccion = document.getElementById("destDireccion").value.trim();
+    const cp = document.getElementById("destCP").value.trim();
+    const poblacion = document.getElementById("destPoblacion").value.trim();
+    const provincia = document.getElementById("destProvincia").value.trim();
+    const pais = document.getElementById("destPais").value.trim() || "España";
+
+    if (!destinatario || !direccion || !cp || !poblacion) {
+      mostrarAvisoEnvio("Completa al menos Nombre del destinatario, Dirección, Código Postal y Población.", "err");
+      return;
+    }
+
+    const coincidencias = await comprobarDuplicadosDestinatario(destinatario, cp, poblacion);
+    if (coincidencias.length > 0) {
+      const listaHtml = coincidencias.map(c => `• ${escapeHtml(c)}`).join("<br/>");
+      const seguir = await mostrarDialogo({
+        titulo: "Posible destinatario duplicado",
+        mensaje: "Ya existe un envío pendiente o preparado para este mismo destinatario y destino. ¿Deseas incluirlo igualmente?",
+        detalle: listaHtml,
+        tono: "warn",
+        textoAceptar: "Sí, incluir igualmente",
+        textoCancelar: "Cancelar"
+      });
+      if (!seguir) return;
+    }
+
+    const nuevoItem = { destinatario, direccion, cp, poblacion, provincia, pais };
+
+    if (editandoBorradorIdx >= 0) {
+      remesaBorrador[editandoBorradorIdx] = nuevoItem;
+      mostrarAvisoEnvio("Destinatario actualizado en la remesa.", "ok");
+    } else {
+      remesaBorrador.push(nuevoItem);
+      mostrarAvisoEnvio(`Destinatario añadido (${remesaBorrador.length} en la remesa). Puedes introducir el siguiente o finalizar.`, "ok");
+    }
+
+    renderBorradorRemesa();
+    limpiarFormularioDestinatario();
+  });
+
+  document.getElementById("btnVaciarBorrador").addEventListener("click", async () => {
+    if (remesaBorrador.length === 0) return;
+    const ok = await mostrarDialogo({
+      titulo: "Vaciar lista actual",
+      mensaje: "¿Seguro que deseas vaciar todos los destinatarios preparados en esta remesa?",
+      tono: "warn",
+      textoAceptar: "Vaciar lista",
+      textoCancelar: "Cancelar"
+    });
+    if (!ok) return;
+    remesaBorrador = [];
+    renderBorradorRemesa();
+    limpiarFormularioDestinatario();
+    envioStatusBanner.classList.add("hidden");
+  });
+
+  function renderBorradorRemesa() {
+    const tbody = document.getElementById("remesaTableBody");
+    document.getElementById("remesaCount").textContent = remesaBorrador.length;
+
+    if (remesaBorrador.length === 0) {
       tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">Aún no has añadido destinatarios a esta remesa.</td></tr>`;
       return;
     }
 
-    const conteoClaves = new Map();
-    borradorRemesa.forEach(it => {
-      const k = claveDuplicado(it.nombre, it.cp);
-      conteoClaves.set(k, (conteoClaves.get(k) || 0) + 1);
-    });
-
-    tbody.innerHTML = "";
-    borradorRemesa.forEach((item, idx) => {
-      const esDup = (conteoClaves.get(claveDuplicado(item.nombre, item.cp)) || 0) > 1;
-      const badgeDup = esDup ? ` <span class="pill-state pill-dup" title="Destinatario repetido en esta remesa">Repetido</span>` : "";
-
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><strong>${idx + 1}</strong></td>
-        <td><strong>${escapeHtml(item.nombre)}</strong>${badgeDup}</td>
+    tbody.innerHTML = remesaBorrador.map((item, idx) => `
+      <tr>
+        <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+        <td><strong>${escapeHtml(item.destinatario)}</strong></td>
         <td>${escapeHtml(item.direccion)}</td>
         <td>${escapeHtml(item.cp)}</td>
         <td>${escapeHtml(item.poblacion)}</td>
         <td>${escapeHtml(item.provincia)}</td>
         <td>${escapeHtml(item.pais)}</td>
         <td style="text-align:center; white-space:nowrap;">
-          <button type="button" class="btn btn-outline btn-sm" data-edit-idx="${idx}">Editar</button>
-          <button type="button" class="btn btn-danger btn-sm" data-del-idx="${idx}">Quitar</button>
+          <button type="button" class="btn btn-outline btn-xs btn-edit-borrador" data-idx="${idx}">Editar</button>
+          <button type="button" class="btn btn-danger btn-xs btn-del-borrador" data-idx="${idx}">Quitar</button>
         </td>
-      `;
-      tbody.appendChild(tr);
-    });
+      </tr>
+    `).join("");
 
-    tbody.querySelectorAll("button[data-edit-idx]").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const i = Number(btn.getAttribute("data-edit-idx"));
-        const actual = borradorRemesa[i];
-        if (!actual) return;
-        const actualizado = await solicitarEdicionDestinatarioModal(actual, `Editar destinatario #${i + 1}`);
-        if (actualizado) {
-          borradorRemesa[i] = actualizado;
-          renderBorradorTable();
-        }
+    tbody.querySelectorAll(".btn-edit-borrador").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.getAttribute("data-idx"), 10);
+        const it = remesaBorrador[idx];
+        if (!it) return;
+        document.getElementById("destNombre").value = it.destinatario;
+        document.getElementById("destDireccion").value = it.direccion;
+        document.getElementById("destCP").value = it.cp;
+        document.getElementById("destPoblacion").value = it.poblacion;
+        document.getElementById("destProvincia").value = it.provincia;
+        document.getElementById("destPais").value = it.pais;
+        editandoBorradorIdx = idx;
+        document.getElementById("btnAddDestinatario").textContent = "Guardar cambios en fila #" + (idx + 1);
+        document.getElementById("destNombre").focus();
       });
     });
 
-    tbody.querySelectorAll("button[data-del-idx]").forEach(btn => {
+    tbody.querySelectorAll(".btn-del-borrador").forEach(btn => {
       btn.addEventListener("click", () => {
-        const i = Number(btn.getAttribute("data-del-idx"));
-        borradorRemesa.splice(i, 1);
-        renderBorradorTable();
+        const idx = parseInt(btn.getAttribute("data-idx"), 10);
+        remesaBorrador.splice(idx, 1);
+        if (editandoBorradorIdx === idx) limpiarFormularioDestinatario();
+        renderBorradorRemesa();
       });
     });
   }
 
-  document.getElementById("btnAddDestinatario").addEventListener("click", async () => {
-    const nombre = document.getElementById("destNombre").value.trim();
-    const direccion = document.getElementById("destDireccion").value.trim();
-    const cp = destCP.value.trim();
-    const poblacion = destPoblacion.value.trim();
-    const provincia = destProvincia.value.trim();
-    const pais = destPais.value.trim() || "España";
-
-    if (!nombre || !direccion || !cp || !poblacion || !provincia || !pais) {
-      await mostrarAvisoPersonalizado(
-        "Por favor, rellena todos los campos del destinatario antes de añadirlo a la remesa.",
-        "Faltan datos del destinatario",
-        "Campos obligatorios: Nombre, Dirección, Código Postal, Población, Provincia y País.",
-        "warn"
-      );
-      return;
-    }
-
-    const claveNueva = claveDuplicado(nombre, cp);
-    const dupEnBorrador = borradorRemesa.find(it => claveDuplicado(it.nombre, it.cp) === claveNueva);
-    const dupEnHistorial = misEnviosCache.find(it => claveDuplicado(it.destinatario, it.cp) === claveNueva);
-
-    if (dupEnBorrador || dupEnHistorial) {
-      const origenTexto = dupEnBorrador
-        ? `Ya está en la remesa actual: ${dupEnBorrador.nombre} (${dupEnBorrador.direccion}, CP ${dupEnBorrador.cp}).`
-        : `Ya existe en tus envíos anteriores (${dupEnHistorial.fechaTexto || "sin fecha"}): ${dupEnHistorial.destinatario} (${dupEnHistorial.direccion}, CP ${dupEnHistorial.cp}).`;
-
-      const mantenerAmbos = await solicitarConfirmacionPersonalizada({
-        titulo: "Posible notificación duplicada",
-        badge: "Aviso de duplicado",
-        mensaje: "Este destinatario con el mismo código postal ya figura en tus registros. Si son dos notificaciones distintas para la misma persona, puedes añadir ambos.",
-        detalle: origenTexto,
-        tono: "warn",
-        textoAceptar: "Mantener y añadir ambos",
-        textoCancelar: "No añadir (descartar)"
-      });
-
-      if (!mantenerAmbos) return;
-    }
-
-    borradorRemesa.push({ nombre, direccion, cp, poblacion, provincia, pais });
-    renderBorradorTable();
-
-    document.getElementById("destNombre").value = "";
-    document.getElementById("destDireccion").value = "";
-    destCP.value = "";
-    destPoblacion.value = "";
-    destProvincia.value = "";
-    destPais.value = "";
-    cpLocalitiesContainer.classList.add("hidden");
-    cpHelperBanner.className = "status-banner";
-    cpHelperBanner.textContent = "Destinatario añadido. Introduce el siguiente destinatario o pulsa Finalizar remesa.";
-    document.getElementById("destNombre").focus();
-  });
-
-  document.getElementById("btnVaciarBorrador").addEventListener("click", async () => {
-    if (borradorRemesa.length === 0) return;
-    const confirmado = await solicitarConfirmacionPersonalizada({
-      titulo: "Vaciar remesa actual",
-      badge: "Borrador",
-      mensaje: `¿Seguro que quieres quitar los ${borradorRemesa.length} destinatario(s) de la remesa actual?`,
-      detalle: "Aún no se han guardado en el registro, por lo que podrás volver a introducirlos cuando quieras.",
-      tono: "warn",
-      textoAceptar: "Vaciar lista",
-      textoCancelar: "Mantener"
-    });
-    if (confirmado) {
-      borradorRemesa = [];
-      renderBorradorTable();
-    }
-  });
-
+  // FINALIZAR REMESA Y ENVIAR AL REGISTRO
   document.getElementById("btnFinalizarEnviar").addEventListener("click", async () => {
-    const servicio = solServicio.value;
-    const seccion = solSeccion.value;
+    if (!currentUser) return;
+    const servicio = solServicioEl.value.trim();
+    const seccion = solSeccionEl.value.trim();
     const remitente = document.getElementById("solNombre").value.trim();
-    const banner = document.getElementById("envioStatusBanner");
 
     if (!servicio || !seccion || !remitente) {
-      await mostrarAvisoPersonalizado(
-        "Revisa que Servicio, Sección y Nombre de quien lo manda estén rellenos en el paso 1.",
-        "Datos del remitente incompletos",
-        "Estos datos identifican qué departamento y usuario envían la remesa.",
-        "warn"
-      );
+      mostrarAvisoEnvio("Completa los datos del remitente (Servicio, Sección y Nombre) en el Paso 1.", "err");
       return;
     }
 
-    if (borradorRemesa.length === 0) {
-      await mostrarAvisoPersonalizado(
-        "Añade al menos un destinatario en el paso 2 antes de finalizar y guardar la remesa.",
-        "Remesa vacía",
-        "Pulsa '+ Añadir y pedir siguiente' tras completar los datos de cada destinatario.",
-        "warn"
-      );
+    if (remesaBorrador.length === 0) {
+      mostrarAvisoEnvio("Debes añadir al menos un destinatario antes de enviar la remesa.", "err");
       return;
     }
 
-    const vistos = new Set();
-    const duplicadosInternos = [];
-    borradorRemesa.forEach(item => {
-      const k = claveDuplicado(item.nombre, item.cp);
-      if (vistos.has(k)) {
-        duplicadosInternos.push(`${item.nombre} (CP ${item.cp})`);
-      }
-      vistos.add(k);
+    const confirmar = await mostrarDialogo({
+      titulo: "Confirmar envío de remesa",
+      mensaje: `Se van a enviar ${remesaBorrador.length} notificación(es) al Registro General para su tramitación.`,
+      detalle: `<strong>Remitente:</strong> ${escapeHtml(remitente)}<br/><strong>Destino:</strong> ${escapeHtml(servicio)} · ${escapeHtml(seccion)}`,
+      tono: "accent",
+      textoAceptar: "Enviar al Registro",
+      textoCancelar: "Revisar"
     });
+    if (!confirmar) return;
 
-    if (duplicadosInternos.length > 0) {
-      const enviarConDup = await solicitarConfirmacionPersonalizada({
-        titulo: "Destinatarios repetidos en la remesa",
-        badge: "Revisión final",
-        mensaje: "Hay destinatarios repetidos dentro de esta misma remesa. ¿Quieres enviar todos o volver a la lista para quitar uno?",
-        detalle: `Repetidos: ${[...new Set(duplicadosInternos)].join(", ")}`,
-        tono: "warn",
-        textoAceptar: "Enviar todos igualmente",
-        textoCancelar: "Volver y quitar uno"
-      });
-      if (!enviarConDup) return;
-    }
-
-    banner.className = "status-banner";
-    banner.textContent = "Guardando notificaciones en el Registro...";
-    banner.classList.remove("hidden");
-
-    const fechaHoy = obtenerFechaHoyDDMMAAAA();
+    const btn = document.getElementById("btnFinalizarEnviar");
+    btn.disabled = true;
 
     try {
-      for (const dest of borradorRemesa) {
-        await addDoc(collection(db, "notificaciones"), {
-          uid: currentUser.uid,
-          emailUsuario: currentUser.email,
+      const batch = writeBatch(db);
+      const fechaEmision = fechaHoyDDMMAAAA();
+
+      remesaBorrador.forEach((item, index) => {
+        const ref = doc(collection(db, "notificaciones"));
+        batch.set(ref, {
+          uidUsuario: currentUser.uid,
+          emailUsuario: currentUser.email.toLowerCase(),
           servicio,
           seccion,
           remitente,
-          destinatario: dest.nombre,
-          direccion: dest.direccion,
-          cp: dest.cp,
-          poblacion: dest.poblacion,
-          provincia: dest.provincia,
-          pais: dest.pais,
+          destinatario: item.destinatario,
+          direccion: item.direccion,
+          cp: item.cp,
+          poblacion: item.poblacion,
+          provincia: item.provincia,
+          pais: item.pais || "España",
+          ordenEnRemesa: index + 1,
+          fechaEmision,
           estado: "pendiente",
           notifical: "",
           codigoManual: false,
-          fechaEmision: "",
           solicitudBorrado: false,
-          fechaTexto: fechaHoy,
           creadoEn: serverTimestamp()
         });
-      }
+      });
 
-      const enviadosCount = borradorRemesa.length;
-      borradorRemesa = [];
-      renderBorradorTable();
+      await batch.commit();
 
-      banner.className = "status-banner ok";
-      banner.textContent = `Remesa de ${enviadosCount} notificación(es) registrada correctamente y disponible en el panel de Registro.`;
+      const totalEnviados = remesaBorrador.length;
+      remesaBorrador = [];
+      renderBorradorRemesa();
+      limpiarFormularioDestinatario();
+      mostrarAvisoEnvio(`Remesa enviada correctamente (${totalEnviados} notificación/es registradas para hoy ${fechaEmision}).`, "ok");
       cargarMisEnvios();
+      if (isAdmin) cargarAdminListado();
     } catch (err) {
-      banner.className = "status-banner err";
-      banner.textContent = "Error al guardar la remesa: " + err.message;
+      mostrarAvisoEnvio("Error al enviar la remesa: " + err.message, "err");
+    } finally {
+      btn.disabled = false;
     }
   });
 
-  function normalizarCodigoNA(rawCode) {
-    const limpio = String(rawCode || "").trim().toUpperCase();
-    if (!limpio) return "";
-    const soloDigitos = limpio.replace(/^NA\s*/i, "").replace(/\D/g, "");
-    if (!soloDigitos) return limpio;
-    return `NA${soloDigitos.padStart(11, "0")}`;
-  }
-
-  function formatearCodigoNAVisual(rawCode) {
-    const limpio = String(rawCode || "").trim().toUpperCase();
-    if (!limpio) return "—";
-    const soloDigitos = limpio.replace(/^NA\s*/i, "").replace(/\D/g, "");
-    if (!soloDigitos) return limpio;
-    return `NA ${soloDigitos.padStart(11, "0")}`;
-  }
-
-  // ==========================================
-  // MIS REMESAS ENVIADAS
-  // ==========================================
+  // MIS REMESAS ENVIADAS (AGRUPADAS POR FECHA DE EMISIÓN + BUSCADOR POR DESTINATARIO)
+  let misEnviosCache = [];
+  let fechaAbiertaUsuario = null;
 
   async function cargarMisEnvios() {
     if (!currentUser) return;
     const contenedor = document.getElementById("misEnviosContenedor");
+    const msgEl = document.getElementById("misEnviosMsg");
+    msgEl.classList.add("hidden");
+    contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">Cargando...</div>`;
+
     try {
-      const q = query(collection(db, "notificaciones"), where("uid", "==", currentUser.uid));
+      const q = query(
+        collection(db, "notificaciones"),
+        where("uidUsuario", "==", currentUser.uid),
+        orderBy("creadoEn", "desc")
+      );
       const snap = await getDocs(q);
-      const docs = [];
-      snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
-      misEnviosCache = docs;
+
+      if (snap.empty) {
+        misEnviosCache = [];
+        document.getElementById("misEnviosSearchInfo").textContent = "";
+        contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">Todavía no has registrado ninguna remesa.</div>`;
+        return;
+      }
+
+      misEnviosCache = snap.docs.map(d => {
+        const data = d.data();
+        return {
+          id: d.id,
+          ...data,
+          fechaGrupo: data.fechaEmision || formatearFechaTimestamp(data.creadoEn)
+        };
+      });
+
       renderMisEnviosAgrupados();
     } catch (err) {
-      contenedor.innerHTML = `<div style="color:var(--danger); padding:12px;">Error cargando remesas: ${escapeHtml(err.message)}</div>`;
+      contenedor.innerHTML = `<div style="text-align:center; color:#b91c1c; padding:16px;">Error al cargar remesas: ${escapeHtml(err.message)}</div>`;
     }
   }
 
@@ -2453,649 +2238,763 @@
     const msgEl = document.getElementById("misEnviosMsg");
     const searchInput = document.getElementById("misEnviosSearchDest");
     const searchInfo = document.getElementById("misEnviosSearchInfo");
-    const filtroDest = normalizarTexto(searchInput ? searchInput.value : "");
 
     if (misEnviosCache.length === 0) {
       searchInfo.textContent = "";
-      contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">No tienes notificaciones registradas todavía.</div>`;
+      contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">Todavía no has registrado ninguna remesa.</div>`;
       return;
     }
 
-    const docsFiltrados = filtroDest
-      ? misEnviosCache.filter(item => normalizarTexto(item.destinatario).includes(filtroDest))
-      : [...misEnviosCache];
+    const filtroTexto = normalizarTexto(searchInput ? searchInput.value : "");
+    const registrosFiltrados = filtroTexto
+      ? misEnviosCache.filter(r => normalizarTexto(r.destinatario).includes(filtroTexto))
+      : misEnviosCache;
 
-    if (filtroDest) {
-      searchInfo.textContent = `${docsFiltrados.length} coincidencia(s) en tus envíos`;
+    if (filtroTexto) {
+      searchInfo.textContent = `${registrosFiltrados.length} coincidencia(s) encontrada(s)`;
     } else {
-      searchInfo.textContent = `Total: ${misEnviosCache.length} notificación(es) tuyas`;
+      searchInfo.textContent = "";
     }
 
-    if (docsFiltrados.length === 0) {
-      contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">No se encontraron notificaciones tuyas para ese destinatario.</div>`;
+    if (registrosFiltrados.length === 0) {
+      contenedor.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">No se ha encontrado ningún destinatario que coincida con "${escapeHtml(searchInput.value.trim())}".</div>`;
       return;
     }
 
     const gruposMap = new Map();
-    docsFiltrados.forEach(item => {
-      const claveFecha = (item.fechaEmision || "").trim() || "Pendiente de emisión";
-      if (!gruposMap.has(claveFecha)) {
-        gruposMap.set(claveFecha, {
-          fechaEmision: claveFecha,
-          esPendiente: claveFecha === "Pendiente de emisión",
-          items: []
-        });
+    registrosFiltrados.forEach(reg => {
+      const f = reg.fechaGrupo;
+      if (!gruposMap.has(f)) gruposMap.set(f, []);
+      gruposMap.get(f).push(reg);
+    });
+
+    const fechasOrdenadas = [...gruposMap.keys()].sort((a, b) => fechaClaveOrden(b).localeCompare(fechaClaveOrden(a)));
+
+    if (!filtroTexto) {
+      if (!fechaAbiertaUsuario || !gruposMap.has(fechaAbiertaUsuario)) {
+        fechaAbiertaUsuario = fechasOrdenadas[0];
       }
-      gruposMap.get(claveFecha).items.push(item);
-    });
-
-    const grupos = Array.from(gruposMap.values()).sort((a, b) => {
-      if (a.esPendiente && !b.esPendiente) return -1;
-      if (!a.esPendiente && b.esPendiente) return 1;
-      return fechaAOrdenNumerico(b.fechaEmision) - fechaAOrdenNumerico(a.fechaEmision);
-    });
-
-    if (!fechaAbiertaMisEnvios && grupos.length > 0) {
-      fechaAbiertaMisEnvios = grupos[0].fechaEmision;
     }
 
-    contenedor.innerHTML = "";
-    grupos.forEach((grupo, gIdx) => {
-      grupo.items.sort((a, b) => (a.creadoEn?.seconds || 0) - (b.creadoEn?.seconds || 0));
-      const estaAbierto = Boolean(filtroDest) || fechaAbiertaMisEnvios === grupo.fechaEmision;
+    contenedor.innerHTML = fechasOrdenadas.map(fecha => {
+      const lista = gruposMap.get(fecha);
+      const pendientes = lista.filter(x => x.estado === "pendiente").length;
+      const tramitados = lista.length - pendientes;
+      const abierta = filtroTexto ? true : (fecha === fechaAbiertaUsuario);
 
-      const itemBox = document.createElement("div");
-      itemBox.className = `emision-item${estaAbierto ? " open" : ""}`;
+      const filasHtml = lista.map((r, idx) => {
+        const esPendiente = r.estado === "pendiente";
+        const pillEstado = esPendiente
+          ? `<span class="pill-state pill-pendiente">Pendiente</span>`
+          : `<span class="pill-state pill-tramitado">Tramitado</span>`;
 
-      const tramitadosCount = grupo.items.filter(x => x.estado === "tramitado" || x.notifical).length;
-      const resumenEstado = grupo.esPendiente
-        ? "Aún no consolidada ni emitida"
-        : `${tramitadosCount} con código NA asignado`;
-
-      const trigger = document.createElement("button");
-      trigger.type = "button";
-      trigger.className = "emision-trigger";
-      trigger.setAttribute("aria-expanded", estaAbierto ? "true" : "false");
-      trigger.innerHTML = `
-        <div class="emision-fecha-grupo">
-          <span class="emision-fecha-badge">${escapeHtml(grupo.fechaEmision)}</span>
-          <span class="emision-meta">${grupo.items.length} notificación(es) · ${escapeHtml(resumenEstado)}</span>
-        </div>
-        <span class="emision-chevron">${estaAbierto ? "Ocultar notificaciones ▲" : "Ver notificaciones ▼"}</span>
-      `;
-
-      const panel = document.createElement("div");
-      panel.className = `emision-panel${estaAbierto ? "" : " hidden"}`;
-
-      let filasHtml = "";
-      grupo.items.forEach((item, idx) => {
-        const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
-        const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} (${item.pais})`;
-        const esTramitado = item.estado === "tramitado";
-        const estadoBadge = esTramitado
-          ? `<span class="pill-state pill-tramitado">Tramitado</span>`
-          : `<span class="pill-state pill-pendiente">Pendiente</span>`;
-
-        const codCompleto = normalizarCodigoNA(item.notifical);
-        const codVisual = formatearCodigoNAVisual(item.notifical);
-        const svgId = `mis-bar-${gIdx}-${idx}`;
-
-        const celdaCodigoHtml = codCompleto
-          ? `<svg id="${svgId}"></svg><div class="barcode-label">${escapeHtml(codVisual)}</div>
-             <div><button type="button" class="btn btn-correos btn-xs" data-correos-code="${escapeHtml(codCompleto)}">Consultar en Correos</button></div>`
-          : `<span style="color:var(--muted); font-size:0.8rem;">Pendiente de asignar</span>`;
-
-        const btnEditarHtml = !esTramitado
-          ? `<button type="button" class="btn btn-outline btn-sm" data-user-edit-id="${item.id}">Editar</button> `
+        const pillBorrado = r.solicitudBorrado
+          ? ` <span class="pill-state pill-solicitud-borrado">Borrado solicitado</span>`
           : "";
 
-        const accionBorradoHtml = item.solicitudBorrado
-          ? `<span class="pill-state pill-solicitud-borrado">Borrado pedido</span>`
-          : `<button type="button" class="btn btn-outline btn-sm" data-solicitar-id="${item.id}" data-solicitar-dest="${escapeHtml(item.destinatario || "")}">Solicitar borrado</button>`;
+        let accionesHtml = "";
+        if (esPendiente) {
+          accionesHtml = `
+            <button type="button" class="btn btn-outline btn-xs btn-usr-edit" data-id="${r.id}">Editar</button>
+            <button type="button" class="btn btn-danger btn-xs btn-usr-del" data-id="${r.id}">Borrar</button>
+          `;
+        } else if (!r.solicitudBorrado) {
+          accionesHtml = `
+            <button type="button" class="btn btn-warn btn-xs btn-usr-req-del" data-id="${r.id}">Solicitar borrado</button>
+          `;
+        } else {
+          accionesHtml = `<span style="font-size:0.75rem; color:#991b1b;">Pendiente de revisión Admin</span>`;
+        }
 
-        filasHtml += `
+        const codVisual = formatearCodigoNAVisual(r.notifical);
+
+        return `
           <tr>
             <td style="text-align:center; font-weight:700;">${idx + 1}</td>
-            <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
-            <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
-            <td>${escapeHtml(item.direccion || "")}</td>
-            <td>${escapeHtml(item.cp || "")}</td>
-            <td>${escapeHtml(item.poblacion || "")}</td>
-            <td>${escapeHtml(provPais)}</td>
-            <td>${estadoBadge}</td>
-            <td class="barcode-cell">${celdaCodigoHtml}</td>
-            <td style="text-align:center; white-space:nowrap;">${btnEditarHtml}${accionBorradoHtml}</td>
+            <td>${escapeHtml(r.servicio || "")}<br/><small style="color:#64748b;">${escapeHtml(r.seccion || "")}</small></td>
+            <td><strong>${escapeHtml(r.destinatario || "")}</strong></td>
+            <td>${escapeHtml(r.direccion || "")}</td>
+            <td>${escapeHtml(r.cp || "")}</td>
+            <td>${escapeHtml(r.poblacion || "")} (${escapeHtml(r.provincia || "")})</td>
+            <td>${pillEstado}${pillBorrado}</td>
+            <td style="font-family:monospace; font-weight:700;">${codVisual ? escapeHtml(codVisual) : "—"}</td>
+            <td style="text-align:center; white-space:nowrap;">${accionesHtml}</td>
           </tr>
         `;
-      });
+      }).join("");
 
-      panel.innerHTML = `
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:46px;">Nº</th>
-                <th>Servicio / Sección</th>
-                <th>Destinatario</th>
-                <th>Dirección</th>
-                <th>CP</th>
-                <th>Población</th>
-                <th>Provincia / País</th>
-                <th>Estado</th>
-                <th style="width:225px; text-align:center;">Código NA y Seguimiento</th>
-                <th style="width:185px; text-align:center;">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>${filasHtml}</tbody>
-          </table>
+      return `
+        <div class="emision-item ${abierta ? "open" : ""}" data-fecha="${escapeHtml(fecha)}">
+          <button type="button" class="emision-trigger" data-fecha="${escapeHtml(fecha)}">
+            <span class="emision-fecha-grupo">
+              <span class="emision-fecha-badge">${escapeHtml(fecha)}</span>
+              <span class="emision-meta">${lista.length} notificación(es) · ${tramitados} tramitada(s), ${pendientes} pendiente(s)</span>
+            </span>
+            <span class="emision-chevron">${abierta ? "▲ Ocultar detalle" : "▼ Ver notificaciones"}</span>
+          </button>
+          <div class="emision-panel ${abierta ? "" : "hidden"}">
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:42px;">Nº</th>
+                    <th>Servicio / Sección</th>
+                    <th>Destinatario</th>
+                    <th>Dirección</th>
+                    <th style="width:72px;">CP</th>
+                    <th>Población</th>
+                    <th>Estado</th>
+                    <th>Código NA</th>
+                    <th style="width:160px; text-align:center;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>${filasHtml}</tbody>
+              </table>
+            </div>
+          </div>
         </div>
       `;
+    }).join("");
 
-      panel.querySelectorAll("button[data-correos-code]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          consultarCodigoEnCorreos(btn.getAttribute("data-correos-code"));
-        });
-      });
-
-      panel.querySelectorAll("button[data-user-edit-id]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const docId = btn.getAttribute("data-user-edit-id");
-          const reg = misEnviosCache.find(x => x.id === docId);
-          if (!reg) return;
-          const actualizado = await solicitarEdicionDestinatarioModal(reg, "Editar notificación pendiente");
-          if (!actualizado) return;
-          try {
-            await updateDoc(doc(db, "notificaciones", docId), {
-              destinatario: actualizado.nombre,
-              direccion: actualizado.direccion,
-              cp: actualizado.cp,
-              poblacion: actualizado.poblacion,
-              provincia: actualizado.provincia,
-              pais: actualizado.pais
-            });
-            msgEl.className = "status-banner ok";
-            msgEl.textContent = "Notificación actualizada correctamente.";
-            msgEl.classList.remove("hidden");
-            await cargarMisEnvios();
-          } catch (err) {
-            msgEl.className = "status-banner err";
-            msgEl.textContent = "Error al guardar los cambios: " + err.message;
-            msgEl.classList.remove("hidden");
-          }
-        });
-      });
-
-      panel.querySelectorAll("button[data-solicitar-id]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const docId = btn.getAttribute("data-solicitar-id");
-          const destNombre = btn.getAttribute("data-solicitar-dest");
-          const confirmado = await solicitarConfirmacionPersonalizada({
-            titulo: "Solicitar borrado al administrador",
-            badge: "Petición",
-            mensaje: "¿Quieres pedir al administrador que borre esta notificación ya guardada?",
-            detalle: destNombre ? `Destinatario: ${destNombre}` : "",
-            tono: "warn",
-            textoAceptar: "Enviar solicitud",
-            textoCancelar: "Cancelar"
-          });
-          if (!confirmado) return;
-          try {
-            await updateDoc(doc(db, "notificaciones", docId), {
-              solicitudBorrado: true
-            });
-            msgEl.className = "status-banner ok";
-            msgEl.textContent = "Solicitud de borrado enviada al administrador.";
-            msgEl.classList.remove("hidden");
-            await cargarMisEnvios();
-          } catch (err) {
-            msgEl.className = "status-banner err";
-            msgEl.textContent = "No se pudo enviar la solicitud: " + err.message;
-            msgEl.classList.remove("hidden");
-          }
-        });
-      });
-
-      function renderizarBarrasDelPanel() {
-        grupo.items.forEach((item, idx) => {
-          const codCompleto = normalizarCodigoNA(item.notifical);
-          const svgEl = panel.querySelector(`#mis-bar-${gIdx}-${idx}`);
-          if (codCompleto && svgEl && !svgEl.getAttribute("data-rendered")) {
-            try {
-              JsBarcode(svgEl, codCompleto, {
-                format: "CODE128",
-                width: 1.45,
-                height: 34,
-                displayValue: false,
-                margin: 2
-              });
-              svgEl.setAttribute("data-rendered", "1");
-            } catch (_) {}
-          }
-        });
-      }
-
-      trigger.addEventListener("click", () => {
-        const seraAbierto = panel.classList.contains("hidden");
-        fechaAbiertaMisEnvios = seraAbierto ? grupo.fechaEmision : null;
-
-        contenedor.querySelectorAll(".emision-item").forEach(el => el.classList.remove("open"));
-        contenedor.querySelectorAll(".emision-panel").forEach(p => p.classList.add("hidden"));
-        contenedor.querySelectorAll(".emision-chevron").forEach(ch => { ch.textContent = "Ver notificaciones ▼"; });
-        contenedor.querySelectorAll(".emision-trigger").forEach(trBtn => trBtn.setAttribute("aria-expanded", "false"));
-
-        if (seraAbierto) {
-          itemBox.classList.add("open");
-          panel.classList.remove("hidden");
-          trigger.querySelector(".emision-chevron").textContent = "Ocultar notificaciones ▲";
-          trigger.setAttribute("aria-expanded", "true");
-          renderizarBarrasDelPanel();
+    contenedor.querySelectorAll(".emision-trigger").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const fecha = btn.getAttribute("data-fecha");
+        if (filtroTexto) {
+          const panel = btn.nextElementSibling;
+          const item = btn.parentElement;
+          const isOpen = item.classList.toggle("open");
+          panel.classList.toggle("hidden", !isOpen);
+          btn.querySelector(".emision-chevron").textContent = isOpen ? "▲ Ocultar detalle" : "▼ Ver notificaciones";
+          return;
         }
+        fechaAbiertaUsuario = (fechaAbiertaUsuario === fecha) ? null : fecha;
+        renderMisEnviosAgrupados();
       });
+    });
 
-      itemBox.appendChild(trigger);
-      itemBox.appendChild(panel);
-      contenedor.appendChild(itemBox);
+    contenedor.querySelectorAll(".btn-usr-edit").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-id");
+        const reg = misEnviosCache.find(x => x.id === id);
+        if (!reg) return;
+        const nuevos = await pedirEdicionNotificacionModal(reg);
+        if (!nuevos) return;
+        await updateDoc(doc(db, "notificaciones", id), nuevos);
+        msgEl.textContent = "Notificación pendiente actualizada.";
+        msgEl.className = "status-banner ok";
+        msgEl.classList.remove("hidden");
+        cargarMisEnvios();
+      });
+    });
 
-      if (estaAbierto) {
-        renderizarBarrasDelPanel();
-      }
+    contenedor.querySelectorAll(".btn-usr-del").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-id");
+        const reg = misEnviosCache.find(x => x.id === id);
+        if (!reg) return;
+        const ok = await mostrarDialogo({
+          titulo: "Eliminar notificación pendiente",
+          mensaje: `¿Seguro que deseas borrar la notificación de "${reg.destinatario}"?`,
+          tono: "danger",
+          textoAceptar: "Eliminar",
+          textoCancelar: "Cancelar"
+        });
+        if (!ok) return;
+        await deleteDoc(doc(db, "notificaciones", id));
+        msgEl.textContent = "Notificación pendiente eliminada.";
+        msgEl.className = "status-banner ok";
+        msgEl.classList.remove("hidden");
+        cargarMisEnvios();
+      });
+    });
+
+    contenedor.querySelectorAll(".btn-usr-req-del").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-id");
+        const reg = misEnviosCache.find(x => x.id === id);
+        if (!reg) return;
+        const ok = await mostrarDialogo({
+          titulo: "Solicitar borrado al Administrador",
+          mensaje: "Esta notificación ya está tramitada y no puede borrarse directamente. ¿Deseas enviar una solicitud de borrado al Administrador?",
+          detalle: `<strong>Destinatario:</strong> ${escapeHtml(reg.destinatario || "")}<br/><strong>Código NA:</strong> ${escapeHtml(formatearCodigoNAVisual(reg.notifical) || "Sin código")}`,
+          tono: "warn",
+          textoAceptar: "Enviar solicitud",
+          textoCancelar: "Cancelar"
+        });
+        if (!ok) return;
+        await updateDoc(doc(db, "notificaciones", id), {
+          solicitudBorrado: true,
+          fechaSolicitudBorrado: serverTimestamp()
+        });
+        msgEl.textContent = "Solicitud de borrado enviada al Administrador.";
+        msgEl.className = "status-banner warn";
+        msgEl.classList.remove("hidden");
+        cargarMisEnvios();
+      });
     });
   }
 
-  document.getElementById("btnRefrescarMisEnvios").addEventListener("click", cargarMisEnvios);
-  document.getElementById("misEnviosSearchDest").addEventListener("input", renderMisEnviosAgrupados);
+  document.getElementById("misEnviosSearchDest").addEventListener("input", () => {
+    renderMisEnviosAgrupados();
+  });
+
   document.getElementById("btnLimpiarBusquedaMisEnvios").addEventListener("click", () => {
     document.getElementById("misEnviosSearchDest").value = "";
     renderMisEnviosAgrupados();
   });
 
-  // ==========================================
-  // FUNCIONES DE ADMINISTRADOR
-  // ==========================================
+  document.getElementById("btnRefrescarMisEnvios").addEventListener("click", cargarMisEnvios);
 
-  function actualizarContadorSolicitudesTab(cantidad) {
-    const badge = document.getElementById("badgeSolicitudesTab");
-    if (!badge) return;
-    if (cantidad > 0) {
-      badge.textContent = String(cantidad);
-      badge.classList.remove("hidden");
-    } else {
-      badge.textContent = "0";
-      badge.classList.add("hidden");
-    }
-  }
+  // CONSOLIDACIÓN Y CÓDIGOS NA (ADMINISTRADOR)
+  const adminListadoBody = document.getElementById("adminListadoBody");
+  const adminMsg = document.getElementById("adminMsg");
 
-  function sugerirSiguienteCorrelativoNA(todosLosDocs) {
-    const startInput = document.getElementById("adminStartNum");
-    if (!startInput) return;
-
-    let maxNum = null;
-    todosLosDocs.forEach(item => {
-      const cod = normalizarCodigoNA(item.notifical);
-      const match = /^NA(\d{11})$/.exec(cod);
-      if (match) {
-        const val = BigInt(match[1]);
-        if (maxNum === null || val > maxNum) {
-          maxNum = val;
-        }
-      }
-    });
-
-    if (maxNum !== null) {
-      startInput.value = (maxNum + 1n).toString();
-    }
-  }
-
-  async function cambiarCodigoNAManualRegistro(item, origen = "consolidacion") {
-    if (!isAdmin || !item) return;
-    const codigoActualRaw = item._codigoAsignado || item.notifical || "";
-    const resultado = await solicitarCodigoNAManualModal(item, codigoActualRaw);
-    if (!resultado) return;
-
-    const nuevoCodigo = resultado.codigoNormalizado;
-    const nuevoVisual = resultado.codigoVisual;
-    const adminMsg = document.getElementById("adminMsg");
-
+  async function actualizarNumeroInicialSugerido() {
+    if (!isAdmin) return;
     try {
-      const yaTramitado = item.estado === "tramitado";
-      const fechaAsignada = yaTramitado
-        ? (item.fechaEmision || obtenerFechaHoyDDMMAAAA())
-        : (nuevoCodigo ? (item.fechaEmision || obtenerFechaHoyDDMMAAAA()) : "");
-
-      await updateDoc(doc(db, "notificaciones", item.id), {
-        notifical: nuevoCodigo,
-        codigoManual: Boolean(nuevoCodigo),
-        fechaEmision: fechaAsignada
+      let maxNum = 0;
+      const snapNotif = await getDocs(collection(db, "notificaciones"));
+      snapNotif.forEach(d => {
+        const n = extraerNumeroDeCodigoNA(d.data().notifical);
+        if (n !== null && n > maxNum) maxNum = n;
       });
 
-      item.notifical = nuevoCodigo;
-      item._codigoAsignado = nuevoCodigo;
-      item._codigoManual = Boolean(nuevoCodigo);
-      item._codigoVisual = nuevoVisual;
-      if (fechaAsignada) item.fechaEmision = fechaAsignada;
+      const snapEmis = await getDocs(collection(db, "emisiones_diarias"));
+      snapEmis.forEach(d => {
+        const nFin = extraerNumeroDeCodigoNA(d.data().codigoFinal);
+        if (nFin !== null && nFin > maxNum) maxNum = nFin;
+      });
 
-      const cacheItem = todosLosEnviosAdminCache.find(x => x.id === item.id);
-      if (cacheItem) {
-        cacheItem.notifical = nuevoCodigo;
-        cacheItem.codigoManual = Boolean(nuevoCodigo);
-        if (fechaAsignada) cacheItem.fechaEmision = fechaAsignada;
+      if (maxNum > 0) {
+        document.getElementById("adminStartNum").value = String(maxNum + 1);
       }
-
-      if (adminMsg) {
-        adminMsg.className = "status-banner ok";
-        adminMsg.textContent = nuevoCodigo
-          ? `Código ${nuevoVisual} asignado manualmente a ${item.destinatario || "el envío"}.`
-          : `Código NA eliminado para ${item.destinatario || "el envío"}.`;
-        adminMsg.classList.remove("hidden");
-      }
-
-      if (origen === "detalle" && detalleEmisionActual) {
-        mostrarDetalleEmision(detalleEmisionActual.emision, detalleEmisionActual.regs);
-      } else {
-        renderListadoAdmin();
-      }
-    } catch (err) {
-      await mostrarAvisoPersonalizado(
-        "No se pudo guardar el código NA manual: " + err.message,
-        "Error al guardar código NA",
-        "",
-        "danger"
-      );
-    }
+    } catch (_) {}
   }
 
-  async function borrarNotificacionDefinitiva(docId, descripcion) {
-    if (!isAdmin || !docId) return;
-    const confirmado = await solicitarConfirmacionPersonalizada({
-      titulo: "Borrar notificación definitivamente",
-      badge: "Acción irreversible",
-      mensaje: "¿Seguro que quieres eliminar esta notificación del registro?",
-      detalle: descripcion ? `Destinatario: ${descripcion}` : "Se eliminará tanto de tu listado como del historial del usuario.",
-      tono: "danger",
-      textoAceptar: "Sí, borrar definitivamente",
-      textoCancelar: "Cancelar"
-    });
-    if (!confirmado) return;
-
-    const adminMsg = document.getElementById("adminMsg");
-    try {
-      await deleteDoc(doc(db, "notificaciones", docId));
-      adminMsg.className = "status-banner ok";
-      adminMsg.textContent = "Notificación borrada definitivamente del registro.";
-      adminMsg.classList.remove("hidden");
-      await cargarEnviosAdmin(false);
-    } catch (err) {
-      adminMsg.className = "status-banner err";
-      adminMsg.textContent = "Error al borrar la notificación: " + err.message;
-      adminMsg.classList.remove("hidden");
+  document.getElementById("btnAdminRecargar").addEventListener("click", async () => {
+    if (document.getElementById("adminFilterEstado").value === "pendiente") {
+      await actualizarNumeroInicialSugerido();
     }
-  }
+    cargarAdminListado();
+  });
 
-  function renderSolicitudesBorradoAdmin(todosLosDocs) {
+  document.getElementById("btnGenerarListado").addEventListener("click", cargarAdminListado);
+
+  document.getElementById("btnImprimirListado").addEventListener("click", () => {
+    document.getElementById("adminPrintDate").textContent = `Fecha de impresión: ${fechaHoyDDMMAAAA()}`;
+    window.print();
+  });
+
+  async function cargarSolicitudesBorradoAdmin() {
     const box = document.getElementById("adminSolicitudesBorradoBox");
     const tbody = document.getElementById("adminSolicitudesBody");
     const countEl = document.getElementById("adminSolicitudesCount");
+    const tabBadge = document.getElementById("badgeSolicitudesTab");
 
-    const solicitados = todosLosDocs.filter(x => Boolean(x.solicitudBorrado));
-    countEl.textContent = solicitados.length;
-    actualizarContadorSolicitudesTab(solicitados.length);
+    const qSol = query(collection(db, "notificaciones"), where("solicitudBorrado", "==", true));
+    const snap = await getDocs(qSol);
 
-    if (solicitados.length === 0) {
+    if (snap.empty) {
       box.classList.add("hidden");
       tbody.innerHTML = "";
+      if (tabBadge) {
+        tabBadge.textContent = "0";
+        tabBadge.classList.add("hidden");
+      }
       return;
     }
 
+    countEl.textContent = snap.size;
+    if (tabBadge) {
+      tabBadge.textContent = snap.size;
+      tabBadge.classList.remove("hidden");
+    }
     box.classList.remove("hidden");
-    tbody.innerHTML = "";
 
-    solicitados.forEach(item => {
-      const usuarioManda = item.remitente || item.emailUsuario || "—";
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><strong>${escapeHtml(usuarioManda)}</strong><br><span style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.emailUsuario || "")}</span></td>
-        <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
-        <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
-        <td>${escapeHtml(item.direccion || "")} · ${escapeHtml(item.cp || "")} ${escapeHtml(item.poblacion || "")}</td>
-        <td><span class="pill-state pill-solicitud-borrado">Pide borrar</span></td>
-        <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-danger btn-sm" data-sol-borrar="${item.id}" data-dest="${escapeHtml(item.destinatario || "")}">Borrar notificación</button>
-          <button type="button" class="btn btn-outline btn-sm" data-sol-rechazar="${item.id}" data-dest="${escapeHtml(item.destinatario || "")}">Rechazar solicitud</button>
-        </td>
+    tbody.innerHTML = snap.docs.map(d => {
+      const r = d.data();
+      const codVisual = formatearCodigoNAVisual(r.notifical);
+      return `
+        <tr>
+          <td><strong>${escapeHtml(r.remitente || "")}</strong><br/><small>${escapeHtml(r.emailUsuario || "")}</small></td>
+          <td>${escapeHtml(r.servicio || "")}<br/><small>${escapeHtml(r.seccion || "")}</small></td>
+          <td><strong>${escapeHtml(r.destinatario || "")}</strong></td>
+          <td>${escapeHtml(r.direccion || "")} (${escapeHtml(r.cp || "")} ${escapeHtml(r.poblacion || "")})</td>
+          <td>${escapeHtml(r.estado || "")}${codVisual ? `<br/><small style="font-family:monospace;">${escapeHtml(codVisual)}</small>` : ""}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-danger btn-xs btn-admin-approve-del" data-id="${d.id}" data-dest="${escapeHtml(r.destinatario || "")}">Aprobar y borrar</button>
+            <button type="button" class="btn btn-outline btn-xs btn-admin-reject-del" data-id="${d.id}">Rechazar</button>
+          </td>
+        </tr>
       `;
-      tbody.appendChild(tr);
-    });
+    }).join("");
 
-    tbody.querySelectorAll("button[data-sol-borrar]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        borrarNotificacionDefinitiva(btn.getAttribute("data-sol-borrar"), btn.getAttribute("data-dest"));
-      });
-    });
-
-    tbody.querySelectorAll("button[data-sol-rechazar]").forEach(btn => {
+    tbody.querySelectorAll(".btn-admin-approve-del").forEach(btn => {
       btn.addEventListener("click", async () => {
-        const docId = btn.getAttribute("data-sol-rechazar");
-        const destNombre = btn.getAttribute("data-dest");
-        const confirmado = await solicitarConfirmacionPersonalizada({
-          titulo: "Rechazar solicitud de borrado",
-          badge: "Administración",
-          mensaje: "¿Quieres descartar la petición de borrado y mantener esta notificación en el registro?",
-          detalle: destNombre ? `Destinatario: ${destNombre}` : "",
-          tono: "primary",
-          textoAceptar: "Mantener notificación",
+        const id = btn.getAttribute("data-id");
+        const dest = btn.getAttribute("data-dest");
+        const ok = await mostrarDialogo({
+          titulo: "Aprobar solicitud de borrado",
+          mensaje: `¿Confirmas eliminar definitivamente la notificación de "${dest}"?`,
+          tono: "danger",
+          textoAceptar: "Eliminar definitivamente",
           textoCancelar: "Cancelar"
         });
-        if (!confirmado) return;
-        await updateDoc(doc(db, "notificaciones", docId), { solicitudBorrado: false });
-        await cargarEnviosAdmin(false);
+        if (!ok) return;
+        await deleteDoc(doc(db, "notificaciones", id));
+        cargarAdminListado();
+      });
+    });
+
+    tbody.querySelectorAll(".btn-admin-reject-del").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-id");
+        await updateDoc(doc(db, "notificaciones", id), { solicitudBorrado: false });
+        cargarAdminListado();
       });
     });
   }
 
-  async function cargarEnviosAdmin(autoSugerirNA = false) {
+  async function cargarAdminListado() {
     if (!isAdmin) return;
-    const estadoFiltro = document.getElementById("adminFilterEstado").value;
-    const servicioFiltro = document.getElementById("adminFilterServicio").value;
-    const adminMsg = document.getElementById("adminMsg");
+    adminMsg.classList.add("hidden");
 
-    try {
-      const snap = await getDocs(collection(db, "notificaciones"));
-      const todosDocs = [];
-      snap.forEach(d => todosDocs.push({ id: d.id, ...d.data() }));
-      todosLosEnviosAdminCache = todosDocs;
+    await cargarSolicitudesBorradoAdmin();
 
-      if (autoSugerirNA && estadoFiltro === "pendiente") {
-        sugerirSiguienteCorrelativoNA(todosDocs);
-      }
+    const filtroEstado = document.getElementById("adminFilterEstado").value;
+    const filtroServicio = document.getElementById("adminFilterServicio").value;
+    const startNumRaw = document.getElementById("adminStartNum").value.trim();
+    const startNum = parseInt(startNumRaw, 10);
 
-      renderSolicitudesBorradoAdmin(todosDocs);
-
-      let lista = [...todosDocs];
-      if (estadoFiltro !== "todos") {
-        lista = lista.filter(x => (x.estado || "pendiente") === estadoFiltro);
-      }
-      if (servicioFiltro !== "TODOS") {
-        lista = lista.filter(x => x.servicio === servicioFiltro);
-      }
-
-      lista.sort((a, b) => (a.creadoEn?.seconds || 0) - (b.creadoEn?.seconds || 0));
-      adminRegistrosActuales = lista;
-      renderListadoAdmin();
-    } catch (err) {
+    if (filtroEstado === "pendiente" && (isNaN(startNum) || startNum < 0)) {
+      adminMsg.textContent = "Introduce un número inicial correlativo válido.";
       adminMsg.className = "status-banner err";
-      adminMsg.textContent = "Error al leer notificaciones: " + err.message;
       adminMsg.classList.remove("hidden");
-    }
-  }
-
-  function renderListadoAdmin() {
-    const tbody = document.getElementById("adminListadoBody");
-    const startRaw = document.getElementById("adminStartNum").value.trim().replace(/\D/g, "");
-    const baseNum = BigInt(startRaw || "62580988");
-
-    document.getElementById("adminTotalCount").textContent = adminRegistrosActuales.length;
-    document.getElementById("adminPrintDate").textContent = `Fecha de emisión: ${obtenerFechaHoyDDMMAAAA()}`;
-
-    if (adminRegistrosActuales.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted);">No hay notificaciones que coincidan con el filtro seleccionado.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = "";
-    adminRegistrosActuales.forEach((item, idx) => {
-      const codigoGuardado = normalizarCodigoNA(item.notifical);
-      let codigoCompleto = "";
-      let codigoVisual = "";
-      let esManual = false;
+    adminListadoBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted);">Cargando notificaciones...</td></tr>`;
 
-      if (codigoGuardado && (item.estado === "tramitado" || item.codigoManual)) {
-        codigoCompleto = codigoGuardado;
-        codigoVisual = formatearCodigoNAVisual(codigoGuardado);
-        esManual = Boolean(item.codigoManual);
-      } else {
-        const correlativo = (baseNum + BigInt(idx)).toString().padStart(11, "0");
-        codigoCompleto = `NA${correlativo}`;
-        codigoVisual = `NA ${correlativo}`;
+    try {
+      let q = collection(db, "notificaciones");
+      if (filtroEstado !== "todos") {
+        q = query(q, where("estado", "==", filtroEstado));
       }
 
-      item._codigoAsignado = codigoCompleto;
-      item._codigoVisual = codigoVisual;
-      item._codigoManual = esManual;
+      const snap = await getDocs(q);
+      let registros = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-      const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
-      const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} · <strong>${escapeHtml(item.pais)}</strong>`;
-      const usuarioManda = item.remitente || item.emailUsuario || "—";
-      const correoSecundario = item.remitente && item.emailUsuario ? `<br><span style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.emailUsuario)}</span>` : "";
-      const avisoSolicitud = item.solicitudBorrado ? `<br><span class="pill-state pill-solicitud-borrado" style="margin-top:4px;">Pide borrar</span>` : "";
-      const badgeManual = esManual ? `<span class="pill-state pill-manual">Manual</span>` : "";
+      if (filtroServicio !== "TODOS") {
+        registros = registros.filter(r => r.servicio === filtroServicio);
+      }
 
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td style="text-align:center; font-weight:700;">${idx + 1}</td>
-        <td><strong>${escapeHtml(usuarioManda)}</strong>${correoSecundario}${avisoSolicitud}</td>
-        <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
-        <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
-        <td>${escapeHtml(item.direccion || "")}</td>
-        <td>${escapeHtml(item.cp || "")}</td>
-        <td>${escapeHtml(item.poblacion || "")}</td>
-        <td>${provPais}</td>
-        <td class="barcode-cell">
-          <svg id="barcode-${idx}"></svg>
-          <div class="barcode-label">${escapeHtml(codigoVisual)}${badgeManual}</div>
-          <div class="no-print"><button type="button" class="btn btn-correos btn-xs" data-admin-correos-code="${escapeHtml(codigoCompleto)}">Consultar en Correos</button></div>
-        </td>
-        <td class="no-print" style="text-align:center; white-space:nowrap;">
-          <button type="button" class="btn btn-outline btn-sm" data-admin-na-id="${item.id}">Cambiar NA</button>
-          <button type="button" class="btn btn-outline btn-sm" data-admin-edit-id="${item.id}">Editar</button>
-          <button type="button" class="btn btn-danger btn-sm" data-del-id="${item.id}" data-del-dest="${escapeHtml(item.destinatario || "")}">Borrar</button>
-        </td>
-      `;
-      tbody.appendChild(tr);
-
-      try {
-        JsBarcode(`#barcode-${idx}`, codigoCompleto, {
-          format: "CODE128",
-          width: 1.5,
-          height: 36,
-          displayValue: false,
-          margin: 2
-        });
-      } catch (_) {}
-    });
-
-    tbody.querySelectorAll("button[data-admin-correos-code]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        consultarCodigoEnCorreos(btn.getAttribute("data-admin-correos-code"));
+      registros.sort((a, b) => {
+        const sCmp = (a.servicio || "").localeCompare(b.servicio || "", "es");
+        if (sCmp !== 0) return sCmp;
+        const tA = a.creadoEn && a.creadoEn.toMillis ? a.creadoEn.toMillis() : 0;
+        const tB = b.creadoEn && b.creadoEn.toMillis ? b.creadoEn.toMillis() : 0;
+        if (tA !== tB) return tA - tB;
+        return (a.ordenEnRemesa || 0) - (b.ordenEnRemesa || 0);
       });
-    });
 
-    tbody.querySelectorAll("button[data-admin-na-id]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const docId = btn.getAttribute("data-admin-na-id");
-        const reg = adminRegistrosActuales.find(x => x.id === docId);
-        if (reg) cambiarCodigoNAManualRegistro(reg, "consolidacion");
+      const conteoDuplicados = {};
+      registros.forEach(r => {
+        const clave = `${normalizarTexto(r.destinatario)}|${String(r.cp || "").trim()}`;
+        conteoDuplicados[clave] = (conteoDuplicados[clave] || 0) + 1;
       });
-    });
 
-    tbody.querySelectorAll("button[data-admin-edit-id]").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const docId = btn.getAttribute("data-admin-edit-id");
-        const reg = adminRegistrosActuales.find(x => x.id === docId);
-        if (!reg) return;
-        const actualizado = await solicitarEdicionDestinatarioModal(reg, "Editar notificación del registro");
-        if (!actualizado) return;
-        const adminMsg = document.getElementById("adminMsg");
-        try {
-          await updateDoc(doc(db, "notificaciones", docId), {
-            destinatario: actualizado.nombre,
-            direccion: actualizado.direccion,
-            cp: actualizado.cp,
-            poblacion: actualizado.poblacion,
-            provincia: actualizado.provincia,
-            pais: actualizado.pais
+      let correlativo = isNaN(startNum) ? 0 : startNum;
+
+      adminListadoActual = registros.map(r => {
+        let codigoCompleto = "";
+        if (r.estado === "tramitado" && r.notifical) {
+          codigoCompleto = normalizarCodigoNA(r.notifical);
+        } else if (r.codigoManual && r.notifical) {
+          codigoCompleto = normalizarCodigoNA(r.notifical);
+          const numManual = extraerNumeroDeCodigoNA(codigoCompleto);
+          if (numManual !== null && numManual >= correlativo) {
+            correlativo = numManual + 1;
+          }
+        } else {
+          const numStr = String(correlativo).padStart(11, "0");
+          codigoCompleto = `NA${numStr}`;
+          correlativo++;
+        }
+
+        const codigoVisual = formatearCodigoNAVisual(codigoCompleto);
+        const claveDup = `${normalizarTexto(r.destinatario)}|${String(r.cp || "").trim()}`;
+        const esDuplicado = conteoDuplicados[claveDup] > 1;
+        return {
+          ...r,
+          _codigoAsignado: codigoCompleto,
+          _codigoVisual: codigoVisual,
+          _esDuplicado: esDuplicado
+        };
+      });
+
+      document.getElementById("adminTotalCount").textContent = adminListadoActual.length;
+
+      if (adminListadoActual.length === 0) {
+        adminListadoBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted);">No hay notificaciones para los filtros seleccionados.</td></tr>`;
+        return;
+      }
+
+      adminListadoBody.innerHTML = adminListadoActual.map((r, idx) => {
+        const badgeDup = r._esDuplicado ? `<br/><span class="pill-state pill-dup">Posible duplicado</span>` : "";
+        const badgeSol = r.solicitudBorrado ? `<br/><span class="pill-state pill-solicitud-borrado">Borrado solicitado</span>` : "";
+        const badgeManual = r.codigoManual ? `<span class="pill-state pill-manual">Manual</span>` : "";
+        const provPais = [r.provincia, r.pais && r.pais !== "España" ? r.pais : ""].filter(Boolean).join(" · ");
+
+        return `
+          <tr>
+            <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+            <td><strong>${escapeHtml(r.remitente || "")}</strong><br/><small style="color:#64748b;">${escapeHtml(r.emailUsuario || "")}</small></td>
+            <td>${escapeHtml(r.servicio || "")}<br/><small style="color:#475569;">${escapeHtml(r.seccion || "")}</small></td>
+            <td><strong>${escapeHtml(r.destinatario || "")}</strong>${badgeDup}${badgeSol}</td>
+            <td>${escapeHtml(r.direccion || "")}</td>
+            <td>${escapeHtml(r.cp || "")}</td>
+            <td>${escapeHtml(r.poblacion || "")}</td>
+            <td>${escapeHtml(provPais)}</td>
+            <td class="barcode-cell">
+              <svg class="barcode-svg" data-code="${escapeHtml(r._codigoAsignado)}"></svg>
+              <div class="barcode-label">${escapeHtml(r._codigoVisual)}${badgeManual}</div>
+              <div class="no-print" style="margin-top:4px; display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-correos btn-xs btn-correos-web" data-idx="${idx}" title="Copia el código y abre el localizador de Correos">Seguir en Correos</button>
+                <button type="button" class="btn btn-outline btn-xs btn-cambiar-na" data-idx="${idx}" title="Asignar o corregir este código NA">Cambiar NA</button>
+              </div>
+            </td>
+            <td class="no-print" style="text-align:center; white-space:nowrap;">
+              <button type="button" class="btn btn-outline btn-xs btn-admin-edit" data-id="${r.id}">Editar</button>
+              <button type="button" class="btn btn-danger btn-xs btn-admin-del" data-id="${r.id}">Borrar</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      adminListadoBody.querySelectorAll(".barcode-svg").forEach(svg => {
+        const code = svg.getAttribute("data-code");
+        if (code) {
+          JsBarcode(svg, code, {
+            format: "CODE128",
+            width: 1.25,
+            height: 36,
+            displayValue: false,
+            margin: 2
           });
-          adminMsg.className = "status-banner ok";
-          adminMsg.textContent = "Datos del destinatario actualizados.";
-          adminMsg.classList.remove("hidden");
-          await cargarEnviosAdmin(false);
-        } catch (err) {
-          adminMsg.className = "status-banner err";
-          adminMsg.textContent = "Error al editar notificación: " + err.message;
-          adminMsg.classList.remove("hidden");
         }
       });
-    });
 
-    tbody.querySelectorAll("button[data-del-id]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        borrarNotificacionDefinitiva(btn.getAttribute("data-del-id"), btn.getAttribute("data-del-dest"));
+      adminListadoBody.querySelectorAll(".btn-correos-web").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.getAttribute("data-idx"), 10);
+          const reg = adminListadoActual[idx];
+          if (reg) abrirLocalizadorCorreos(reg);
+        });
       });
-    });
+
+      adminListadoBody.querySelectorAll(".btn-cambiar-na").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const idx = parseInt(btn.getAttribute("data-idx"), 10);
+          const reg = adminListadoActual[idx];
+          if (!reg) return;
+          const res = await pedirCambioCodigoNAModal(reg);
+          if (!res) return;
+
+          if (res.accion === "vaciar") {
+            await updateDoc(doc(db, "notificaciones", reg.id), {
+              notifical: "",
+              codigoManual: false
+            });
+            adminMsg.textContent = "Código manual eliminado. Se asignará de nuevo por correlativo.";
+            adminMsg.className = "status-banner ok";
+            adminMsg.classList.remove("hidden");
+            cargarAdminListado();
+            return;
+          }
+
+          await updateDoc(doc(db, "notificaciones", reg.id), {
+            notifical: res.codigo,
+            codigoManual: true
+          });
+
+          if (reg.estado === "tramitado") {
+            await sincronizarCodigoEnHistorialEmisiones(reg.id, res.codigo);
+          }
+
+          adminMsg.textContent = `Código actualizado a ${formatearCodigoNAVisual(res.codigo)} para ${reg.destinatario}.`;
+          adminMsg.className = "status-banner ok";
+          adminMsg.classList.remove("hidden");
+          cargarAdminListado();
+        });
+      });
+
+      adminListadoBody.querySelectorAll(".btn-admin-edit").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const reg = adminListadoActual.find(x => x.id === id);
+          if (!reg) return;
+          const nuevos = await pedirEdicionNotificacionModal(reg);
+          if (!nuevos) return;
+          await updateDoc(doc(db, "notificaciones", id), nuevos);
+          adminMsg.textContent = "Registro actualizado correctamente.";
+          adminMsg.className = "status-banner ok";
+          adminMsg.classList.remove("hidden");
+          cargarAdminListado();
+        });
+      });
+
+      adminListadoBody.querySelectorAll(".btn-admin-del").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          const reg = adminListadoActual.find(x => x.id === id);
+          if (!reg) return;
+          const ok = await mostrarDialogo({
+            titulo: "Eliminar notificación",
+            mensaje: `¿Seguro que deseas borrar la notificación de "${reg.destinatario}"?`,
+            tono: "danger",
+            textoAceptar: "Eliminar",
+            textoCancelar: "Cancelar"
+          });
+          if (!ok) return;
+          await deleteDoc(doc(db, "notificaciones", id));
+          adminMsg.textContent = "Notificación eliminada.";
+          adminMsg.className = "status-banner ok";
+          adminMsg.classList.remove("hidden");
+          cargarAdminListado();
+        });
+      });
+    } catch (err) {
+      adminListadoBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#b91c1c;">Error: ${escapeHtml(err.message)}</td></tr>`;
+    }
   }
+
+  async function sincronizarCodigoEnHistorialEmisiones(notifId, nuevoCodigo) {
+    try {
+      const snap = await getDocs(collection(db, "emisiones_diarias"));
+      for (const d of snap.docs) {
+        const em = d.data();
+        const items = Array.isArray(em.items) ? em.items : [];
+        let modificado = false;
+        const nuevosItems = items.map(it => {
+          if (it.id === notifId) {
+            modificado = true;
+            return { ...it, notifical: nuevoCodigo, codigoManual: true };
+          }
+          return it;
+        });
+
+        if (modificado) {
+          const codigosOrdenados = nuevosItems
+            .map(x => normalizarCodigoNA(x.notifical))
+            .filter(Boolean)
+            .sort();
+          await updateDoc(doc(db, "emisiones_diarias", d.id), {
+            items: nuevosItems,
+            codigoInicial: codigosOrdenados[0] || em.codigoInicial || "",
+            codigoFinal: codigosOrdenados[codigosOrdenados.length - 1] || em.codigoFinal || ""
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  function abrirLocalizadorCorreos(reg) {
+    const codigo = normalizarCodigoNA(reg._codigoAsignado || reg.notifical);
+    if (!codigo) return;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(codigo).catch(() => {});
+    }
+
+    mostrarToast(
+      `Código <strong>${escapeHtml(codigo)}</strong> copiado al portapapeles.<br/>` +
+      `Pégalo (<strong>Ctrl + V</strong>) en el buscador de envíos de Correos.`
+    );
+
+    const urlCorreos = `https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=${encodeURIComponent(codigo)}`;
+    window.open(urlCorreos, "_blank", "noopener");
+  }
+
+  // GUARDAR CÓDIGOS NA, MARCAR TRAMITADOS Y ANEXAR O CREAR EMISIÓN DIARIA
+  document.getElementById("btnMarcarTramitados").addEventListener("click", async () => {
+    if (!isAdmin || adminListadoActual.length === 0) return;
+
+    const pendientes = adminListadoActual.filter(r => r.estado === "pendiente");
+    if (pendientes.length === 0) {
+      adminMsg.textContent = "No hay envíos pendientes en el listado actual para marcar como tramitados.";
+      adminMsg.className = "status-banner warn";
+      adminMsg.classList.remove("hidden");
+      return;
+    }
+
+    const fechaEmision = await pedirFechaModal("Fecha de consolidación / sello de admisión", fechaHoyDDMMAAAA());
+    if (!fechaEmision) return;
+
+    const qEmisionExistente = query(
+      collection(db, "emisiones_diarias"),
+      where("fechaEmision", "==", fechaEmision)
+    );
+    const snapExistente = await getDocs(qEmisionExistente);
+
+    let emisionAActualizar = null;
+
+    if (!snapExistente.empty) {
+      const docsOrdenados = snapExistente.docs.sort((a, b) => {
+        const tA = a.data().creadoEn && a.data().creadoEn.toMillis ? a.data().creadoEn.toMillis() : 0;
+        const tB = b.data().creadoEn && b.data().creadoEn.toMillis ? b.data().creadoEn.toMillis() : 0;
+        return tB - tA;
+      });
+      const candidato = docsOrdenados[0];
+      const datosCand = candidato.data();
+      const totalPrevio = datosCand.totalEnvios || (Array.isArray(datosCand.items) ? datosCand.items.length : 0);
+
+      const anexar = await mostrarDialogo({
+        titulo: `Ya existe una emisión el ${fechaEmision}`,
+        mensaje: `El día ${fechaEmision} ya tiene registrada una hoja de emisión con ${totalPrevio} envío(s) (${formatearCodigoNAVisual(datosCand.codigoInicial)} a ${formatearCodigoNAVisual(datosCand.codigoFinal)}). ¿Deseas añadir estos ${pendientes.length} envío(s) nuevos a esa misma emisión?`,
+        detalle: `• <strong>Añadir a la emisión existente:</strong> suma los nuevos envíos a la relación del ${fechaEmision} para imprimir el lote completo junto.<br/>• <strong>Crear hoja independiente:</strong> guarda una emisión separada para esta misma fecha.`,
+        tono: "accent",
+        textoAceptar: "Añadir a la emisión del día",
+        textoCancelar: "Crear hoja independiente"
+      });
+
+      if (anexar) {
+        emisionAActualizar = { id: candidato.id, data: datosCand };
+      }
+    } else {
+      const confirmar = await mostrarDialogo({
+        titulo: "Consolidar y marcar como tramitados",
+        mensaje: `Se guardarán ${pendientes.length} código(s) NA como tramitados con fecha ${fechaEmision} y se archivará la emisión en el historial.`,
+        tono: "accent",
+        textoAceptar: "Guardar y consolidar",
+        textoCancelar: "Cancelar"
+      });
+      if (!confirmar) return;
+    }
+
+    try {
+      const batch = writeBatch(db);
+      const nuevosItemsSnapshot = [];
+
+      pendientes.forEach(r => {
+        const ref = doc(db, "notificaciones", r.id);
+        batch.update(ref, {
+          estado: "tramitado",
+          notifical: r._codigoAsignado,
+          fechaTramitado: fechaEmision,
+          tramitadoEn: serverTimestamp()
+        });
+
+        nuevosItemsSnapshot.push({
+          id: r.id,
+          remitente: r.remitente || "",
+          emailUsuario: r.emailUsuario || "",
+          servicio: r.servicio || "",
+          seccion: r.seccion || "",
+          destinatario: r.destinatario || "",
+          direccion: r.direccion || "",
+          cp: r.cp || "",
+          poblacion: r.poblacion || "",
+          provincia: r.provincia || "",
+          pais: r.pais || "España",
+          notifical: r._codigoAsignado,
+          codigoManual: Boolean(r.codigoManual)
+        });
+      });
+
+      if (emisionAActualizar) {
+        const itemsPrevios = Array.isArray(emisionAActualizar.data.items) ? emisionAActualizar.data.items : [];
+        const itemsCombinados = [...itemsPrevios, ...nuevosItemsSnapshot];
+        const codigosOrdenados = itemsCombinados
+          .map(x => normalizarCodigoNA(x.notifical))
+          .filter(Boolean)
+          .sort();
+
+        const emisionRef = doc(db, "emisiones_diarias", emisionAActualizar.id);
+        batch.update(emisionRef, {
+          codigoInicial: codigosOrdenados[0] || "",
+          codigoFinal: codigosOrdenados[codigosOrdenados.length - 1] || "",
+          totalEnvios: itemsCombinados.length,
+          actualizadoPor: currentUser.email.toLowerCase(),
+          actualizadoEn: serverTimestamp(),
+          items: itemsCombinados
+        });
+      } else {
+        const codigosOrdenados = nuevosItemsSnapshot
+          .map(x => normalizarCodigoNA(x.notifical))
+          .filter(Boolean)
+          .sort();
+
+        const emisionRef = doc(collection(db, "emisiones_diarias"));
+        batch.set(emisionRef, {
+          fechaEmision,
+          codigoInicial: codigosOrdenados[0] || "",
+          codigoFinal: codigosOrdenados[codigosOrdenados.length - 1] || "",
+          totalEnvios: nuevosItemsSnapshot.length,
+          consolidadoPor: currentUser.email.toLowerCase(),
+          creadoEn: serverTimestamp(),
+          items: nuevosItemsSnapshot
+        });
+      }
+
+      await batch.commit();
+
+      const ultimoNum = pendientes.reduce((max, r) => {
+        const n = extraerNumeroDeCodigoNA(r._codigoAsignado);
+        return (n !== null && n > max) ? n : max;
+      }, 0);
+
+      if (ultimoNum > 0) {
+        document.getElementById("adminStartNum").value = String(ultimoNum + 1);
+      }
+
+      adminMsg.textContent = emisionAActualizar
+        ? `${pendientes.length} envío(s) añadidos a la emisión del ${fechaEmision} (total acumulado: ${(emisionAActualizar.data.items || []).length + pendientes.length} envíos).`
+        : `${pendientes.length} envío(s) guardados como tramitados y archivados con fecha ${fechaEmision}.`;
+      adminMsg.className = "status-banner ok";
+      adminMsg.classList.remove("hidden");
+
+      cargarAdminListado();
+      cargarHistorialEmisiones();
+    } catch (err) {
+      adminMsg.textContent = "Error al actualizar registros: " + err.message;
+      adminMsg.className = "status-banner err";
+      adminMsg.classList.remove("hidden");
+    }
+  });
+
+  // IMPRESO OFICIAL DE CORREOS (10 FILAS POR HOJA A4, CON COLUMNA REMITENTE)
+  document.getElementById("btnImpresoCorreos").addEventListener("click", async () => {
+    if (adminListadoActual.length === 0) {
+      adminMsg.textContent = "No hay registros en el listado actual para generar el impreso.";
+      adminMsg.className = "status-banner warn";
+      adminMsg.classList.remove("hidden");
+      return;
+    }
+
+    const fechaSello = await pedirFechaModal("Fecha para el sello de admisión en el impreso", fechaHoyDDMMAAAA());
+    if (!fechaSello) return;
+
+    abrirImpresoOficialCorreos(adminListadoActual, fechaSello);
+  });
 
   async function obtenerEscudoComoDataUrl() {
     if (escudoDataUrlCache) return escudoDataUrlCache;
-    const raw = ESCUDO_CORREOS_IMG.trim();
-    if (!raw) return "";
-    if (raw.startsWith("data:")) {
-      escudoDataUrlCache = raw;
-      return escudoDataUrlCache;
-    }
     try {
-      const urlAbsoluta = new URL(raw, window.location.href).href;
-      const res = await fetch(urlAbsoluta, { cache: "no-store" });
-      if (!res.ok) return urlAbsoluta;
-      const blob = await res.blob();
-      const dataUrl = await new Promise((resolve, reject) => {
+      const resp = await fetch(ESCUDO_CORREOS_URL, { mode: "cors" });
+      if (!resp.ok) return "";
+      const blob = await resp.blob();
+      return await new Promise(resolve => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
+        reader.onloadend = () => {
+          escudoDataUrlCache = reader.result || "";
+          resolve(escudoDataUrlCache);
+        };
+        reader.onerror = () => resolve("");
         reader.readAsDataURL(blob);
       });
-      escudoDataUrlCache = dataUrl;
-      return escudoDataUrlCache;
     } catch (_) {
-      return new URL(raw, window.location.href).href;
+      return "";
     }
-  }
-
-  function formatearRemitenteCorto(reg) {
-    const nombreRaw = String(reg.remitente || "").trim();
-    let iniciales = "";
-
-    if (nombreRaw) {
-      iniciales = nombreRaw
-        .split(/\s+/)
-        .filter(Boolean)
-        .map(palabra => palabra.charAt(0).toUpperCase())
-        .join("");
-    } else if (reg.emailUsuario) {
-      iniciales = String(reg.emailUsuario).split("@")[0].slice(0, 4).toUpperCase();
-    }
-
-    const seccion = String(reg.seccion || reg.servicio || "").trim();
-    if (iniciales && seccion) return `${iniciales} - ${seccion}`;
-    return iniciales || seccion;
   }
 
   async function abrirImpresoOficialCorreos(registrosParaImprimir, fechaImpreso) {
@@ -3139,11 +3038,11 @@
                 <div class="dest-name">${escapeHtml(reg.destinatario || "")}</div>
                 <div class="dest-addr">${escapeHtml(reg.direccion || "")}</div>
                 <div class="dest-loc">${escapeHtml(lineaLoc)}</div>
-                ${remitenteTag ? `<div class="dest-rem">${escapeHtml(remitenteTag)}</div>` : ""}
               </td>
               <td class="col-cp">${escapeHtml(reg.cp || "")}</td>
               <td class="col-mod">NOTIFICACIÓN<br/>ADMINISTRATIVA</td>
               <td class="col-orig">León</td>
+              <td class="col-rem">${escapeHtml(remitenteTag)}</td>
               <td class="col-bar">
                 <svg class="correos-barcode" data-code="${escapeHtml(codCompleto)}"></svg>
                 <div class="bar-txt">${escudoCodigoNA}<span>${escapeHtml(codVisual)}</span></div>
@@ -3158,6 +3057,7 @@
               <td class="col-cp"></td>
               <td class="col-mod"></td>
               <td class="col-orig"></td>
+              <td class="col-rem"></td>
               <td class="col-bar"></td>
             </tr>
           `;
@@ -3173,17 +3073,18 @@
 
           <table class="correos-table">
             <colgroup>
-              <col style="width: 8mm;" />
-              <col style="width: 79mm;" />
-              <col style="width: 14mm;" />
-              <col style="width: 22mm;" />
+              <col style="width: 7mm;" />
+              <col style="width: 67mm;" />
               <col style="width: 13mm;" />
-              <col style="width: 54mm;" />
+              <col style="width: 20mm;" />
+              <col style="width: 12mm;" />
+              <col style="width: 25mm;" />
+              <col style="width: 46mm;" />
             </colgroup>
             <thead>
               <tr>
                 <th colspan="3" class="head-left">Oficina de Admisión</th>
-                <th colspan="3" class="head-sello-title">Sello de fechas</th>
+                <th colspan="4" class="head-sello-title">Sello de fechas</th>
               </tr>
               <tr>
                 <th colspan="2" class="head-label">
@@ -3196,7 +3097,7 @@
                   </div>
                 </th>
                 <th class="head-sublabel">NIF/CIF</th>
-                <th colspan="3" rowspan="2" class="head-sello-box">
+                <th colspan="4" rowspan="2" class="head-sello-box">
                   <div class="sello-fecha-txt">${escapeHtml(fechaImpreso)}</div>
                 </th>
               </tr>
@@ -3210,6 +3111,7 @@
                 <th class="col-cp">C.P.</th>
                 <th class="col-mod">Modalidad</th>
                 <th class="col-orig">Origen</th>
+                <th class="col-rem">Remitente</th>
                 <th class="col-bar">Código de barras</th>
               </tr>
             </thead>
@@ -3394,7 +3296,7 @@
             font-size: 9pt;
             padding: 2px 1px !important;
           }
-          .col-dest { padding: 2px 5px !important; }
+          .col-dest { padding: 3px 5px !important; }
           .col-cp {
             text-align: center;
             font-family: Arial, sans-serif;
@@ -3405,9 +3307,9 @@
           .col-mod {
             text-align: center;
             font-family: Arial, sans-serif;
-            font-size: 6.6pt;
+            font-size: 6.4pt;
             font-weight: bold;
-            line-height: 1.18;
+            line-height: 1.16;
             padding: 2px 2px !important;
           }
           .col-orig {
@@ -3415,6 +3317,15 @@
             font-family: Arial, sans-serif;
             font-size: 8pt;
             padding: 2px 1px !important;
+          }
+          .col-rem {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            font-size: 6.6pt;
+            font-weight: bold;
+            line-height: 1.18;
+            padding: 2px 2px !important;
+            word-break: break-word;
           }
           .col-bar {
             text-align: center;
@@ -3430,30 +3341,22 @@
           .dest-name {
             font-family: Arial, sans-serif;
             font-weight: bold;
-            font-size: 8pt;
-            line-height: 1.14;
+            font-size: 8.2pt;
+            line-height: 1.18;
             text-transform: uppercase;
           }
           .dest-addr {
             font-family: Arial, sans-serif;
-            font-size: 7.6pt;
-            line-height: 1.14;
+            font-size: 7.8pt;
+            line-height: 1.18;
             margin-top: 1px;
           }
           .dest-loc {
             font-family: Arial, sans-serif;
-            font-size: 7.5pt;
+            font-size: 7.6pt;
             font-weight: bold;
-            line-height: 1.14;
+            line-height: 1.18;
             margin-top: 1px;
-          }
-          .dest-rem {
-            font-family: Arial, sans-serif;
-            font-size: 6.8pt;
-            font-weight: bold;
-            color: #222;
-            line-height: 1.12;
-            margin-top: 2px;
           }
           .bar-txt {
             display: inline-flex;
@@ -3483,7 +3386,7 @@
             if (code) {
               JsBarcode(svg, code, {
                 format: "CODE128",
-                width: 1.15,
+                width: 1.05,
                 height: 32,
                 displayValue: false,
                 margin: 1
@@ -3497,613 +3400,334 @@
     win.document.close();
   }
 
-  document.getElementById("btnAdminRecargar").addEventListener("click", () => cargarEnviosAdmin(true));
-  document.getElementById("btnGenerarListado").addEventListener("click", () => cargarEnviosAdmin(false));
-  document.getElementById("adminFilterEstado").addEventListener("change", () => cargarEnviosAdmin(true));
-  document.getElementById("adminFilterServicio").addEventListener("change", () => cargarEnviosAdmin(false));
-  document.getElementById("adminStartNum").addEventListener("input", renderListadoAdmin);
+  // HISTORIAL DE EMISIONES DIARIAS Y LOCALIZADOR DE CÓDIGO NA (ADMINISTRADOR)
+  let emisionesCache = [];
 
-  document.getElementById("btnImprimirListado").addEventListener("click", () => {
-    window.print();
-  });
-
-  document.getElementById("btnImpresoCorreos").addEventListener("click", async () => {
-    if (adminRegistrosActuales.length === 0) {
-      await mostrarAvisoPersonalizado(
-        "No hay envíos cargados en el listado actual para rellenar el impreso oficial de Correos.",
-        "Listado sin registros",
-        "Comprueba los filtros de estado y servicio en la barra superior.",
-        "warn"
-      );
-      return;
-    }
-
-    const fechaImpreso = await solicitarFechaImpresoModal(obtenerFechaHoyDDMMAAAA());
-    if (!fechaImpreso) return;
-
-    await abrirImpresoOficialCorreos(adminRegistrosActuales, fechaImpreso);
-  });
-
-  document.getElementById("btnMarcarTramitados").addEventListener("click", async () => {
+  async function cargarHistorialEmisiones() {
     if (!isAdmin) return;
-    if (adminRegistrosActuales.length === 0) {
-      await mostrarAvisoPersonalizado(
-        "No hay notificaciones en el listado actual para asignarles códigos NA.",
-        "Listado vacío",
-        "Selecciona un filtro que contenga envíos pendientes antes de guardar.",
-        "warn"
-      );
-      return;
-    }
-
-    const fechaEmision = await solicitarFechaImpresoModal(obtenerFechaHoyDDMMAAAA());
-    if (!fechaEmision) return;
-
-    const codigoInicial = adminRegistrosActuales[0]._codigoVisual || "";
-    const codigoFinal = adminRegistrosActuales[adminRegistrosActuales.length - 1]._codigoVisual || "";
-
-    const adminMsg = document.getElementById("adminMsg");
-
-    let emisionesExistentesFecha = [];
-    try {
-      const qEm = query(collection(db, "emisiones"), where("fechaEmision", "==", fechaEmision));
-      const snapEm = await getDocs(qEm);
-      snapEm.forEach(d => emisionesExistentesFecha.push({ id: d.id, ...d.data() }));
-    } catch (_) {}
-
-    let emisionDestinoParaAnexar = null;
-
-    if (emisionesExistentesFecha.length > 0) {
-      emisionesExistentesFecha.sort((a, b) => (b.creadoEn?.seconds || 0) - (a.creadoEn?.seconds || 0));
-      const emActual = emisionesExistentesFecha[0];
-
-      const decisionAnexar = await solicitarConfirmacionPersonalizada({
-        titulo: `Ya existe una emisión el ${fechaEmision}`,
-        badge: "Ampliar hoja del día",
-        mensaje: `Ya hay registrada una emisión para el ${fechaEmision} con ${emActual.totalEnvios || 0} envío(s) (${emActual.codigoInicial || "—"} al ${emActual.codigoFinal || "—"}). ¿Quieres añadir estos ${adminRegistrosActuales.length} nuevos envíos a esa misma emisión?`,
-        detalle: `Si eliges "Añadir a la emisión del día", se unificarán todos en una sola hoja conjunta (${(emActual.totalEnvios || 0) + adminRegistrosActuales.length} envíos en total). Si pulsas "Crear hoja aparte", se guardará como un segundo bloque independiente con la misma fecha.`,
-        tono: "accent",
-        textoAceptar: "Añadir a la emisión del día",
-        textoCancelar: "Crear hoja aparte"
-      });
-
-      if (decisionAnexar === null) return;
-      if (decisionAnexar === true) emisionDestinoParaAnexar = emActual;
-    } else {
-      const confirmado = await solicitarConfirmacionPersonalizada({
-        titulo: "Consolidar y marcar como Tramitados",
-        badge: "Asignación NA",
-        mensaje: `¿Guardar los ${adminRegistrosActuales.length} códigos NA (${codigoInicial} al ${codigoFinal}) con fecha de emisión ${fechaEmision}?`,
-        detalle: "Se guardará también esta remesa en el Historial de Emisiones Diarias para poder reimprimirla o consultarla en cualquier momento.",
-        tono: "accent",
-        textoAceptar: "Guardar y tramitar",
-        textoCancelar: "Cancelar"
-      });
-      if (!confirmado) return;
-    }
+    const tbody = document.getElementById("adminHistorialBody");
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Cargando historial de emisiones...</td></tr>`;
 
     try {
-      const idsNotificaciones = [];
-      for (const item of adminRegistrosActuales) {
-        idsNotificaciones.push(item.id);
-        await updateDoc(doc(db, "notificaciones", item.id), {
-          estado: "tramitado",
-          notifical: item._codigoAsignado || "",
-          codigoManual: Boolean(item._codigoManual),
-          fechaEmision
-        });
+      const q = query(collection(db, "emisiones_diarias"), orderBy("creadoEn", "desc"));
+      const snap = await getDocs(q);
+      emisionesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      if (emisionesCache.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Aún no hay emisiones diarias consolidadas.</td></tr>`;
+        return;
       }
 
-      const consolidadorNombre = (currentProfile && currentProfile.nombre) ? currentProfile.nombre : (currentUser.email || ADMIN_EMAIL);
-
-      if (emisionDestinoParaAnexar) {
-        const idsPrevios = Array.isArray(emisionDestinoParaAnexar.notificacionIds)
-          ? emisionDestinoParaAnexar.notificacionIds
-          : [];
-        const idsCombinados = [...new Set([...idsPrevios, ...idsNotificaciones])];
-
-        const codigosOrdenados = [
-          normalizarCodigoNA(emisionDestinoParaAnexar.codigoInicial),
-          normalizarCodigoNA(emisionDestinoParaAnexar.codigoFinal),
-          ...adminRegistrosActuales.map(x => normalizarCodigoNA(x._codigoAsignado))
-        ].filter(Boolean).sort();
-
-        const nuevoCodigoInicial = codigosOrdenados.length > 0
-          ? formatearCodigoNAVisual(codigosOrdenados[0])
-          : (emisionDestinoParaAnexar.codigoInicial || codigoInicial);
-
-        const nuevoCodigoFinal = codigosOrdenados.length > 0
-          ? formatearCodigoNAVisual(codigosOrdenados[codigosOrdenados.length - 1])
-          : codigoFinal;
-
-        const nuevoTotal = idsCombinados.length;
-
-        await updateDoc(doc(db, "emisiones", emisionDestinoParaAnexar.id), {
-          notificacionIds: idsCombinados,
-          totalEnvios: nuevoTotal,
-          codigoInicial: nuevoCodigoInicial,
-          codigoFinal: nuevoCodigoFinal,
-          actualizadoPor: consolidadorNombre,
-          actualizadoEn: serverTimestamp()
-        });
-
-        fechaAbiertaMisEnvios = fechaEmision;
-        adminMsg.className = "status-banner ok";
-        adminMsg.textContent = `Se han incorporado ${adminRegistrosActuales.length} envío(s) nuevos a la emisión del ${fechaEmision} (total acumulado: ${nuevoTotal} envíos, rango ${nuevoCodigoInicial} – ${nuevoCodigoFinal}). Puedes reimprimir la hoja conjunta desde "Historial de Emisiones".`;
-        adminMsg.classList.remove("hidden");
-      } else {
-        await addDoc(collection(db, "emisiones"), {
-          fechaEmision,
-          codigoInicial,
-          codigoFinal,
-          totalEnvios: adminRegistrosActuales.length,
-          consolidadoPor: consolidadorNombre,
-          emailConsolidador: currentUser.email || ADMIN_EMAIL,
-          notificacionIds: idsNotificaciones,
-          creadoEn: serverTimestamp()
-        });
-
-        fechaAbiertaMisEnvios = fechaEmision;
-        adminMsg.className = "status-banner ok";
-        adminMsg.textContent = `Se han guardado ${adminRegistrosActuales.length} códigos NA (${codigoInicial} – ${codigoFinal}) con fecha de emisión ${fechaEmision} y registrado la emisión en el historial.`;
-        adminMsg.classList.remove("hidden");
-      }
-
-      await cargarEnviosAdmin(true);
-    } catch (err) {
-      adminMsg.className = "status-banner err";
-      adminMsg.textContent = "Error al actualizar registros: " + err.message;
-      adminMsg.classList.remove("hidden");
-    }
-  });
-
-  // ==========================================
-  // HISTORIAL DE EMISIONES DIARIAS + BUSCADOR NA (ADMINISTRADOR)
-  // ==========================================
-
-  function ejecutarBusquedaRapidaCodigoNA() {
-    const input = document.getElementById("adminBuscarCodigoNA");
-    const resBox = document.getElementById("adminBuscarCodigoNAResultado");
-    if (!input || !resBox) return;
-
-    const raw = input.value.trim();
-    if (!raw) {
-      resBox.classList.add("hidden");
-      resBox.innerHTML = "";
-      return;
-    }
-
-    const textoNorm = normalizarTexto(raw);
-    const soloDigitos = raw.toUpperCase().replace(/^NA\s*/i, "").replace(/\D/g, "");
-
-    const coincidencias = todosLosEnviosAdminCache.filter(item => {
-      const codNorm = normalizarCodigoNA(item.notifical);
-      const destNorm = normalizarTexto(item.destinatario);
-      const matchCodigo = codNorm && (
-        codNorm.toLowerCase().includes(textoNorm.replace(/\s+/g, "")) ||
-        (soloDigitos.length >= 3 && codNorm.includes(soloDigitos))
-      );
-      const matchDest = textoNorm.length >= 2 && destNorm.includes(textoNorm);
-      return matchCodigo || matchDest;
-    });
-
-    coincidencias.sort((a, b) => fechaAOrdenNumerico(b.fechaEmision) - fechaAOrdenNumerico(a.fechaEmision));
-    resBox.classList.remove("hidden");
-
-    if (coincidencias.length === 0) {
-      resBox.innerHTML = `<div style="font-size:0.86rem; color:var(--muted);">No se encontraron envíos para <strong>${escapeHtml(raw)}</strong>. Si buscas un código externo recién creado, puedes abrir directamente el localizador de Correos: <button type="button" class="btn btn-correos btn-xs" id="btnAbrirCorreosDirecto" style="margin-left:6px;">Abrir localizador de Correos</button></div>`;
-      const btnDir = document.getElementById("btnAbrirCorreosDirecto");
-      if (btnDir) {
-        btnDir.addEventListener("click", () => {
-          const posibleNA = soloDigitos ? `NA${soloDigitos.padStart(11, "0")}` : raw.toUpperCase();
-          consultarCodigoEnCorreos(posibleNA);
-        });
-      }
-      return;
-    }
-
-    const top = coincidencias.slice(0, 15);
-    let rowsHtml = "";
-    top.forEach((item, idx) => {
-      const codCompleto = normalizarCodigoNA(item.notifical);
-      const codVisual = formatearCodigoNAVisual(item.notifical);
-      const usuarioManda = item.remitente || item.emailUsuario || "—";
-      const fechaTexto = item.fechaEmision || "Pendiente de emisión";
-      const svgId = `lookup-bar-${idx}`;
-
-      rowsHtml += `
+      tbody.innerHTML = emisionesCache.map((em, idx) => `
         <tr>
-          <td><strong>${escapeHtml(fechaTexto)}</strong></td>
-          <td><strong>${escapeHtml(usuarioManda)}</strong><br><span style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.servicio || "")} · ${escapeHtml(item.seccion || "")}</span></td>
-          <td><strong>${escapeHtml(item.destinatario || "")}</strong><br><span style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.direccion || "")} (${escapeHtml(item.cp || "")} ${escapeHtml(item.poblacion || "")})</span></td>
-          <td class="barcode-cell">
-            ${codCompleto
-              ? `<svg id="${svgId}"></svg><div class="barcode-label">${escapeHtml(codVisual)}</div>
-                 <div><button type="button" class="btn btn-correos btn-xs" data-lookup-correos="${escapeHtml(codCompleto)}">Consultar en Correos</button></div>`
-              : `<span class="pill-state pill-pendiente">Sin código NA</span>`
-            }
+          <td><strong>${escapeHtml(em.fechaEmision || "")}</strong></td>
+          <td style="font-family:monospace; font-weight:700;">${escapeHtml(formatearCodigoNAVisual(em.codigoInicial || ""))}</td>
+          <td style="font-family:monospace; font-weight:700;">${escapeHtml(formatearCodigoNAVisual(em.codigoFinal || ""))}</td>
+          <td style="text-align:center; font-weight:700;">${em.totalEnvios || (em.items ? em.items.length : 0)}</td>
+          <td>${escapeHtml(em.consolidadoPor || "")}</td>
+          <td style="text-align:center; white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-xs btn-ver-emision" data-idx="${idx}">Ver detalle</button>
+            <button type="button" class="btn btn-correos btn-xs btn-reimp-emision" data-idx="${idx}">Impreso Correos</button>
           </td>
         </tr>
-      `;
+      `).join("");
+
+      tbody.querySelectorAll(".btn-ver-emision").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.getAttribute("data-idx"), 10);
+          mostrarDetalleEmision(emisionesCache[idx]);
+        });
+      });
+
+      tbody.querySelectorAll(".btn-reimp-emision").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.getAttribute("data-idx"), 10);
+          const em = emisionesCache[idx];
+          if (em && Array.isArray(em.items)) {
+            abrirImpresoOficialCorreos(em.items, em.fechaEmision || fechaHoyDDMMAAAA());
+          }
+        });
+      });
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#b91c1c;">Error: ${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  function ejecutarBusquedaCodigoNA() {
+    const input = document.getElementById("adminBuscarCodigoNA");
+    const box = document.getElementById("adminBuscarCodigoNAResultado");
+    const raw = input.value.trim();
+
+    if (!raw) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+
+    const qNorm = normalizarTexto(raw);
+    const qSinEspacios = raw.toUpperCase().replace(/\s+/g, "");
+    const resultados = [];
+
+    emisionesCache.forEach(em => {
+      const items = Array.isArray(em.items) ? em.items : [];
+      items.forEach((it, idx) => {
+        const cod = normalizarCodigoNA(it.notifical);
+        const destNorm = normalizarTexto(it.destinatario);
+        const coincideCodigo = cod && (cod.includes(qSinEspacios) || cod.replace(/^NA0*/, "").includes(qSinEspacios.replace(/^NA0*/, "")));
+        const coincideDest = destNorm.includes(qNorm);
+
+        if (coincideCodigo || coincideDest) {
+          resultados.push({
+            emision: em,
+            item: it,
+            fila: idx + 1
+          });
+        }
+      });
     });
 
-    resBox.innerHTML = `
-      <div style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-bottom:8px;">
-        ${coincidencias.length} resultado(s) encontrado(s)${coincidencias.length > 15 ? " (mostrando los 15 primeros)" : ""}:
+    if (resultados.length === 0) {
+      box.innerHTML = `<div style="font-size:0.84rem; color:#991b1b; font-weight:600;">No se encontró ningún envío en las emisiones consolidadas con "${escapeHtml(raw)}".</div>`;
+      box.classList.remove("hidden");
+      return;
+    }
+
+    box.innerHTML = `
+      <div style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-bottom:6px;">
+        ${resultados.length} coincidencia(s) localizada(s):
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th>Fecha Emisión</th>
-              <th>Remitente / Servicio</th>
-              <th>Destinatario y Dirección</th>
-              <th style="width:225px; text-align:center;">Código NA y Seguimiento</th>
+              <th>Fila</th>
+              <th>Código NA</th>
+              <th>Destinatario</th>
+              <th>Dirección / CP</th>
+              <th>Remitente (Servicio)</th>
+              <th style="width:195px; text-align:center;">Acciones</th>
             </tr>
           </thead>
-          <tbody>${rowsHtml}</tbody>
+          <tbody>
+            ${resultados.map((res, rIdx) => `
+              <tr>
+                <td><strong>${escapeHtml(res.emision.fechaEmision || "")}</strong></td>
+                <td style="text-align:center;">#${res.fila}</td>
+                <td style="font-family:monospace; font-weight:700;">${escapeHtml(formatearCodigoNAVisual(res.item.notifical))}</td>
+                <td><strong>${escapeHtml(res.item.destinatario || "")}</strong></td>
+                <td>${escapeHtml(res.item.direccion || "")} (${escapeHtml(res.item.cp || "")} ${escapeHtml(res.item.poblacion || "")})</td>
+                <td>${escapeHtml(res.item.remitente || "")} <small>(${escapeHtml(res.item.servicio || "")})</small></td>
+                <td style="text-align:center; white-space:nowrap;">
+                  <button type="button" class="btn btn-correos btn-xs btn-lookup-correos" data-ridx="${rIdx}">Seguir en Correos</button>
+                  <button type="button" class="btn btn-outline btn-xs btn-lookup-emision" data-ridx="${rIdx}">Ver emisión</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
         </table>
       </div>
     `;
+    box.classList.remove("hidden");
 
-    top.forEach((item, idx) => {
-      const codCompleto = normalizarCodigoNA(item.notifical);
-      if (codCompleto) {
-        try {
-          JsBarcode(`#lookup-bar-${idx}`, codCompleto, {
-            format: "CODE128",
-            width: 1.4,
-            height: 30,
-            displayValue: false,
-            margin: 2
-          });
-        } catch (_) {}
-      }
+    box.querySelectorAll(".btn-lookup-correos").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const rIdx = parseInt(btn.getAttribute("data-ridx"), 10);
+        const res = resultados[rIdx];
+        if (res) abrirLocalizadorCorreos(res.item);
+      });
     });
 
-    resBox.querySelectorAll("button[data-lookup-correos]").forEach(btn => {
+    box.querySelectorAll(".btn-lookup-emision").forEach(btn => {
       btn.addEventListener("click", () => {
-        consultarCodigoEnCorreos(btn.getAttribute("data-lookup-correos"));
+        const rIdx = parseInt(btn.getAttribute("data-ridx"), 10);
+        const res = resultados[rIdx];
+        if (res && res.emision) {
+          mostrarDetalleEmision(res.emision);
+          document.getElementById("detalleEmisionCard").scrollIntoView({ behavior: "smooth" });
+        }
       });
     });
   }
 
-  document.getElementById("adminBuscarCodigoNA").addEventListener("input", ejecutarBusquedaRapidaCodigoNA);
+  document.getElementById("adminBuscarCodigoNA").addEventListener("input", ejecutarBusquedaCodigoNA);
   document.getElementById("btnLimpiarBuscarCodigoNA").addEventListener("click", () => {
     document.getElementById("adminBuscarCodigoNA").value = "";
-    ejecutarBusquedaRapidaCodigoNA();
+    const box = document.getElementById("adminBuscarCodigoNAResultado");
+    box.classList.add("hidden");
+    box.innerHTML = "";
   });
 
-  async function cargarHistorialEmisionesAdmin() {
-    if (!isAdmin) return;
-    const tbody = document.getElementById("adminHistorialBody");
-    try {
-      const [emisionesSnap, notifSnap] = await Promise.all([
-        getDocs(collection(db, "emisiones")),
-        getDocs(collection(db, "notificaciones"))
-      ]);
-
-      const todasNotifs = [];
-      notifSnap.forEach(d => todasNotifs.push({ id: d.id, ...d.data() }));
-      todosLosEnviosAdminCache = todasNotifs;
-
-      if (document.getElementById("adminBuscarCodigoNA").value.trim()) {
-        ejecutarBusquedaRapidaCodigoNA();
-      }
-
-      const emisiones = [];
-      emisionesSnap.forEach(d => emisiones.push({ id: d.id, ...d.data() }));
-
-      const fechasConFicha = new Set(emisiones.map(e => e.fechaEmision));
-      const agrupadasLegacy = new Map();
-      todasNotifs.forEach(n => {
-        if (n.estado === "tramitado" && n.fechaEmision && !fechasConFicha.has(n.fechaEmision)) {
-          if (!agrupadasLegacy.has(n.fechaEmision)) {
-            agrupadasLegacy.set(n.fechaEmision, []);
-          }
-          agrupadasLegacy.get(n.fechaEmision).push(n);
-        }
-      });
-
-      agrupadasLegacy.forEach((items, fechaEm) => {
-        items.sort((a, b) => String(a.notifical || "").localeCompare(String(b.notifical || "")));
-        emisiones.push({
-          id: `legacy_${fechaEm}`,
-          fechaEmision: fechaEm,
-          codigoInicial: formatearCodigoNAVisual(items[0]?.notifical),
-          codigoFinal: formatearCodigoNAVisual(items[items.length - 1]?.notifical),
-          totalEnvios: items.length,
-          consolidadoPor: "Registro histórico",
-          notificacionIds: items.map(x => x.id),
-          creadoEn: items[0]?.creadoEn || null
-        });
-      });
-
-      emisiones.sort((a, b) => {
-        const diffFecha = fechaAOrdenNumerico(b.fechaEmision) - fechaAOrdenNumerico(a.fechaEmision);
-        if (diffFecha !== 0) return diffFecha;
-        return (b.creadoEn?.seconds || 0) - (a.creadoEn?.seconds || 0);
-      });
-
-      if (emisiones.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Aún no hay emisiones consolidadas registradas en el historial.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = "";
-      emisiones.forEach((em, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(em.fechaEmision || "")}</strong></td>
-          <td><code>${escapeHtml(em.codigoInicial || "—")}</code></td>
-          <td><code>${escapeHtml(em.codigoFinal || "—")}</code></td>
-          <td><strong>${em.totalEnvios || 0}</strong> envío(s)</td>
-          <td>${escapeHtml(em.consolidadoPor || "Administrador")}</td>
-          <td style="text-align:center; white-space:nowrap;">
-            <button type="button" class="btn btn-outline btn-sm" data-hist-ver="${idx}">Ver listado</button>
-            <button type="button" class="btn btn-correos btn-sm" data-hist-print="${idx}">Reimprimir Correos</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      function obtenerNotificacionesDeEmision(em) {
-        let regs = [];
-        if (Array.isArray(em.notificacionIds) && em.notificacionIds.length > 0) {
-          const idSet = new Set(em.notificacionIds);
-          regs = todasNotifs.filter(n => idSet.has(n.id));
-        }
-        if (regs.length === 0) {
-          regs = todasNotifs.filter(n => n.fechaEmision === em.fechaEmision && n.estado === "tramitado");
-        }
-        regs.sort((a, b) => String(a.notifical || "").localeCompare(String(b.notifical || "")));
-        return regs;
-      }
-
-      tbody.querySelectorAll("button[data-hist-ver]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const em = emisiones[Number(btn.getAttribute("data-hist-ver"))];
-          if (!em) return;
-          const regs = obtenerNotificacionesDeEmision(em);
-          if (regs.length === 0) {
-            await mostrarAvisoPersonalizado(
-              "Las notificaciones de esta emisión ya no figuran en la base de datos.",
-              "Sin registros asociados",
-              "",
-              "warn"
-            );
-            return;
-          }
-          mostrarDetalleEmision(em, regs);
-        });
-      });
-
-      tbody.querySelectorAll("button[data-hist-print]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const em = emisiones[Number(btn.getAttribute("data-hist-print"))];
-          if (!em) return;
-          const regs = obtenerNotificacionesDeEmision(em);
-          if (regs.length === 0) {
-            await mostrarAvisoPersonalizado(
-              "No quedan notificaciones asociadas a esta emisión para generar el impreso.",
-              "Sin registros para imprimir",
-              "",
-              "warn"
-            );
-            return;
-          }
-          await abrirImpresoOficialCorreos(regs, em.fechaEmision);
-        });
-      });
-    } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--danger);">Error cargando historial: ${escapeHtml(err.message)}</td></tr>`;
-    }
-  }
-
-  function mostrarDetalleEmision(emision, regs) {
-    detalleEmisionActual = { emision, regs };
+  function mostrarDetalleEmision(emision) {
+    if (!emision) return;
+    detalleEmisionActual = emision;
     const card = document.getElementById("detalleEmisionCard");
     const titulo = document.getElementById("detalleEmisionTitulo");
     const tbody = document.getElementById("detalleEmisionBody");
 
-    titulo.textContent = `Emisión del ${emision.fechaEmision} · ${regs.length} envío(s) (${emision.codigoInicial} – ${emision.codigoFinal})`;
-    tbody.innerHTML = "";
+    const items = Array.isArray(emision.items) ? emision.items : [];
+    titulo.textContent = `Detalle de emisión del ${emision.fechaEmision} (${items.length} envíos · ${formatearCodigoNAVisual(emision.codigoInicial)} a ${formatearCodigoNAVisual(emision.codigoFinal)})`;
 
-    regs.forEach((item, idx) => {
-      const codCompleto = normalizarCodigoNA(item.notifical);
-      const codVisual = formatearCodigoNAVisual(item.notifical);
-      const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
-      const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} (${item.pais})`;
-      const usuarioManda = item.remitente || item.emailUsuario || "—";
-      const badgeManual = item.codigoManual ? `<span class="pill-state pill-manual">Manual</span>` : "";
-
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td style="text-align:center; font-weight:700;">${idx + 1}</td>
-        <td><strong>${escapeHtml(usuarioManda)}</strong></td>
-        <td><strong>${escapeHtml(item.servicio || "")}</strong><br><span style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.seccion || "")}</span></td>
-        <td><strong>${escapeHtml(item.destinatario || "")}</strong></td>
-        <td>${escapeHtml(item.direccion || "")}</td>
-        <td>${escapeHtml(item.cp || "")}</td>
-        <td>${escapeHtml(item.poblacion || "")}</td>
-        <td>${escapeHtml(provPais)}</td>
-        <td class="barcode-cell">
-          <svg id="hist-bar-${idx}"></svg>
-          <div class="barcode-label">${escapeHtml(codVisual)}${badgeManual}</div>
-          ${codCompleto ? `<div><button type="button" class="btn btn-correos btn-xs" data-hist-correos-code="${escapeHtml(codCompleto)}">Consultar en Correos</button></div>` : ""}
-        </td>
-        <td style="text-align:center; white-space:nowrap;">
-          <button type="button" class="btn btn-outline btn-sm" data-hist-na-id="${item.id}">Cambiar NA</button>
-        </td>
+    tbody.innerHTML = items.map((r, idx) => {
+      const codNorm = normalizarCodigoNA(r.notifical);
+      const codVis = formatearCodigoNAVisual(r.notifical);
+      const provPais = [r.provincia, r.pais && r.pais !== "España" ? r.pais : ""].filter(Boolean).join(" · ");
+      return `
+        <tr>
+          <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+          <td><strong>${escapeHtml(r.remitente || "")}</strong><br/><small>${escapeHtml(r.emailUsuario || "")}</small></td>
+          <td>${escapeHtml(r.servicio || "")}<br/><small>${escapeHtml(r.seccion || "")}</small></td>
+          <td><strong>${escapeHtml(r.destinatario || "")}</strong></td>
+          <td>${escapeHtml(r.direccion || "")}</td>
+          <td>${escapeHtml(r.cp || "")}</td>
+          <td>${escapeHtml(r.poblacion || "")}</td>
+          <td>${escapeHtml(provPais)}</td>
+          <td class="barcode-cell">
+            <svg class="det-barcode-svg" data-code="${escapeHtml(codNorm)}"></svg>
+            <div class="barcode-label">${escapeHtml(codVis)}</div>
+          </td>
+          <td style="text-align:center;">
+            <button type="button" class="btn btn-correos btn-xs btn-det-correos" data-idx="${idx}">Seguir en Correos</button>
+          </td>
+        </tr>
       `;
-      tbody.appendChild(tr);
+    }).join("");
 
-      if (codCompleto) {
-        try {
-          JsBarcode(`#hist-bar-${idx}`, codCompleto, {
-            format: "CODE128",
-            width: 1.45,
-            height: 34,
-            displayValue: false,
-            margin: 2
-          });
-        } catch (_) {}
+    tbody.querySelectorAll(".det-barcode-svg").forEach(svg => {
+      const code = svg.getAttribute("data-code");
+      if (code) {
+        JsBarcode(svg, code, {
+          format: "CODE128",
+          width: 1.2,
+          height: 32,
+          displayValue: false,
+          margin: 2
+        });
       }
     });
 
-    tbody.querySelectorAll("button[data-hist-correos-code]").forEach(btn => {
+    tbody.querySelectorAll(".btn-det-correos").forEach(btn => {
       btn.addEventListener("click", () => {
-        consultarCodigoEnCorreos(btn.getAttribute("data-hist-correos-code"));
-      });
-    });
-
-    tbody.querySelectorAll("button[data-hist-na-id]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const docId = btn.getAttribute("data-hist-na-id");
-        const reg = regs.find(x => x.id === docId);
-        if (reg) cambiarCodigoNAManualRegistro(reg, "detalle");
+        const idx = parseInt(btn.getAttribute("data-idx"), 10);
+        const item = items[idx];
+        if (item) abrirLocalizadorCorreos(item);
       });
     });
 
     card.classList.remove("hidden");
-    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  document.getElementById("btnRecargarHistorial").addEventListener("click", cargarHistorialEmisionesAdmin);
+  document.getElementById("btnReimprimirDetalleCorreos").addEventListener("click", () => {
+    if (!detalleEmisionActual || !Array.isArray(detalleEmisionActual.items)) return;
+    abrirImpresoOficialCorreos(detalleEmisionActual.items, detalleEmisionActual.fechaEmision || fechaHoyDDMMAAAA());
+  });
+
   document.getElementById("btnCerrarDetalleEmision").addEventListener("click", () => {
     document.getElementById("detalleEmisionCard").classList.add("hidden");
     detalleEmisionActual = null;
   });
-  document.getElementById("btnReimprimirDetalleCorreos").addEventListener("click", async () => {
-    if (!detalleEmisionActual) return;
-    await abrirImpresoOficialCorreos(detalleEmisionActual.regs, detalleEmisionActual.emision.fechaEmision);
-  });
 
-  // ==========================================
-  // GESTIÓN DE USUARIOS ADMINISTRADOR
-  // ==========================================
+  document.getElementById("btnRecargarHistorial").addEventListener("click", cargarHistorialEmisiones);
+
+  // GESTIÓN DE USUARIOS (ADMINISTRADOR)
+  const adminUsuariosBody = document.getElementById("adminUsuariosBody");
+  const adminUsuariosMsg = document.getElementById("adminUsuariosMsg");
 
   async function cargarUsuariosAdmin() {
     if (!isAdmin) return;
-    const tbody = document.getElementById("adminUsuariosBody");
-    const msgEl = document.getElementById("adminUsuariosMsg");
+    adminUsuariosMsg.classList.add("hidden");
+    adminUsuariosBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Cargando usuarios...</td></tr>`;
 
     try {
       const snap = await getDocs(collection(db, "usuarios"));
-      const usuarios = [];
-      snap.forEach(d => usuarios.push({ id: d.id, ...d.data() }));
-
-      if (usuarios.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No hay fichas de usuarios registradas todavía.</td></tr>`;
+      if (snap.empty) {
+        adminUsuariosBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No hay usuarios registrados.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = "";
-      usuarios.forEach(u => {
-        const anulado = Boolean(u.anulado);
-        const estadoHtml = anulado
-          ? `<span class="pill-state pill-anulado">Anulada</span>`
-          : `<span class="pill-state pill-activo">Activa</span>`;
+      const lista = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+      lista.sort((a, b) => (a.nombre || a.email || "").localeCompare(b.nombre || b.email || "", "es"));
 
-        const descUsuario = `${u.nombre || "Sin nombre"} (${u.email || ""})`;
+      adminUsuariosBody.innerHTML = lista.map(u => {
+        const activo = u.activo !== false;
+        const esCuentaAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL;
+        const pill = activo
+          ? `<span class="pill-state pill-activo">Activo</span>`
+          : `<span class="pill-state pill-anulado">Anulado</span>`;
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(u.nombre || "Sin nombre")}</strong></td>
-          <td>${escapeHtml(u.email || "")}</td>
-          <td>${escapeHtml(u.servicio || "")}</td>
-          <td>${escapeHtml(u.seccion || "")}</td>
-          <td>${estadoHtml}</td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline btn-sm" data-action="puesto" data-id="${u.id}">Editar puesto</button>
-            ${anulado
-              ? `<button type="button" class="btn btn-accent btn-sm" data-action="reactivar" data-id="${u.id}" data-user="${escapeHtml(descUsuario)}">Reactivar</button>`
-              : `<button type="button" class="btn btn-warn btn-sm" data-action="anular" data-id="${u.id}" data-user="${escapeHtml(descUsuario)}">Anular cuenta</button>`
-            }
-            <button type="button" class="btn btn-danger btn-sm" data-action="borrar" data-id="${u.id}" data-user="${escapeHtml(descUsuario)}">Eliminar ficha</button>
-          </td>
+        const acciones = esCuentaAdmin
+          ? `<span style="font-size:0.8rem; color:var(--muted);">Administrador principal</span>`
+          : `
+            <button type="button" class="btn btn-outline btn-xs btn-usr-puesto" data-uid="${u.uid}">Cambiar destino</button>
+            <button type="button" class="btn ${activo ? "btn-warn" : "btn-accent"} btn-xs btn-toggle-usr" data-uid="${u.uid}" data-activo="${activo}">
+              ${activo ? "Anular" : "Reactivar"}
+            </button>
+            <button type="button" class="btn btn-danger btn-xs btn-del-usr" data-uid="${u.uid}" data-email="${escapeHtml(u.email || "")}">Borrar</button>
+          `;
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(u.nombre || "Sin nombre")}</strong></td>
+            <td>${escapeHtml(u.email || "")}</td>
+            <td>${escapeHtml(u.servicio || "")}</td>
+            <td>${escapeHtml(u.seccion || "")}</td>
+            <td>${pill}</td>
+            <td style="white-space:nowrap;">${acciones}</td>
+          </tr>
         `;
-        tbody.appendChild(tr);
+      }).join("");
+
+      adminUsuariosBody.querySelectorAll(".btn-usr-puesto").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.getAttribute("data-uid");
+          const usr = lista.find(x => x.uid === uid);
+          if (!usr) return;
+          const res = await pedirCambioPuestoUsuarioModal(usr);
+          if (!res) return;
+          await updateDoc(doc(db, "usuarios", uid), {
+            servicio: res.servicio,
+            seccion: res.seccion
+          });
+          adminUsuariosMsg.textContent = `Destino actualizado a ${res.servicio} · ${res.seccion} para ${usr.nombre || usr.email}.`;
+          adminUsuariosMsg.className = "status-banner ok";
+          adminUsuariosMsg.classList.remove("hidden");
+          cargarUsuariosAdmin();
+        });
       });
 
-      tbody.querySelectorAll("button[data-action]").forEach(btn => {
+      adminUsuariosBody.querySelectorAll(".btn-toggle-usr").forEach(btn => {
         btn.addEventListener("click", async () => {
-          const id = btn.getAttribute("data-id");
-          const action = btn.getAttribute("data-action");
-          const userDesc = btn.getAttribute("data-user");
-          const usrObj = usuarios.find(x => x.id === id);
+          const uid = btn.getAttribute("data-uid");
+          const estabaActivo = btn.getAttribute("data-activo") === "true";
+          await updateDoc(doc(db, "usuarios", uid), { activo: !estabaActivo });
+          adminUsuariosMsg.textContent = estabaActivo ? "Usuario anulado." : "Usuario reactivado.";
+          adminUsuariosMsg.className = "status-banner ok";
+          adminUsuariosMsg.classList.remove("hidden");
+          cargarUsuariosAdmin();
+        });
+      });
 
-          if (action === "puesto" && usrObj) {
-            const nuevoPuesto = await solicitarPuestoUsuarioModal(usrObj);
-            if (!nuevoPuesto) return;
-            try {
-              await updateDoc(doc(db, "usuarios", id), {
-                servicio: nuevoPuesto.servicio,
-                seccion: nuevoPuesto.seccion,
-                actualizadoEn: serverTimestamp()
-              });
-
-              const respaldoPrevio = leerRespaldoLocalPerfil(usrObj.uid || id, usrObj.email);
-              guardarRespaldoLocalPerfil(usrObj.uid || id, usrObj.email, {
-                ...(respaldoPrevio || {}),
-                uid: usrObj.uid || id,
-                email: usrObj.email || "",
-                nombre: usrObj.nombre || "",
-                servicio: nuevoPuesto.servicio,
-                seccion: nuevoPuesto.seccion,
-                anulado: Boolean(usrObj.anulado)
-              });
-
-              if (currentUser && (currentUser.uid === id || currentUser.uid === usrObj.uid || (currentUser.email || "").toLowerCase() === (usrObj.email || "").toLowerCase())) {
-                currentProfile = {
-                  ...currentProfile,
-                  servicio: nuevoPuesto.servicio,
-                  seccion: nuevoPuesto.seccion
-                };
-                poblarServicios(solServicio, solSeccion, nuevoPuesto.servicio, nuevoPuesto.seccion);
-                document.getElementById("userInfoBadge").textContent = `${currentProfile.nombre || currentUser.email} · ${nuevoPuesto.servicio}`;
-              }
-
-              msgEl.className = "status-banner ok";
-              msgEl.textContent = `Destino actualizado para ${usrObj.nombre || usrObj.email}: ${nuevoPuesto.servicio} · ${nuevoPuesto.seccion}.`;
-              msgEl.classList.remove("hidden");
-            } catch (err) {
-              msgEl.className = "status-banner err";
-              msgEl.textContent = "Error al actualizar el puesto: " + err.message;
-              msgEl.classList.remove("hidden");
-            }
-          } else if (action === "anular") {
-            const confirmado = await solicitarConfirmacionPersonalizada({
-              titulo: "Anular cuenta de usuario",
-              badge: "Bloqueo de acceso",
-              mensaje: "¿Anular esta cuenta de usuario? No podrá volver a entrar ni grabar envíos.",
-              detalle: userDesc,
-              tono: "warn",
-              textoAceptar: "Anular cuenta",
-              textoCancelar: "Cancelar"
-            });
-            if (!confirmado) return;
-            await updateDoc(doc(db, "usuarios", id), { anulado: true });
-          } else if (action === "reactivar") {
-            await updateDoc(doc(db, "usuarios", id), { anulado: false });
-          } else if (action === "borrar") {
-            const confirmado = await solicitarConfirmacionPersonalizada({
-              titulo: "Eliminar ficha de usuario",
-              badge: "Acción irreversible",
-              mensaje: "¿Eliminar permanentemente esta ficha de usuario de la lista?",
-              detalle: userDesc,
-              tono: "danger",
-              textoAceptar: "Eliminar ficha",
-              textoCancelar: "Cancelar"
-            });
-            if (!confirmado) return;
-            await deleteDoc(doc(db, "usuarios", id));
-          }
+      adminUsuariosBody.querySelectorAll(".btn-del-usr").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.getAttribute("data-uid");
+          const email = btn.getAttribute("data-email");
+          const ok = await mostrarDialogo({
+            titulo: "Eliminar ficha de usuario",
+            mensaje: `¿Seguro que deseas borrar la ficha del usuario ${email}? Sus notificaciones enviadas no se eliminarán.`,
+            tono: "danger",
+            textoAceptar: "Eliminar usuario",
+            textoCancelar: "Cancelar"
+          });
+          if (!ok) return;
+          await deleteDoc(doc(db, "usuarios", uid));
+          adminUsuariosMsg.textContent = "Ficha de usuario eliminada.";
+          adminUsuariosMsg.className = "status-banner ok";
+          adminUsuariosMsg.classList.remove("hidden");
           cargarUsuariosAdmin();
         });
       });
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--danger);">Error cargando usuarios: ${escapeHtml(err.message)}</td></tr>`;
+      adminUsuariosBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#b91c1c;">Error: ${escapeHtml(err.message)}</td></tr>`;
     }
   }
 
