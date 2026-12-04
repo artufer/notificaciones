@@ -3,204 +3,154 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control de Notificaciones Administrativas · Diputación de León</title>
+  <title>Notificaciones Administrativas · Diputación de León</title>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <style>
     :root {
       --primary: #1e3a8a;
       --primary-hover: #172554;
       --accent: #0f766e;
-      --accent-hover: #115e59;
+      --correos-blue: #004b87;
+      --correos-yellow: #ffcc00;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #cbd5e1;
       --danger: #b91c1c;
-      --danger-bg: #fef2f2;
-      --success: #15803d;
-      --success-bg: #f0fdf4;
       --warn: #b45309;
-      --warn-bg: #fffbeb;
+      --ok: #15803d;
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
     }
 
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      background: linear-gradient(90deg, var(--primary) 0%, #1d4ed8 100%);
       color: #fff;
-      padding: 16px 24px;
+      padding: 14px 24px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      flex-wrap: wrap;
       gap: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
 
-    header h1 {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
     }
 
-    header p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: #cbd5e1;
+    .brand span {
+      font-size: 0.82rem;
+      opacity: 0.9;
+      display: block;
     }
 
     .user-bar {
       display: flex;
       align-items: center;
       gap: 10px;
+      font-size: 0.88rem;
       flex-wrap: wrap;
     }
 
-    .badge-user {
-      background: rgba(255,255,255,0.15);
-      border: 1px solid rgba(255,255,255,0.25);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-    }
-
     .badge-admin {
-      background: #f59e0b;
-      color: #111827;
+      background: var(--correos-yellow);
+      color: #000;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.75rem;
-      text-transform: uppercase;
     }
 
     .container {
-      max-width: 1340px;
-      margin: 24px auto;
+      max-width: 1240px;
+      margin: 22px auto;
       padding: 0 16px;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 20px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-    }
-
-    .card-header h2 {
-      margin: 0;
-      font-size: 1.08rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .step-pill {
-      background: var(--primary);
-      color: #fff;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.82rem;
-      font-weight: 700;
+    .auth-box {
+      max-width: 480px;
+      margin: 36px auto;
     }
 
     .tabs {
       display: flex;
       gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
     }
 
     .tab-btn {
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 16px;
-      border-radius: 8px;
+      background: transparent;
+      border: none;
+      padding: 8px 14px;
+      font-size: 0.92rem;
       font-weight: 600;
-      font-size: 0.9rem;
+      color: var(--muted);
       cursor: pointer;
+      border-radius: 6px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: all 0.15s;
+      gap: 6px;
     }
 
     .tab-btn.active {
       background: var(--primary);
       color: #fff;
-      border-color: var(--primary);
     }
 
-    .tab-counter {
-      background: #dc2626;
-      color: #ffffff;
+    .tab-count-badge {
+      background: var(--danger);
+      color: #fff;
       font-size: 0.74rem;
-      font-weight: 800;
-      min-width: 21px;
-      height: 21px;
-      padding: 0 6px;
+      font-weight: 700;
+      padding: 1px 7px;
       border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      line-height: 1.35;
     }
 
-    .tab-btn.active .tab-counter {
-      background: #facc15;
-      color: #0f172a;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
+    .tab-btn.active .tab-count-badge {
+      background: var(--correos-yellow);
+      color: #000;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
     }
 
-    .grid-address-bottom {
+    .grid-3 {
       display: grid;
-      grid-template-columns: 140px 1.6fr 1fr 145px;
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    @media (max-width: 860px) {
-      .grid-3, .grid-2, .grid-address-bottom {
-        grid-template-columns: 1fr;
-      }
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
     }
 
     .field {
@@ -210,91 +160,100 @@
     }
 
     label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
+      font-size: 0.84rem;
+      font-weight: 600;
       color: #334155;
-      letter-spacing: 0.02em;
     }
 
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
+    input, select {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.92rem;
       font-family: inherit;
       background: #fff;
-      color: var(--text);
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
-    input:focus, select:focus, textarea:focus {
-      outline: none;
+    input:focus, select:focus {
+      outline: 2px solid #93c5fd;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
     }
 
     .btn {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.05s;
       text-decoration: none;
     }
 
-    .btn:active { transform: translateY(1px); }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { background: var(--accent-hover); }
-    .btn-correos { background: #eab308; color: #0f172a; font-weight: 700; border: 1px solid #ca8a04; }
-    .btn-correos:hover { background: #facc15; }
-    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: #f8fafc; }
+    .btn-accent:hover { filter: brightness(0.94); }
+    .btn-correos { background: var(--correos-blue); color: #fff; }
+    .btn-correos:hover { filter: brightness(1.08); }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-warn:hover { filter: brightness(0.94); }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover { background: #991b1b; }
-    .btn-warn { background: #d97706; color: #fff; }
-    .btn-warn:hover { background: #b45309; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
-    .btn-xs { padding: 4px 8px; font-size: 0.75rem; margin-top: 4px; }
+    .btn-danger:hover { filter: brightness(0.92); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-xs { padding: 3px 8px; font-size: 0.74rem; border-radius: 5px; }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    .step-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 12px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
 
     .status-banner {
-      margin-top: 12px;
       padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-    }
-
-    .status-banner.ok {
-      background: var(--success-bg);
-      border-color: #86efac;
-      color: var(--success);
-    }
-
-    .status-banner.warn {
-      background: var(--warn-bg);
-      border-color: #fcd34d;
-      color: var(--warn);
+      border-radius: 7px;
+      font-size: 0.88rem;
+      margin-top: 12px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
     }
 
     .status-banner.err {
-      background: var(--danger-bg);
-      border-color: #fca5a5;
+      background: #fef2f2;
       color: var(--danger);
+      border-color: #fecaca;
     }
 
-    .locality-chips {
+    .status-banner.ok {
+      background: #f0fdf4;
+      color: var(--ok);
+      border-color: #bbf7d0;
+    }
+
+    .status-banner.warn {
+      background: #fffbeb;
+      color: var(--warn);
+      border-color: #fde68a;
+    }
+
+    .chips-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
@@ -303,180 +262,73 @@
     }
 
     .chip-btn {
-      background: #e0e7ff;
-      color: #1e3a8a;
-      border: 1px solid #93c5fd;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.8rem;
+      padding: 3px 10px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .chip-btn:hover { background: #bfdbfe; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
+    .chip-btn:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
     }
 
-    th, td {
-      border: 1px solid #cbd5e1;
-      padding: 9px 10px;
-      text-align: left;
-      vertical-align: middle;
-    }
-
-    th {
-      background: #f1f5f9;
-      font-weight: 700;
-      color: #1e293b;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-    }
-
-    tr:nth-child(even) td { background: #f8fafc; }
-
-    .auth-wrapper {
-      max-width: 480px;
-      margin: 40px auto;
-    }
-
-    .auth-toggle {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
-
-    .auth-toggle button {
-      flex: 1;
-      padding: 12px;
-      background: none;
-      border: none;
-      border-bottom: 3px solid transparent;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      color: var(--muted);
-    }
-
-    .auth-toggle button.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-    }
-
-    .hidden { display: none !important; }
-
-    .pill-state {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-    .pill-pendiente { background: #fef3c7; color: #92400e; }
-    .pill-tramitado { background: #dcfce7; color: #166534; }
-    .pill-anulado { background: #fee2e2; color: #991b1b; }
-    .pill-activo { background: #dbeafe; color: #1e40af; }
-    .pill-solicitud-borrado { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .pill-dup { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-
-    .barcode-cell {
-      text-align: center;
-      background: #fff !important;
-      padding: 6px 8px;
-      min-width: 215px;
-    }
-
-    .barcode-label {
-      font-family: "Courier New", Courier, monospace;
-      font-weight: 700;
-      font-size: 0.85rem;
-      letter-spacing: 0.05em;
-      margin-top: 2px;
-    }
-
-    .search-bar-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px 14px;
+    .solicitudes-box {
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      border-radius: 8px;
+      padding: 14px;
       margin-bottom: 16px;
     }
 
-    .search-bar-box input {
-      flex: 1;
-      min-width: 240px;
+    .solicitudes-title {
+      margin: 0 0 8px 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--danger);
     }
 
-    .na-lookup-box {
-      background: #eff6ff;
-      border: 1.5px solid #93c5fd;
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-    }
-
-    .na-lookup-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-    }
-
-    .na-lookup-result {
-      margin-top: 12px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-
-    .emision-list {
+    .emision-acordeon {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .emision-item {
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
       overflow: hidden;
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
     .emision-item.open {
-      border-color: var(--primary);
-      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.08);
+      border-color: #93c5fd;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.08);
     }
 
     .emision-trigger {
       width: 100%;
       background: #f8fafc;
       border: none;
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 12px;
       cursor: pointer;
       text-align: left;
-      transition: background 0.15s;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
     }
 
     .emision-trigger:hover {
       background: #eff6ff;
-    }
-
-    .emision-item.open .emision-trigger {
-      background: #e0e7ff;
-      border-bottom: 1px solid #c7d2fe;
     }
 
     .emision-fecha-grupo {
@@ -489,88 +341,126 @@
     .emision-fecha-badge {
       background: var(--primary);
       color: #fff;
-      font-weight: 700;
-      font-size: 0.92rem;
-      padding: 4px 12px;
+      padding: 3px 10px;
       border-radius: 999px;
-      letter-spacing: 0.02em;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
 
     .emision-meta {
-      font-size: 0.86rem;
-      color: #334155;
+      font-size: 0.84rem;
+      color: var(--muted);
       font-weight: 600;
     }
 
     .emision-chevron {
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.82rem;
       color: var(--primary);
+      font-weight: 700;
       white-space: nowrap;
     }
 
     .emision-panel {
-      padding: 16px;
-      background: #ffffff;
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border);
+      background: #fff;
     }
 
-    .solicitudes-box {
-      border: 1.5px solid #fca5a5;
-      background: #fef2f2;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 20px;
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.86rem;
     }
 
-    .solicitudes-box h3 {
-      margin: 0 0 8px;
-      font-size: 1rem;
-      color: #991b1b;
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 9px;
+      text-align: left;
+      vertical-align: middle;
     }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .pill-state {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .pill-pendiente { background: #fef3c7; color: #92400e; }
+    .pill-tramitado { background: #dcfce7; color: #166534; }
+    .pill-activo { background: #dcfce7; color: #166534; }
+    .pill-anulado { background: #fee2e2; color: #991b1b; }
+    .pill-solicitud-borrado { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .pill-dup { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .pill-manual { background: #e0e7ff; color: #1e3a8a; border: 1px solid #a5b4fc; margin-left: 4px; }
+
+    .barcode-cell {
+      text-align: center;
+      min-width: 195px;
+    }
+
+    .barcode-cell svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .barcode-label {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 2px;
+      margin-bottom: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .hidden { display: none !important; }
 
     .toast-copiado {
       position: fixed;
       bottom: 22px;
       right: 22px;
+      z-index: 10000;
       background: #0f172a;
-      color: #ffffff;
-      border: 1.5px solid #eab308;
-      border-radius: 12px;
-      padding: 12px 18px;
-      font-size: 0.88rem;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
-      z-index: 2500;
-      max-width: 390px;
-      line-height: 1.45;
-      animation: modalScaleIn 0.16s ease-out;
+      color: #fff;
+      border-left: 5px solid var(--correos-yellow);
+      padding: 12px 16px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      font-size: 0.86rem;
+      line-height: 1.4;
+      max-width: 360px;
     }
 
-    .toast-copiado strong {
-      color: #facc15;
-    }
-
+    /* Modales personalizados */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(3px);
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 9999;
       padding: 16px;
-      z-index: 2000;
-      animation: modalFadeIn 0.16s ease-out;
     }
 
     .modal-card {
+      background: #fff;
+      border-radius: 10px;
       width: 100%;
-      max-width: 460px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 16px;
+      max-width: 440px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
       overflow: hidden;
-      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.28);
-      animation: modalScaleIn 0.18s ease-out;
+      border: 1px solid var(--border);
     }
 
     .modal-card.modal-wide {
@@ -578,108 +468,88 @@
     }
 
     .modal-header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #ffffff;
-      padding: 16px 20px;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      align-items: center;
     }
 
-    .modal-header.tone-danger {
-      background: linear-gradient(135deg, #450a0a 0%, #b91c1c 100%);
-    }
-
-    .modal-header.tone-warn {
-      background: linear-gradient(135deg, #451a03 0%, #b45309 100%);
-    }
-
-    .modal-header.tone-accent {
-      background: linear-gradient(135deg, #042f2e 0%, #0f766e 100%);
-    }
+    .modal-header.tone-danger { background: var(--danger); }
+    .modal-header.tone-warn { background: var(--warn); }
+    .modal-header.tone-accent { background: var(--accent); }
 
     .modal-header-title {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.96rem;
     }
 
     .modal-badge {
-      background: #eab308;
-      color: #0f172a;
+      background: var(--correos-yellow);
+      color: #000;
       font-size: 0.72rem;
       font-weight: 800;
-      text-transform: uppercase;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      letter-spacing: 0.04em;
     }
 
     .modal-badge.badge-light {
-      background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
     }
 
     .modal-close {
-      background: rgba(255, 255, 255, 0.14);
+      background: transparent;
       border: none;
-      color: #ffffff;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      font-size: 1.1rem;
+      color: #fff;
+      font-size: 1.35rem;
       line-height: 1;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-close:hover {
-      background: rgba(255, 255, 255, 0.25);
+      padding: 0 4px;
     }
 
     .modal-body {
-      padding: 20px;
+      padding: 16px;
     }
 
     .modal-desc {
-      margin: 0;
-      font-size: 0.94rem;
+      margin: 0 0 12px 0;
+      font-size: 0.88rem;
       color: #334155;
-      line-height: 1.55;
+      line-height: 1.45;
     }
 
     .modal-subnote {
-      margin: 10px 0 0;
-      padding: 10px 12px;
-      border-radius: 8px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      font-size: 0.84rem;
-      color: #334155;
-      white-space: pre-line;
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      color: #475569;
+      margin-top: 8px;
+      line-height: 1.35;
     }
 
     .modal-date-input {
+      width: 100%;
       font-size: 1.05rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-align: center;
-      padding: 11px 14px;
+      padding: 10px 12px;
     }
 
     .modal-helper-bar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      align-items: center;
       margin-top: 8px;
-      font-size: 0.78rem;
-      color: #64748b;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
     .link-hoy {
@@ -687,282 +557,282 @@
       border: none;
       color: var(--primary);
       font-weight: 700;
-      font-size: 0.78rem;
       cursor: pointer;
       padding: 0;
       text-decoration: underline;
+      font-size: 0.8rem;
     }
 
     .modal-error {
       margin-top: 10px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--danger-bg);
-      border: 1px solid #fca5a5;
       color: var(--danger);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .modal-warn-inline {
+      margin-top: 10px;
+      color: var(--warn);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      padding: 7px 10px;
       font-size: 0.82rem;
       font-weight: 600;
     }
 
     .modal-footer {
-      padding: 14px 20px;
+      padding: 12px 16px;
       background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid var(--border);
       display: flex;
       justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
-    @keyframes modalFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes modalScaleIn {
-      from { opacity: 0; transform: scale(0.96) translateY(6px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
+    .print-only-header { display: none; }
 
     @media print {
-      header, .no-print, .tabs, .modal-backdrop, .toast-copiado { display: none !important; }
       body { background: #fff; }
+      header, .tabs, .no-print, .modal-backdrop, .toast-copiado { display: none !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
-      table { font-size: 11px; }
-      th, td { border: 1px solid #000; padding: 5px 6px; }
-      tr { page-break-inside: avoid; }
+      .print-only-header {
+        display: block;
+        margin-bottom: 12px;
+        border-bottom: 2px solid #000;
+        padding-bottom: 8px;
+      }
+      table { font-size: 0.78rem; }
+      th, td { padding: 5px 6px; }
     }
   </style>
 </head>
 <body>
 
 <header>
-  <div>
-    <h1>Notificaciones Administrativas · Diputación de León</h1>
-    <p>Registro departamental, control de remesas y generación de códigos NA</p>
+  <div class="brand">
+    <div>
+      <h1>Diputación de León · Notificaciones Administrativas</h1>
+      <span>Pabellón Niño Jesús · Registro y Control de Envíos</span>
+    </div>
   </div>
   <div class="user-bar" id="userBar" style="display:none;">
-    <span class="badge-user" id="userInfoBadge"></span>
-    <span class="badge-admin hidden" id="adminBadge">Administrador</span>
-    <button class="btn btn-outline btn-sm" id="btnLogout">Cerrar sesión</button>
+    <span id="userInfoBadge"></span>
+    <span id="adminBadge" class="badge-admin hidden">ADMINISTRADOR</span>
+    <button type="button" class="btn btn-outline btn-sm" id="btnLogout">Cerrar sesión</button>
   </div>
 </header>
 
 <div class="container">
 
-  <!-- PANTALLA DE ACCESO Y REGISTRO -->
-  <div id="authSection" class="auth-wrapper">
-    <div class="card">
-      <div class="auth-toggle">
-        <button id="tabLogin" class="active" type="button">Iniciar Sesión</button>
-        <button id="tabRegister" type="button">Crear Cuenta Nueva</button>
+  <!-- ACCESO Y REGISTRO -->
+  <div id="authSection" class="card auth-box">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabLogin">Iniciar sesión</button>
+      <button type="button" class="tab-btn" id="tabRegister">Crear cuenta de oficina</button>
+    </div>
+
+    <form id="loginForm">
+      <div class="field" style="margin-bottom:12px;">
+        <label for="loginEmail">Correo electrónico</label>
+        <input type="email" id="loginEmail" required placeholder="usuario@dipuleon.es" />
       </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="loginPass">Contraseña</label>
+        <input type="password" id="loginPass" required placeholder="••••••••" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Entrar</button>
+    </form>
 
-      <!-- FORMULARIO LOGIN -->
-      <form id="loginForm">
-        <div class="field" style="margin-bottom:12px;">
-          <label for="loginEmail">Correo electrónico</label>
-          <input type="email" id="loginEmail" required placeholder="usuario@dipuleon.es" />
-        </div>
-        <div class="field" style="margin-bottom:16px;">
-          <label for="loginPass">Contraseña</label>
-          <input type="password" id="loginPass" required placeholder="••••••••" />
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Entrar en la aplicación</button>
-      </form>
-
-      <!-- FORMULARIO ALTA DE NUEVO USUARIO -->
-      <form id="registerForm" class="hidden">
-        <div class="field" style="margin-bottom:12px;">
-          <label for="regNombre">Nombre y apellidos *</label>
-          <input type="text" id="regNombre" required placeholder="Ej. Laura Martínez Gómez" />
-        </div>
-        <div class="field" style="margin-bottom:12px;">
-          <label for="regServicio">Servicio *</label>
+    <form id="registerForm" class="hidden">
+      <div class="field" style="margin-bottom:12px;">
+        <label for="regNombre">Nombre y apellidos</label>
+        <input type="text" id="regNombre" required placeholder="Ej. María López García" />
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="field">
+          <label for="regServicio">Servicio</label>
           <select id="regServicio" required></select>
         </div>
-        <div class="field" style="margin-bottom:12px;">
-          <label for="regSeccion">Sección *</label>
+        <div class="field">
+          <label for="regSeccion">Sección</label>
           <select id="regSeccion" required></select>
         </div>
-        <div class="field" style="margin-bottom:12px;">
-          <label for="regEmail">Correo electrónico *</label>
-          <input type="email" id="regEmail" required placeholder="nombre.apellido@dipuleon.es" />
-        </div>
-        <div class="field" style="margin-bottom:16px;">
-          <label for="regPass">Contraseña (mínimo 6 caracteres) *</label>
-          <input type="password" id="regPass" minlength="6" required placeholder="••••••••" />
-        </div>
-        <button type="submit" class="btn btn-accent" style="width:100%;">Darme de alta y entrar</button>
-      </form>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label for="regEmail">Correo electrónico</label>
+        <input type="email" id="regEmail" required placeholder="usuario@dipuleon.es" />
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="regPass">Contraseña (mín. 6 caracteres)</label>
+        <input type="password" id="regPass" required minlength="6" placeholder="Mínimo 6 caracteres" />
+      </div>
+      <button type="submit" class="btn btn-accent" style="width:100%;">Registrar cuenta</button>
+    </form>
 
-      <div id="authMsg" class="status-banner hidden"></div>
-    </div>
+    <div id="authMsg" class="status-banner hidden"></div>
   </div>
 
   <!-- APLICACIÓN PRINCIPAL -->
   <div id="appSection" class="hidden">
 
     <div class="tabs no-print">
-      <button class="tab-btn active" data-view="viewSolicitud">Nueva Solicitud de Envío</button>
-      <button class="tab-btn" data-view="viewMisEnvios">Mis Remesas Enviadas</button>
-      <button class="tab-btn hidden" id="tabAdminConsolidar" data-view="viewAdminConsolidar">
-        <span>Consolidación Diaria y Códigos NA</span>
-        <span class="tab-counter hidden" id="badgeSolicitudesTab" title="Solicitudes de borrado pendientes">0</span>
+      <button type="button" class="tab-btn active" data-view="viewSolicitud">Nueva remesa de notificaciones</button>
+      <button type="button" class="tab-btn" data-view="viewMisEnvios">Mis remesas enviadas</button>
+      <button type="button" class="tab-btn hidden" id="tabAdminConsolidar" data-view="viewAdminConsolidar">
+        <span>Registro y Consolidación (Admin)</span>
+        <span id="badgeSolicitudesTab" class="tab-count-badge hidden">0</span>
       </button>
-      <button class="tab-btn hidden" id="tabAdminHistorial" data-view="viewAdminHistorial">Historial de Emisiones</button>
-      <button class="tab-btn hidden" id="tabAdminUsuarios" data-view="viewAdminUsuarios">Gestión de Usuarios</button>
+      <button type="button" class="tab-btn hidden" id="tabAdminHistorial" data-view="viewAdminHistorial">Historial de Emisiones</button>
+      <button type="button" class="tab-btn hidden" id="tabAdminUsuarios" data-view="viewAdminUsuarios">Gestión de Usuarios</button>
     </div>
 
-    <!-- VISTA 1: NUEVA SOLICITUD DE ENVÍO -->
-    <div id="viewSolicitud">
-      <div class="card">
-        <div class="card-header">
-          <h2><span class="step-pill">1</span> Identificación del Servicio Remitente</h2>
-          <button type="button" id="btnGuardarPerfilRemitente" class="btn btn-outline btn-sm">Guardar estos datos en mi perfil</button>
+    <!-- VISTA 1: NUEVA REMESA DE NOTIFICACIONES -->
+    <div id="viewSolicitud" class="card">
+      <div id="perfilAviso" class="status-banner warn hidden" style="margin-bottom:16px;"></div>
+
+      <h2 class="step-title">1. Datos del remitente (Servicio, Sección y quien lo manda)</h2>
+      <div class="grid-3">
+        <div class="field">
+          <label for="solServicio">Servicio *</label>
+          <select id="solServicio" required></select>
         </div>
-        <div class="grid-3">
-          <div class="field">
-            <label for="solServicio">Servicio *</label>
-            <select id="solServicio" required></select>
-          </div>
-          <div class="field">
-            <label for="solSeccion">Sección *</label>
-            <select id="solSeccion" required></select>
-          </div>
-          <div class="field">
-            <label for="solNombre">Nombre de quien lo manda *</label>
-            <input type="text" id="solNombre" required placeholder="Nombre y apellidos" />
-          </div>
+        <div class="field">
+          <label for="solSeccion">Sección *</label>
+          <select id="solSeccion" required></select>
         </div>
-        <div id="perfilAviso" class="status-banner hidden"></div>
+        <div class="field">
+          <label for="solNombre">Nombre de quien lo manda *</label>
+          <input type="text" id="solNombre" required placeholder="Nombre y apellidos del remitente" />
+        </div>
+      </div>
+      <div class="actions-row" style="margin-top:10px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnGuardarPerfilRemitente">Guardar estos datos en mi perfil</button>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2><span class="step-pill">2</span> Añadir Destinatario a la Remesa</h2>
-          <span style="font-size:0.82rem; color:var(--primary); font-weight:600;">Detección automática de población, provincia y país por CP</span>
+      <h2 class="step-title" style="margin-top:22px;">2. Añadir destinatario a la remesa</h2>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="field">
+          <label for="destNombre">Nombre del destinatario *</label>
+          <input type="text" id="destNombre" placeholder="Nombre y apellidos o razón social" />
         </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="destNombre">Nombre del destinatario *</label>
-            <input type="text" id="destNombre" placeholder="Nombre y apellidos o entidad" />
-          </div>
-          <div class="field">
-            <label for="destDireccion">Dirección *</label>
-            <input type="text" id="destDireccion" placeholder="Calle, número, piso, puerta..." />
-          </div>
-        </div>
-
-        <div class="grid-address-bottom">
-          <div class="field">
-            <label for="destCP">Código Postal *</label>
-            <input type="text" id="destCP" maxlength="10" placeholder="Ej. 24115" />
-          </div>
-          <div class="field">
-            <label for="destPoblacion">Población *</label>
-            <input type="text" id="destPoblacion" placeholder="Localidad / municipio" />
-          </div>
-          <div class="field">
-            <label for="destProvincia">Provincia *</label>
-            <input type="text" id="destProvincia" placeholder="Provincia" />
-          </div>
-          <div class="field">
-            <label for="destPais">País *</label>
-            <input type="text" id="destPais" placeholder="España" />
-          </div>
-        </div>
-
-        <div id="cpHelperBanner" class="status-banner">
-          Introduce el Código Postal para detectar automáticamente la población, la provincia y el país.
-        </div>
-        <div id="cpLocalitiesContainer" class="locality-chips hidden"></div>
-
-        <div style="margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-          <button type="button" id="btnAddDestinatario" class="btn btn-primary">+ Añadir y pedir siguiente</button>
-          <span style="font-size:0.83rem; color:var(--muted);">Puedes <strong>Editar</strong> o <strong>Quitar</strong> cualquier fila antes de guardar. Cuando esté lista, pulsa <strong>"Finalizar remesa y guardar"</strong>.</span>
+        <div class="field">
+          <label for="destDireccion">Dirección completa *</label>
+          <input type="text" id="destDireccion" placeholder="Calle, plaza, número, piso, puerta..." />
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2><span class="step-pill">3</span> Destinatarios en la Remesa Actual (<span id="remesaCount">0</span>)</h2>
-          <button type="button" id="btnVaciarBorrador" class="btn btn-outline btn-sm">Vaciar lista</button>
+      <div class="grid-3">
+        <div class="field">
+          <label for="destCP">Código Postal *</label>
+          <input type="text" id="destCP" maxlength="10" placeholder="Ej. 24001 o extranjero" />
         </div>
-
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Destinatario</th>
-                <th>Dirección</th>
-                <th>CP</th>
-                <th>Población</th>
-                <th>Provincia</th>
-                <th>País</th>
-                <th style="width:155px; text-align:center;">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="remesaTableBody">
-              <tr><td colspan="8" style="text-align:center; color:var(--muted);">Aún no has añadido destinatarios a esta remesa.</td></tr>
-            </tbody>
-          </table>
+        <div class="field">
+          <label for="destPoblacion">Población *</label>
+          <input type="text" id="destPoblacion" placeholder="Se detecta con el CP o escríbelo" />
         </div>
-
-        <div style="margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <button type="button" id="btnFinalizarEnviar" class="btn btn-accent">Finalizar remesa y guardar en el Registro</button>
+        <div class="field">
+          <label for="destProvincia">Provincia / Estado / Región *</label>
+          <input type="text" id="destProvincia" placeholder="Se detecta con el CP o escríbelo" />
         </div>
-        <div id="envioStatusBanner" class="status-banner hidden"></div>
       </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="field">
+          <label for="destPais">País *</label>
+          <input type="text" id="destPais" placeholder="España (o país de destino)" />
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-accent" id="btnAddDestinatario">+ Añadir y pedir siguiente</button>
+        </div>
+      </div>
+
+      <div id="cpHelperBanner" class="status-banner">
+        Introduce el Código Postal para detectar automáticamente la población, la provincia y el país.
+      </div>
+      <div id="cpLocalitiesContainer" class="chips-row hidden"></div>
+
+      <h2 class="step-title" style="margin-top:24px;">3. Destinatarios en la remesa actual (<span id="remesaCount">0</span>)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:48px;">Nº</th>
+              <th>Destinatario</th>
+              <th>Dirección</th>
+              <th>CP</th>
+              <th>Población</th>
+              <th>Provincia</th>
+              <th>País</th>
+              <th style="width:155px; text-align:center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="remesaTableBody">
+            <tr><td colspan="8" style="text-align:center; color:var(--muted);">Aún no has añadido destinatarios a esta remesa.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn btn-primary" id="btnFinalizarEnviar">Finalizar remesa y enviar al Registro</button>
+        <button type="button" class="btn btn-outline" id="btnVaciarBorrador">Vaciar remesa actual</button>
+      </div>
+
+      <div id="envioStatusBanner" class="status-banner hidden"></div>
     </div>
 
     <!-- VISTA 2: MIS REMESAS ENVIADAS -->
-    <div id="viewMisEnvios" class="hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2>Mis Remesas por Fecha de Emisión</h2>
-          <button type="button" id="btnRefrescarMisEnvios" class="btn btn-outline btn-sm">Actualizar lista</button>
-        </div>
-        <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-          Aquí aparecen únicamente las notificaciones enviadas desde tu cuenta. Pulsa sobre una fecha de emisión para abrir su contenedor y ver el código de barras, el número <strong>NA...</strong> y el botón <strong>Consultar en Correos</strong> (copia el código automáticamente y abre el localizador de Correos para pegarlo).
-        </p>
+    <div id="viewMisEnvios" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h2 class="step-title" style="margin:0; border:none; padding:0;">Mis notificaciones enviadas por fecha de emisión</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="btnRefrescarMisEnvios">Actualizar</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:0; margin-bottom:12px;">
+        Pulsa sobre cada fecha de emisión para desplegar o plegar sus notificaciones. Cuando el administrador asigne el código <strong>NA</strong>, podrás ver su código de barras y consultarlo en Correos.
+      </p>
 
-        <div class="search-bar-box">
-          <div style="flex:1; min-width:240px;">
-            <label for="misEnviosSearchDest" style="display:block; margin-bottom:4px;">Buscar entre mis destinatarios</label>
-            <input type="text" id="misEnviosSearchDest" placeholder="Escribe nombre o apellidos del destinatario..." />
-          </div>
-          <button type="button" id="btnLimpiarBusquedaMisEnvios" class="btn btn-outline btn-sm" style="align-self:flex-end;">Limpiar búsqueda</button>
-          <span id="misEnviosSearchInfo" style="font-size:0.82rem; color:var(--muted); align-self:flex-end;"></span>
+      <div class="actions-row" style="margin-top:0; margin-bottom:14px;">
+        <div class="field" style="flex:1; min-width:240px; max-width:420px;">
+          <label for="misEnviosSearchDest">Buscar en mis envíos por destinatario</label>
+          <input type="text" id="misEnviosSearchDest" placeholder="Escribe el nombre o apellidos del destinatario..." />
         </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnLimpiarBusquedaMisEnvios" style="align-self:flex-end;">Limpiar</button>
+        <span id="misEnviosSearchInfo" style="font-size:0.82rem; color:var(--muted); align-self:flex-end;"></span>
+      </div>
 
-        <div id="misEnviosMsg" class="status-banner hidden" style="margin-bottom:12px;"></div>
-        <div id="misEnviosContenedor" class="emision-list">
-          <div style="text-align:center; color:var(--muted); padding:16px;">Cargando remesas...</div>
-        </div>
+      <div id="misEnviosMsg" class="status-banner hidden" style="margin-bottom:12px;"></div>
+      <div id="misEnviosContenedor" class="emision-acordeon">
+        <div style="text-align:center; color:var(--muted); padding:16px;">Cargando...</div>
       </div>
     </div>
 
-    <!-- VISTA 3: CONSOLIDACIÓN DIARIA ADMINISTRADOR -->
-    <div id="viewAdminConsolidar" class="hidden">
-      <div id="adminSolicitudesBorradoBox" class="solicitudes-box no-print hidden">
-        <h3>Solicitudes de borrado enviadas por usuarios (<span id="adminSolicitudesCount">0</span>)</h3>
-        <p style="font-size:0.85rem; color:#7f1d1d; margin:0 0 12px;">
-          Estos usuarios han pedido borrar notificaciones ya guardadas. Puedes <strong>Borrar notificación</strong> de forma definitiva o <strong>Rechazar solicitud</strong> para quitar el aviso.
+    <!-- VISTA 3: REGISTRO Y CONSOLIDACIÓN (ADMINISTRADOR) -->
+    <div id="viewAdminConsolidar" class="card hidden">
+      <div class="print-only-header">
+        <h2 style="margin:0;">DIPUTACIÓN DE LEÓN · PABELLÓN NIÑO JESÚS</h2>
+        <div id="adminPrintDate" style="font-size:0.9rem; margin-top:4px;"></div>
+      </div>
+
+      <div id="adminSolicitudesBorradoBox" class="solicitudes-box hidden">
+        <h3 class="solicitudes-title">Solicitudes de borrado enviadas por usuarios (<span id="adminSolicitudesCount">0</span>)</h3>
+        <p style="font-size:0.82rem; color:#7f1d1d; margin:0 0 10px 0;">
+          Revisa estas peticiones y decide si borras definitivamente la notificación o rechazas la solicitud.
         </p>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>Usuario que pide borrar</th>
+                <th>Usuario que manda</th>
                 <th>Servicio / Sección</th>
                 <th>Destinatario</th>
                 <th>Dirección / CP / Población</th>
                 <th>Estado</th>
-                <th>Acciones</th>
+                <th>Acción del Administrador</th>
               </tr>
             </thead>
             <tbody id="adminSolicitudesBody"></tbody>
@@ -970,135 +840,131 @@
         </div>
       </div>
 
-      <div class="card no-print">
-        <div class="card-header">
-          <h2>Consolidación de Envíos y Generación de Códigos NA</h2>
-          <button type="button" id="btnAdminRecargar" class="btn btn-outline btn-sm">Recargar envíos de Firebase</button>
-        </div>
+      <h2 class="step-title">Consolidación diaria de notificaciones y códigos NA</h2>
 
-        <div class="grid-3" style="margin-bottom:14px;">
-          <div class="field">
-            <label for="adminFilterEstado">Filtrar por estado</label>
-            <select id="adminFilterEstado">
-              <option value="pendiente">Pendientes de tramitar</option>
-              <option value="todos">Todos los envíos</option>
-              <option value="tramitado">Ya tramitados</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="adminFilterServicio">Filtrar por servicio</label>
-            <select id="adminFilterServicio">
-              <option value="TODOS">Todos los servicios</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="adminStartNum">Número Notifical Inicial (11 dígitos) *</label>
-            <input type="text" id="adminStartNum" value="00062580988" maxlength="11" placeholder="00062580988" />
-          </div>
+      <div class="grid-3 no-print" style="margin-bottom:14px;">
+        <div class="field">
+          <label for="adminFilterEstado">Estado</label>
+          <select id="adminFilterEstado">
+            <option value="pendiente" selected>Pendientes de tramitar</option>
+            <option value="tramitado">Ya tramitados</option>
+            <option value="todos">Todos</option>
+          </select>
         </div>
-
-        <div style="display:flex; flex-wrap:wrap; gap:10px;">
-          <button type="button" id="btnGenerarListado" class="btn btn-primary">Actualizar Listado</button>
-          <button type="button" id="btnImpresoCorreos" class="btn btn-correos">Generar Impreso Oficial Correos (Relación Certificados)</button>
-          <button type="button" id="btnImprimirListado" class="btn btn-outline">Imprimir Tabla Simple</button>
-          <button type="button" id="btnMarcarTramitados" class="btn btn-accent">Guardar códigos NA y marcar como Tramitados</button>
+        <div class="field">
+          <label for="adminFilterServicio">Servicio</label>
+          <select id="adminFilterServicio">
+            <option value="TODOS" selected>Todos los servicios</option>
+          </select>
         </div>
-        <div id="adminMsg" class="status-banner hidden"></div>
+        <div class="field">
+          <label for="adminStartNum">Número inicial correlativo (tras NA)</label>
+          <input type="text" id="adminStartNum" value="62580988" />
+        </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2>Listado Conjunto de Notificaciones Administrativas (<span id="adminTotalCount">0</span>)</h2>
-          <span id="adminPrintDate" style="font-size:0.85rem; color:var(--muted);"></span>
-        </div>
+      <div class="actions-row no-print">
+        <button type="button" class="btn btn-primary" id="btnGenerarListado">Generar / Actualizar listado</button>
+        <button type="button" class="btn btn-accent" id="btnMarcarTramitados">Guardar códigos NA y marcar Tramitados</button>
+        <button type="button" class="btn btn-correos" id="btnImpresoCorreos">Generar Impreso Oficial Correos</button>
+        <button type="button" class="btn btn-outline" id="btnImprimirListado">Imprimir listado simple</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnAdminRecargar">Recargar</button>
+      </div>
 
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:52px;">Nº</th>
-                <th>Usuario que manda</th>
-                <th>Servicio / Sección</th>
-                <th>Destinatario</th>
-                <th>Dirección</th>
-                <th>CP</th>
-                <th>Población</th>
-                <th>Provincia / País</th>
-                <th style="width:230px; text-align:center;">Código Notifical y Barras</th>
-                <th class="no-print" style="width:145px; text-align:center;">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="adminListadoBody">
-              <tr><td colspan="10" style="text-align:center; color:var(--muted);">Cargando envíos...</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <div id="adminMsg" class="status-banner hidden"></div>
+
+      <div style="margin-top:14px; font-size:0.88rem; font-weight:600;">
+        Total de notificaciones en el listado: <span id="adminTotalCount">0</span>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;">Nº</th>
+              <th>Quien lo manda</th>
+              <th>Servicio / Sección</th>
+              <th>Destinatario</th>
+              <th>Dirección</th>
+              <th>CP</th>
+              <th>Población</th>
+              <th>Provincia / País</th>
+              <th style="width:225px; text-align:center;">Código NA y Seguimiento</th>
+              <th class="no-print" style="width:210px; text-align:center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="adminListadoBody">
+            <tr><td colspan="10" style="text-align:center; color:var(--muted);">Cargando registros...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <!-- VISTA 4: HISTORIAL DE EMISIONES DIARIAS ADMINISTRADOR -->
-    <div id="viewAdminHistorial" class="hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2>Historial de Emisiones Diarias Consolidadas</h2>
-          <button type="button" id="btnRecargarHistorial" class="btn btn-outline btn-sm">Actualizar historial</button>
-        </div>
-        <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-          Registro permanente de cada remesa consolidada. Puedes localizar rápidamente cualquier envío por su <strong>código NA</strong> o destinatario para consultar su estado en Correos, o abrir el detalle de cualquier emisión y reimprimir su <strong>Impreso Oficial de Correos</strong>.
-        </p>
-
-        <!-- BUSCADOR RÁPIDO POR CÓDIGO NA / DESTINATARIO -->
-        <div class="na-lookup-box">
-          <div class="na-lookup-row">
-            <div class="field" style="flex:1; min-width:250px;">
-              <label for="adminBuscarCodigoNA">Localizar envío por Código NA o Destinatario</label>
-              <input type="text" id="adminBuscarCodigoNA" placeholder="Ej. NA00062580988, 80988 o nombre del destinatario..." />
-            </div>
-            <button type="button" id="btnLimpiarBuscarCodigoNA" class="btn btn-outline btn-sm">Limpiar</button>
-          </div>
-          <div id="adminBuscarCodigoNAResultado" class="na-lookup-result hidden"></div>
-        </div>
-
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha de Emisión</th>
-                <th>Código NA Inicial</th>
-                <th>Código NA Final</th>
-                <th>Total Envíos</th>
-                <th>Consolidado por</th>
-                <th style="width:265px; text-align:center;">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="adminHistorialBody">
-              <tr><td colspan="6" style="text-align:center; color:var(--muted);">Cargando historial de emisiones...</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <!-- VISTA 4: HISTORIAL DE EMISIONES DIARIAS (ADMINISTRADOR) -->
+    <div id="viewAdminHistorial" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 class="step-title" style="margin:0; border:none; padding:0;">Historial de emisiones diarias consolidadas</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="btnRecargarHistorial">Actualizar historial</button>
       </div>
 
-      <div id="detalleEmisionCard" class="card hidden">
-        <div class="card-header">
-          <h2 id="detalleEmisionTitulo">Detalle de la Emisión</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" id="btnReimprimirDetalleCorreos" class="btn btn-correos btn-sm">Reimprimir Impreso Oficial Correos</button>
-            <button type="button" id="btnCerrarDetalleEmision" class="btn btn-outline btn-sm">Cerrar detalle</button>
+      <div class="card" style="background:#f8fafc; border-color:#bfdbfe; padding:14px; margin-bottom:16px;">
+        <label for="adminBuscarCodigoNA" style="color:var(--primary); font-size:0.9rem;">Localizar envío por código NA o destinatario</label>
+        <div class="actions-row" style="margin-top:8px;">
+          <input
+            type="text"
+            id="adminBuscarCodigoNA"
+            style="flex:1; min-width:240px; max-width:440px; font-weight:600;"
+            placeholder="Ej. NA00062580988, 62580988 o nombre del destinatario..."
+          />
+          <button type="button" class="btn btn-outline btn-sm" id="btnLimpiarBuscarCodigoNA">Limpiar</button>
+        </div>
+        <div id="adminBuscarCodigoNAResultado" class="hidden" style="margin-top:12px;"></div>
+      </div>
+
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+        Cada vez que consolidas y marcas como tramitados un lote de notificaciones, queda registrada aquí la emisión con su fecha, rango de códigos NA y número de envíos para poder ver su detalle, cambiar algún código NA o reimprimir el impreso oficial de Correos.
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha Emisión</th>
+              <th>Código NA Inicial</th>
+              <th>Código NA Final</th>
+              <th>Nº Envíos</th>
+              <th>Consolidado por</th>
+              <th style="text-align:center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="adminHistorialBody">
+            <tr><td colspan="6" style="text-align:center; color:var(--muted);">Cargando historial...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="detalleEmisionCard" class="card hidden" style="margin-top:18px; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <h3 id="detalleEmisionTitulo" style="margin:0; font-size:1rem; color:var(--primary);"></h3>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-correos btn-sm" id="btnReimprimirDetalleCorreos">Reimprimir Impreso Correos</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCerrarDetalleEmision">Cerrar detalle</button>
           </div>
         </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th style="width:46px;">Nº</th>
-                <th>Usuario que manda</th>
+                <th style="width:44px;">Nº</th>
+                <th>Quien lo manda</th>
                 <th>Servicio / Sección</th>
                 <th>Destinatario</th>
                 <th>Dirección</th>
                 <th>CP</th>
                 <th>Población</th>
                 <th>Provincia / País</th>
-                <th style="width:230px; text-align:center;">Código NA y Barras</th>
+                <th style="width:225px; text-align:center;">Código NA y Seguimiento</th>
+                <th style="width:115px; text-align:center;">Código NA</th>
               </tr>
             </thead>
             <tbody id="detalleEmisionBody"></tbody>
@@ -1107,37 +973,72 @@
       </div>
     </div>
 
-    <!-- VISTA 5: GESTIÓN DE USUARIOS ADMINISTRADOR -->
-    <div id="viewAdminUsuarios" class="hidden">
-      <div class="card">
-        <div class="card-header">
-          <h2>Cuentas de Usuario Registradas</h2>
-          <button type="button" id="btnRecargarUsuarios" class="btn btn-outline btn-sm">Actualizar usuarios</button>
-        </div>
-        <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-          Puedes <strong>editar el puesto</strong> (Servicio o Sección) de cualquier usuario si cambia de destino, <strong>anular su cuenta</strong> para bloquear su acceso o <strong>eliminar su ficha</strong>.
-        </p>
-        <div id="adminUsuariosMsg" class="status-banner hidden" style="margin-bottom:12px;"></div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Nombre y Apellidos</th>
-                <th>Correo</th>
-                <th>Servicio</th>
-                <th>Sección</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="adminUsuariosBody">
-              <tr><td colspan="6" style="text-align:center; color:var(--muted);">Cargando usuarios...</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <!-- VISTA 5: GESTIÓN DE USUARIOS (ADMINISTRADOR) -->
+    <div id="viewAdminUsuarios" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 class="step-title" style="margin:0; border:none; padding:0;">Usuarios registrados en el edificio</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="btnRecargarUsuarios">Actualizar lista</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+        Puedes <strong>editar el puesto</strong> (Servicio o Sección) de cualquier usuario si cambia de destino, <strong>anular su cuenta</strong> para bloquear su acceso o <strong>eliminar su ficha</strong>.
+      </p>
+      <div id="adminUsuariosMsg" class="status-banner hidden" style="margin-bottom:12px;"></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre y Apellidos</th>
+              <th>Correo</th>
+              <th>Servicio</th>
+              <th>Sección</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsuariosBody">
+            <tr><td colspan="6" style="text-align:center; color:var(--muted);">Cargando usuarios...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
+  </div>
+</div>
+
+<!-- MODAL PARA CAMBIAR MANUALMENTE EL CÓDIGO NA -->
+<div id="cambiarCodigoNAModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cambiarCodigoNATitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-header-title">
+        <span id="cambiarCodigoNATitle">Cambiar código NA manualmente</span>
+        <span class="modal-badge">Control NA</span>
+      </div>
+      <button type="button" class="modal-close" id="btnCerrarCodigoNAModal" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc" id="cambiarCodigoNADestInfo" style="margin-bottom:14px;"></p>
+      <div class="field">
+        <label for="inputCodigoNAManual">Código Notifical (NA + 11 dígitos o solo dígitos)</label>
+        <input
+          type="text"
+          id="inputCodigoNAManual"
+          class="modal-date-input"
+          maxlength="15"
+          placeholder="NA00062580988"
+          autocomplete="off"
+        />
+      </div>
+      <div class="modal-helper-bar">
+        <span>Se normaliza automáticamente a 11 dígitos con prefijo NA</span>
+        <button type="button" class="link-hoy" id="btnLimpiarCodigoNAManual">Vaciar código</button>
+      </div>
+      <div id="codigoNAModalAviso" class="modal-warn-inline hidden"></div>
+      <div id="codigoNAModalError" class="modal-error hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" id="btnCancelarCodigoNAModal">Cancelar</button>
+      <button type="button" class="btn btn-accent" id="btnGuardarCodigoNAModal">Guardar código NA</button>
+    </div>
   </div>
 </div>
 
@@ -1280,7 +1181,6 @@
 </div>
 
 <div id="toastCopiado" class="toast-copiado hidden"></div>
-
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
@@ -1585,6 +1485,120 @@
       mostrarCancelar: true,
       textoAceptar,
       textoCancelar
+    });
+  }
+
+  function solicitarCodigoNAManualModal(registroObj, codigoActualRaw) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById("cambiarCodigoNAModal");
+      const infoEl = document.getElementById("cambiarCodigoNADestInfo");
+      const inputEl = document.getElementById("inputCodigoNAManual");
+      const avisoEl = document.getElementById("codigoNAModalAviso");
+      const errorEl = document.getElementById("codigoNAModalError");
+      const btnGuardar = document.getElementById("btnGuardarCodigoNAModal");
+      const btnCancelar = document.getElementById("btnCancelarCodigoNAModal");
+      const btnCerrar = document.getElementById("btnCerrarCodigoNAModal");
+      const btnLimpiar = document.getElementById("btnLimpiarCodigoNAManual");
+
+      const codigoInicialNorm = normalizarCodigoNA(codigoActualRaw);
+      infoEl.textContent = `Destinatario: ${registroObj.destinatario || "—"} (${registroObj.servicio || ""} · ${registroObj.seccion || ""})`;
+      inputEl.value = codigoInicialNorm;
+      errorEl.classList.add("hidden");
+      errorEl.textContent = "";
+
+      function revisarDuplicados() {
+        const valor = inputEl.value.trim();
+        if (!valor) {
+          avisoEl.classList.add("hidden");
+          avisoEl.textContent = "";
+          return;
+        }
+        const norm = normalizarCodigoNA(valor);
+        const dup = todosLosEnviosAdminCache.find(
+          x => x.id !== registroObj.id && normalizarCodigoNA(x.notifical) === norm && norm !== ""
+        );
+        if (dup) {
+          avisoEl.textContent = `Aviso: el código ${norm} ya figura asignado a ${dup.destinatario || "otro envío"} (${dup.fechaEmision || "sin fecha"}).`;
+          avisoEl.classList.remove("hidden");
+        } else {
+          avisoEl.classList.add("hidden");
+          avisoEl.textContent = "";
+        }
+      }
+
+      revisarDuplicados();
+      modal.classList.remove("hidden");
+      setTimeout(() => {
+        inputEl.focus();
+        inputEl.select();
+      }, 20);
+
+      function limpiarListeners() {
+        inputEl.removeEventListener("input", revisarDuplicados);
+        btnGuardar.removeEventListener("click", onGuardar);
+        btnCancelar.removeEventListener("click", onCancelar);
+        btnCerrar.removeEventListener("click", onCancelar);
+        btnLimpiar.removeEventListener("click", onLimpiar);
+        modal.removeEventListener("click", onBackdrop);
+        document.removeEventListener("keydown", onKey);
+      }
+
+      function cerrar(res) {
+        limpiarListeners();
+        modal.classList.add("hidden");
+        resolve(res);
+      }
+
+      function onGuardar() {
+        const raw = inputEl.value.trim();
+        if (!raw) {
+          cerrar({ codigoNormalizado: "", codigoVisual: "" });
+          return;
+        }
+        const soloDigitos = raw.toUpperCase().replace(/^NA\s*/i, "").replace(/\D/g, "");
+        if (!soloDigitos || soloDigitos.length > 11) {
+          errorEl.textContent = "Introduce un número de hasta 11 dígitos o un código en formato NA00062580988.";
+          errorEl.classList.remove("hidden");
+          inputEl.focus();
+          return;
+        }
+        const correlativo = soloDigitos.padStart(11, "0");
+        cerrar({
+          codigoNormalizado: `NA${correlativo}`,
+          codigoVisual: `NA ${correlativo}`
+        });
+      }
+
+      function onLimpiar() {
+        inputEl.value = "";
+        errorEl.classList.add("hidden");
+        revisarDuplicados();
+        inputEl.focus();
+      }
+
+      function onCancelar() {
+        cerrar(null);
+      }
+
+      function onBackdrop(e) {
+        if (e.target === modal) cerrar(null);
+      }
+
+      function onKey(e) {
+        if (e.key === "Escape") cerrar(null);
+        if (e.key === "Enter") {
+          e.preventDefault();
+          onGuardar();
+        }
+      }
+
+      inputEl.addEventListener("input", revisarDuplicados);
+      btnGuardar.addEventListener("click", onGuardar);
+      btnCancelar.addEventListener("click", onCancelar);
+      btnCerrar.addEventListener("click", onCancelar);
+      btnLimpiar.addEventListener("click", onLimpiar);
+      modal.addEventListener("click", onBackdrop);
+      document.addEventListener("keydown", onKey);
     });
   }
 
@@ -2491,6 +2505,7 @@
           pais: dest.pais,
           estado: "pendiente",
           notifical: "",
+          codigoManual: false,
           fechaEmision: "",
           solicitudBorrado: false,
           fechaTexto: fechaHoy,
@@ -2823,6 +2838,64 @@
     }
   }
 
+  async function cambiarCodigoNAManualRegistro(item, origen = "consolidacion") {
+    if (!isAdmin || !item) return;
+    const codigoActualRaw = item._codigoAsignado || item.notifical || "";
+    const resultado = await solicitarCodigoNAManualModal(item, codigoActualRaw);
+    if (!resultado) return;
+
+    const nuevoCodigo = resultado.codigoNormalizado;
+    const nuevoVisual = resultado.codigoVisual;
+    const adminMsg = document.getElementById("adminMsg");
+
+    try {
+      const yaTramitado = item.estado === "tramitado";
+      const fechaAsignada = yaTramitado
+        ? (item.fechaEmision || obtenerFechaHoyDDMMAAAA())
+        : (nuevoCodigo ? (item.fechaEmision || obtenerFechaHoyDDMMAAAA()) : "");
+
+      await updateDoc(doc(db, "notificaciones", item.id), {
+        notifical: nuevoCodigo,
+        codigoManual: Boolean(nuevoCodigo),
+        fechaEmision: fechaAsignada
+      });
+
+      item.notifical = nuevoCodigo;
+      item._codigoAsignado = nuevoCodigo;
+      item._codigoManual = Boolean(nuevoCodigo);
+      item._codigoVisual = nuevoVisual;
+      if (fechaAsignada) item.fechaEmision = fechaAsignada;
+
+      const cacheItem = todosLosEnviosAdminCache.find(x => x.id === item.id);
+      if (cacheItem) {
+        cacheItem.notifical = nuevoCodigo;
+        cacheItem.codigoManual = Boolean(nuevoCodigo);
+        if (fechaAsignada) cacheItem.fechaEmision = fechaAsignada;
+      }
+
+      if (adminMsg) {
+        adminMsg.className = "status-banner ok";
+        adminMsg.textContent = nuevoCodigo
+          ? `Código ${nuevoVisual} asignado manualmente a ${item.destinatario || "el envío"}.`
+          : `Código NA eliminado para ${item.destinatario || "el envío"}.`;
+        adminMsg.classList.remove("hidden");
+      }
+
+      if (origen === "detalle" && detalleEmisionActual) {
+        mostrarDetalleEmision(detalleEmisionActual.emision, detalleEmisionActual.regs);
+      } else {
+        renderListadoAdmin();
+      }
+    } catch (err) {
+      await mostrarAvisoPersonalizado(
+        "No se pudo guardar el código NA manual: " + err.message,
+        "Error al guardar código NA",
+        "",
+        "danger"
+      );
+    }
+  }
+
   async function borrarNotificacionDefinitiva(docId, descripcion) {
     if (!isAdmin || !docId) return;
     const confirmado = await solicitarConfirmacionPersonalizada({
@@ -2958,17 +3031,31 @@
 
     tbody.innerHTML = "";
     adminRegistrosActuales.forEach((item, idx) => {
-      const correlativo = (baseNum + BigInt(idx)).toString().padStart(11, "0");
-      const codigoCompleto = `NA${correlativo}`;
-      const codigoVisual = `NA ${correlativo}`;
+      const codigoGuardado = normalizarCodigoNA(item.notifical);
+      let codigoCompleto = "";
+      let codigoVisual = "";
+      let esManual = false;
+
+      if (codigoGuardado && (item.estado === "tramitado" || item.codigoManual)) {
+        codigoCompleto = codigoGuardado;
+        codigoVisual = formatearCodigoNAVisual(codigoGuardado);
+        esManual = Boolean(item.codigoManual);
+      } else {
+        const correlativo = (baseNum + BigInt(idx)).toString().padStart(11, "0");
+        codigoCompleto = `NA${correlativo}`;
+        codigoVisual = `NA ${correlativo}`;
+      }
+
       item._codigoAsignado = codigoCompleto;
       item._codigoVisual = codigoVisual;
+      item._codigoManual = esManual;
 
       const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
       const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} · <strong>${escapeHtml(item.pais)}</strong>`;
       const usuarioManda = item.remitente || item.emailUsuario || "—";
       const correoSecundario = item.remitente && item.emailUsuario ? `<br><span style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.emailUsuario)}</span>` : "";
       const avisoSolicitud = item.solicitudBorrado ? `<br><span class="pill-state pill-solicitud-borrado" style="margin-top:4px;">Pide borrar</span>` : "";
+      const badgeManual = esManual ? `<span class="pill-state pill-manual">Manual</span>` : "";
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
@@ -2982,10 +3069,11 @@
         <td>${provPais}</td>
         <td class="barcode-cell">
           <svg id="barcode-${idx}"></svg>
-          <div class="barcode-label">${codigoVisual}</div>
-          <div class="no-print"><button type="button" class="btn btn-correos btn-xs" data-admin-correos-code="${codigoCompleto}">Consultar en Correos</button></div>
+          <div class="barcode-label">${escapeHtml(codigoVisual)}${badgeManual}</div>
+          <div class="no-print"><button type="button" class="btn btn-correos btn-xs" data-admin-correos-code="${escapeHtml(codigoCompleto)}">Consultar en Correos</button></div>
         </td>
         <td class="no-print" style="text-align:center; white-space:nowrap;">
+          <button type="button" class="btn btn-outline btn-sm" data-admin-na-id="${item.id}">Cambiar NA</button>
           <button type="button" class="btn btn-outline btn-sm" data-admin-edit-id="${item.id}">Editar</button>
           <button type="button" class="btn btn-danger btn-sm" data-del-id="${item.id}" data-del-dest="${escapeHtml(item.destinatario || "")}">Borrar</button>
         </td>
@@ -3006,6 +3094,14 @@
     tbody.querySelectorAll("button[data-admin-correos-code]").forEach(btn => {
       btn.addEventListener("click", () => {
         consultarCodigoEnCorreos(btn.getAttribute("data-admin-correos-code"));
+      });
+    });
+
+    tbody.querySelectorAll("button[data-admin-na-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const docId = btn.getAttribute("data-admin-na-id");
+        const reg = adminRegistrosActuales.find(x => x.id === docId);
+        if (reg) cambiarCodigoNAManualRegistro(reg, "consolidacion");
       });
     });
 
@@ -3530,6 +3626,7 @@
         await updateDoc(doc(db, "notificaciones", item.id), {
           estado: "tramitado",
           notifical: item._codigoAsignado || "",
+          codigoManual: Boolean(item._codigoManual),
           fechaEmision
         });
       }
@@ -3816,6 +3913,7 @@
       const esEsp = (item.pais || "España").trim().toLowerCase() === "españa";
       const provPais = esEsp ? (item.provincia || "") : `${item.provincia || ""} (${item.pais})`;
       const usuarioManda = item.remitente || item.emailUsuario || "—";
+      const badgeManual = item.codigoManual ? `<span class="pill-state pill-manual">Manual</span>` : "";
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
@@ -3829,8 +3927,11 @@
         <td>${escapeHtml(provPais)}</td>
         <td class="barcode-cell">
           <svg id="hist-bar-${idx}"></svg>
-          <div class="barcode-label">${escapeHtml(codVisual)}</div>
+          <div class="barcode-label">${escapeHtml(codVisual)}${badgeManual}</div>
           ${codCompleto ? `<div><button type="button" class="btn btn-correos btn-xs" data-hist-correos-code="${escapeHtml(codCompleto)}">Consultar en Correos</button></div>` : ""}
+        </td>
+        <td style="text-align:center; white-space:nowrap;">
+          <button type="button" class="btn btn-outline btn-sm" data-hist-na-id="${item.id}">Cambiar NA</button>
         </td>
       `;
       tbody.appendChild(tr);
@@ -3851,6 +3952,14 @@
     tbody.querySelectorAll("button[data-hist-correos-code]").forEach(btn => {
       btn.addEventListener("click", () => {
         consultarCodigoEnCorreos(btn.getAttribute("data-hist-correos-code"));
+      });
+    });
+
+    tbody.querySelectorAll("button[data-hist-na-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const docId = btn.getAttribute("data-hist-na-id");
+        const reg = regs.find(x => x.id === docId);
+        if (reg) cambiarCodigoNAManualRegistro(reg, "detalle");
       });
     });
 
