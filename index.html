@@ -1416,7 +1416,7 @@
       function limpiar() {
         btnAceptar.removeEventListener("click", onAceptar);
         btnCancelar.removeEventListener("click", onCancelar);
-        btnCerrar.removeEventListener("click", onCancelar);
+        btnCerrar.removeEventListener("click", onCerrarX);
         modal.removeEventListener("click", onBackdrop);
         document.removeEventListener("keydown", onKey);
       }
@@ -1435,12 +1435,16 @@
         cerrar(false);
       }
 
+      function onCerrarX() {
+        cerrar(null);
+      }
+
       function onBackdrop(e) {
-        if (e.target === modal) cerrar(false);
+        if (e.target === modal) cerrar(null);
       }
 
       function onKey(e) {
-        if (e.key === "Escape") cerrar(false);
+        if (e.key === "Escape") cerrar(null);
         if (e.key === "Enter") {
           e.preventDefault();
           cerrar(true);
@@ -1449,7 +1453,7 @@
 
       btnAceptar.addEventListener("click", onAceptar);
       btnCancelar.addEventListener("click", onCancelar);
-      btnCerrar.addEventListener("click", onCancelar);
+      btnCerrar.addEventListener("click", onCerrarX);
       modal.addEventListener("click", onBackdrop);
       document.addEventListener("keydown", onKey);
     });
@@ -2143,7 +2147,7 @@
       document.getElementById("tabAdminConsolidar").classList.remove("hidden");
       document.getElementById("tabAdminHistorial").classList.remove("hidden");
       document.getElementById("tabAdminUsuarios").classList.remove("hidden");
-      cargarEnviosAdmin();
+      cargarEnviosAdmin(true);
     } else {
       document.getElementById("adminBadge").classList.add("hidden");
       document.getElementById("tabAdminConsolidar").classList.add("hidden");
@@ -2205,7 +2209,7 @@
         document.getElementById(v).classList.toggle("hidden", v !== target);
       });
       if (target === "viewMisEnvios") cargarMisEnvios();
-      if (target === "viewAdminConsolidar") cargarEnviosAdmin();
+      if (target === "viewAdminConsolidar") cargarEnviosAdmin(true);
       if (target === "viewAdminHistorial") cargarHistorialEmisionesAdmin();
       if (target === "viewAdminUsuarios") cargarUsuariosAdmin();
     });
@@ -2838,6 +2842,27 @@
     }
   }
 
+  function sugerirSiguienteCorrelativoNA(todosLosDocs) {
+    const startInput = document.getElementById("adminStartNum");
+    if (!startInput) return;
+
+    let maxNum = null;
+    todosLosDocs.forEach(item => {
+      const cod = normalizarCodigoNA(item.notifical);
+      const match = /^NA(\d{11})$/.exec(cod);
+      if (match) {
+        const val = BigInt(match[1]);
+        if (maxNum === null || val > maxNum) {
+          maxNum = val;
+        }
+      }
+    });
+
+    if (maxNum !== null) {
+      startInput.value = (maxNum + 1n).toString();
+    }
+  }
+
   async function cambiarCodigoNAManualRegistro(item, origen = "consolidacion") {
     if (!isAdmin || !item) return;
     const codigoActualRaw = item._codigoAsignado || item.notifical || "";
@@ -2915,7 +2940,7 @@
       adminMsg.className = "status-banner ok";
       adminMsg.textContent = "Notificación borrada definitivamente del registro.";
       adminMsg.classList.remove("hidden");
-      await cargarEnviosAdmin();
+      await cargarEnviosAdmin(false);
     } catch (err) {
       adminMsg.className = "status-banner err";
       adminMsg.textContent = "Error al borrar la notificación: " + err.message;
@@ -2979,12 +3004,12 @@
         });
         if (!confirmado) return;
         await updateDoc(doc(db, "notificaciones", docId), { solicitudBorrado: false });
-        await cargarEnviosAdmin();
+        await cargarEnviosAdmin(false);
       });
     });
   }
 
-  async function cargarEnviosAdmin() {
+  async function cargarEnviosAdmin(autoSugerirNA = false) {
     if (!isAdmin) return;
     const estadoFiltro = document.getElementById("adminFilterEstado").value;
     const servicioFiltro = document.getElementById("adminFilterServicio").value;
@@ -2995,6 +3020,10 @@
       const todosDocs = [];
       snap.forEach(d => todosDocs.push({ id: d.id, ...d.data() }));
       todosLosEnviosAdminCache = todosDocs;
+
+      if (autoSugerirNA && estadoFiltro === "pendiente") {
+        sugerirSiguienteCorrelativoNA(todosDocs);
+      }
 
       renderSolicitudesBorradoAdmin(todosDocs);
 
@@ -3125,7 +3154,7 @@
           adminMsg.className = "status-banner ok";
           adminMsg.textContent = "Datos del destinatario actualizados.";
           adminMsg.classList.remove("hidden");
-          await cargarEnviosAdmin();
+          await cargarEnviosAdmin(false);
         } catch (err) {
           adminMsg.className = "status-banner err";
           adminMsg.textContent = "Error al editar notificación: " + err.message;
@@ -3562,10 +3591,10 @@
     win.document.close();
   }
 
-  document.getElementById("btnAdminRecargar").addEventListener("click", cargarEnviosAdmin);
-  document.getElementById("btnGenerarListado").addEventListener("click", cargarEnviosAdmin);
-  document.getElementById("adminFilterEstado").addEventListener("change", cargarEnviosAdmin);
-  document.getElementById("adminFilterServicio").addEventListener("change", cargarEnviosAdmin);
+  document.getElementById("btnAdminRecargar").addEventListener("click", () => cargarEnviosAdmin(true));
+  document.getElementById("btnGenerarListado").addEventListener("click", () => cargarEnviosAdmin(false));
+  document.getElementById("adminFilterEstado").addEventListener("change", () => cargarEnviosAdmin(true));
+  document.getElementById("adminFilterServicio").addEventListener("change", () => cargarEnviosAdmin(false));
   document.getElementById("adminStartNum").addEventListener("input", renderListadoAdmin);
 
   document.getElementById("btnImprimirListado").addEventListener("click", () => {
@@ -3607,18 +3636,51 @@
     const codigoInicial = adminRegistrosActuales[0]._codigoVisual || "";
     const codigoFinal = adminRegistrosActuales[adminRegistrosActuales.length - 1]._codigoVisual || "";
 
-    const confirmado = await solicitarConfirmacionPersonalizada({
-      titulo: "Consolidar y marcar como Tramitados",
-      badge: "Asignación NA",
-      mensaje: `¿Guardar los ${adminRegistrosActuales.length} códigos NA (${codigoInicial} al ${codigoFinal}) con fecha de emisión ${fechaEmision}?`,
-      detalle: "Se guardará también esta remesa en el Historial de Emisiones Diarias para poder reimprimirla o consultarla en cualquier momento.",
-      tono: "accent",
-      textoAceptar: "Guardar y tramitar",
-      textoCancelar: "Cancelar"
-    });
-    if (!confirmado) return;
-
     const adminMsg = document.getElementById("adminMsg");
+
+    // Comprobar si ya existe alguna emisión registrada para esa misma fecha
+    let emisionesExistentesFecha = [];
+    try {
+      const qEm = query(collection(db, "emisiones"), where("fechaEmision", "==", fechaEmision));
+      const snapEm = await getDocs(qEm);
+      snapEm.forEach(d => emisionesExistentesFecha.push({ id: d.id, ...d.data() }));
+    } catch (_) {}
+
+    let emisionDestinoParaAnexar = null;
+
+    if (emisionesExistentesFecha.length > 0) {
+      emisionesExistentesFecha.sort((a, b) => (b.creadoEn?.seconds || 0) - (a.creadoEn?.seconds || 0));
+      const emActual = emisionesExistentesFecha[0];
+
+      const decisionAnexar = await solicitarConfirmacionPersonalizada({
+        titulo: `Ya existe una emisión el ${fechaEmision}`,
+        badge: "Ampliar hoja del día",
+        mensaje: `Ya hay registrada una emisión para el ${fechaEmision} con ${emActual.totalEnvios || 0} envío(s) (${emActual.codigoInicial || "—"} al ${emActual.codigoFinal || "—"}). ¿Quieres añadir estos ${adminRegistrosActuales.length} nuevos envíos a esa misma emisión?`,
+        detalle: `Si eliges "Añadir a la emisión del día", se unificarán todos en una sola hoja conjunta (${(emActual.totalEnvios || 0) + adminRegistrosActuales.length} envíos en total). Si pulsas "Crear hoja aparte", se guardará como un segundo bloque independiente con la misma fecha.`,
+        tono: "accent",
+        textoAceptar: "Añadir a la emisión del día",
+        textoCancelar: "Crear hoja aparte"
+      });
+
+      if (decisionAnexar === null) {
+        return;
+      }
+      if (decisionAnexar === true) {
+        emisionDestinoParaAnexar = emActual;
+      }
+    } else {
+      const confirmado = await solicitarConfirmacionPersonalizada({
+        titulo: "Consolidar y marcar como Tramitados",
+        badge: "Asignación NA",
+        mensaje: `¿Guardar los ${adminRegistrosActuales.length} códigos NA (${codigoInicial} al ${codigoFinal}) con fecha de emisión ${fechaEmision}?`,
+        detalle: "Se guardará también esta remesa en el Historial de Emisiones Diarias para poder reimprimirla o consultarla en cualquier momento.",
+        tono: "accent",
+        textoAceptar: "Guardar y tramitar",
+        textoCancelar: "Cancelar"
+      });
+      if (!confirmado) return;
+    }
+
     try {
       const idsNotificaciones = [];
       for (const item of adminRegistrosActuales) {
@@ -3632,22 +3694,62 @@
       }
 
       const consolidadorNombre = (currentProfile && currentProfile.nombre) ? currentProfile.nombre : (currentUser.email || ADMIN_EMAIL);
-      await addDoc(collection(db, "emisiones"), {
-        fechaEmision,
-        codigoInicial,
-        codigoFinal,
-        totalEnvios: adminRegistrosActuales.length,
-        consolidadoPor: consolidadorNombre,
-        emailConsolidador: currentUser.email || ADMIN_EMAIL,
-        notificacionIds: idsNotificaciones,
-        creadoEn: serverTimestamp()
-      });
 
-      fechaAbiertaMisEnvios = fechaEmision;
-      adminMsg.className = "status-banner ok";
-      adminMsg.textContent = `Se han guardado ${adminRegistrosActuales.length} códigos NA (${codigoInicial} – ${codigoFinal}) con fecha de emisión ${fechaEmision} y registrado la emisión en el historial.`;
-      adminMsg.classList.remove("hidden");
-      await cargarEnviosAdmin();
+      if (emisionDestinoParaAnexar) {
+        const idsPrevios = Array.isArray(emisionDestinoParaAnexar.notificacionIds)
+          ? emisionDestinoParaAnexar.notificacionIds
+          : [];
+        const idsCombinados = [...new Set([...idsPrevios, ...idsNotificaciones])];
+
+        // Calcular el rango global de códigos NA de todos los envíos de esa emisión
+        const codigosOrdenados = [
+          normalizarCodigoNA(emisionDestinoParaAnexar.codigoInicial),
+          normalizarCodigoNA(emisionDestinoParaAnexar.codigoFinal),
+          ...adminRegistrosActuales.map(x => normalizarCodigoNA(x._codigoAsignado))
+        ].filter(Boolean).sort();
+
+        const nuevoCodigoInicial = codigosOrdenados.length > 0
+          ? formatearCodigoNAVisual(codigosOrdenados[0])
+          : (emisionDestinoParaAnexar.codigoInicial || codigoInicial);
+
+        const nuevoCodigoFinal = codigosOrdenados.length > 0
+          ? formatearCodigoNAVisual(codigosOrdenados[codigosOrdenados.length - 1])
+          : codigoFinal;
+
+        const nuevoTotal = idsCombinados.length;
+
+        await updateDoc(doc(db, "emisiones", emisionDestinoParaAnexar.id), {
+          notificacionIds: idsCombinados,
+          totalEnvios: nuevoTotal,
+          codigoInicial: nuevoCodigoInicial,
+          codigoFinal: nuevoCodigoFinal,
+          actualizadoPor: consolidadorNombre,
+          actualizadoEn: serverTimestamp()
+        });
+
+        fechaAbiertaMisEnvios = fechaEmision;
+        adminMsg.className = "status-banner ok";
+        adminMsg.textContent = `Se han incorporado ${adminRegistrosActuales.length} envío(s) nuevos a la emisión del ${fechaEmision} (total acumulado: ${nuevoTotal} envíos, rango ${nuevoCodigoInicial} – ${nuevoCodigoFinal}). Puedes reimprimir la hoja conjunta desde "Historial de Emisiones".`;
+        adminMsg.classList.remove("hidden");
+      } else {
+        await addDoc(collection(db, "emisiones"), {
+          fechaEmision,
+          codigoInicial,
+          codigoFinal,
+          totalEnvios: adminRegistrosActuales.length,
+          consolidadoPor: consolidadorNombre,
+          emailConsolidador: currentUser.email || ADMIN_EMAIL,
+          notificacionIds: idsNotificaciones,
+          creadoEn: serverTimestamp()
+        });
+
+        fechaAbiertaMisEnvios = fechaEmision;
+        adminMsg.className = "status-banner ok";
+        adminMsg.textContent = `Se han guardado ${adminRegistrosActuales.length} códigos NA (${codigoInicial} – ${codigoFinal}) con fecha de emisión ${fechaEmision} y registrado la emisión en el historial.`;
+        adminMsg.classList.remove("hidden");
+      }
+
+      await cargarEnviosAdmin(true);
     } catch (err) {
       adminMsg.className = "status-banner err";
       adminMsg.textContent = "Error al actualizar registros: " + err.message;
