@@ -3052,10 +3052,22 @@
     abrirImpresoOficialCorreos(adminListadoActual, fechaSello);
   });
 
-  async function obtenerEscudoComoDataUrl() {
-    return "data:image/svg+xml;utf8," + encodeURIComponent(ESCUDO_CORREOS_SVG);
+async function obtenerEscudoComoDataUrl() {
+    const urlImagen = "https://artufer.github.io/notificaciones/escudo-correos.png";
+    try {
+      const resp = await fetch(urlImagen, { cache: "no-store" });
+      if (resp.ok) {
+        const blob = await resp.blob();
+        return await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = () => resolve(urlImagen);
+          reader.readAsDataURL(blob);
+        });
+      }
+    } catch (_) {}
+    return urlImagen;
   }
-
   async function abrirImpresoOficialCorreos(registrosParaImprimir, fechaImpreso) {
     const win = window.open("", "_blank");
     if (!win) {
