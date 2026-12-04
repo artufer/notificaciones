@@ -3448,14 +3448,86 @@
   // HISTORIAL DE EMISIONES DIARIAS Y LOCALIZADOR DE CÓDIGO NA (ADMINISTRADOR)
   let emisionesCache = [];
 
+  async function resolverItemsDeEmision(em, mapaNotifPorId = null) {
+    if (Array.isArray(em.items) && em.items.length > 0) {
+      return em.items;
+    }
+
+    const ids = Array.isArray(em.notificacionIds) ? em.notificacionIds : [];
+    if (ids.length === 0) return [];
+
+    let mapa = mapaNotifPorId;
+    if (!mapa) {
+      mapa = new Map();
+      const snap = await getDocs(collection(db, "notificaciones"));
+      snap.forEach(d => mapa.set(d.id, { id: d.id, ...d.data() }));
+    }
+
+    const reconstruidos = [];
+    for (const id of ids) {
+      const reg = mapa.get(id);
+      if (reg) {
+        reconstruidos.push({
+          ...reg,
+          id: reg.id || id,
+          notifical: reg.notifical || em.codigoInicial || ""
+        });
+      } else {
+        reconstruidos.push({
+          id,
+          destinatario: `Documento no encontrado (${id})`,
+          direccion: "",
+          cp: "",
+          poblacion: "",
+          provincia: "",
+          pais: "España",
+          remitente: "",
+          servicio: "",
+          seccion: "",
+          notifical: ""
+        });
+      }
+    }
+    return reconstruidos;
+  }
+
   async function cargarHistorialEmisiones() {
     if (!isAdmin) return;
     const tbody = document.getElementById("adminHistorialBody");
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Cargando historial de emisiones...</td></tr>`;
 
     try {
-      const snap = await getDocs(collection(db, "emisiones"));
-      emisionesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const [snapEmis, snapNotif] = await Promise.all([
+        getDocs(collection(db, "emisiones")),
+        getDocs(collection(db, "notificaciones"))
+      ]);
+
+      const mapaNotif = new Map();
+      snapNotif.forEach(d => mapaNotif.set(d.id, { id: d.id, ...d.data() }));
+
+      emisionesCache = [];
+      for (const d of snapEmis.docs) {
+        const rawEm = { id: d.id, ...d.data() };
+        const itemsResueltos = await resolverItemsDeEmision(rawEm, mapaNotif);
+        const codigos = itemsResueltos
+          .map(x => normalizarCodigoNA(x.notifical))
+          .filter(Boolean)
+          .sort();
+
+        const fechaCalc = rawEm.fechaEmision
+          || (itemsResueltos[0] && (itemsResueltos[0].fechaTramitado || itemsResueltos[0].fechaEmision))
+          || formatearFechaTimestamp(rawEm.creadoEn);
+
+        emisionesCache.push({
+          ...rawEm,
+          fechaEmision: fechaCalc,
+          items: itemsResueltos,
+          codigoInicial: rawEm.codigoInicial || codigos[0] || "",
+          codigoFinal: rawEm.codigoFinal || codigos[codigos.length - 1] || "",
+          totalEnvios: rawEm.totalEnvios || itemsResueltos.length
+        });
+      }
+
       emisionesCache.sort((a, b) => {
         const fCmp = fechaClaveOrden(b.fechaEmision).localeCompare(fechaClaveOrden(a.fechaEmision));
         if (fCmp !== 0) return fCmp;
