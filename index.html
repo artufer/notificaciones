@@ -1185,7 +1185,7 @@
       "SERVICIO DE COOPERACIÓN",
       "PLANES PROVINCIALES"
     ],
-"DERECHOS SOCIALES": [
+    "DERECHOS SOCIALES": [
       "ABSENTISMO",
       "AYUDA A DOMICILIO",
       "CONSUMO",
@@ -1204,7 +1204,8 @@
       "SECCIÓN DE PROGRAMAS - FAMILIA EAF",
       "SECCIÓN DE PROGRAMAS - MUJER",
       "TELEASISTENCIA"
-    ],    "DESARROLLO RURAL Y MEDIO AMBIENTE": [
+    ],
+    "DESARROLLO RURAL Y MEDIO AMBIENTE": [
       "DESARROLLO RURAL",
       "MEDIO AMBIENTE",
       "AGRICULTURA Y GANADERÍA"
@@ -1262,6 +1263,7 @@
   let adminListadoActual = [];
   let detalleEmisionActual = null;
   let usuariosMapaCache = {};
+  let numeroManualEditado = false;
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -1280,20 +1282,25 @@
     actualizarSelectSecciones(selectServ, selectSec, seccionInicial);
   }
 
-function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "") {
-  const serv = selectServ.value;
-  const lista = CATALOGO_SERVICIOS[serv] || [serv];
-  selectSec.innerHTML = lista
-    .map(sec => `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`)
-    .join("");
-  if (seccionPreferida && lista.includes(seccionPreferida)) {
-    selectSec.value = seccionPreferida;
+  function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "") {
+    const serv = selectServ.value;
+    const lista = CATALOGO_SERVICIOS[serv] || [serv];
+    selectSec.innerHTML = lista.map(sec => `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`).join("");
+    if (seccionPreferida && lista.includes(seccionPreferida)) {
+      selectSec.value = seccionPreferida;
+    }
   }
-}  const regServicioEl = document.getElementById("regServicio");
+
+  const regServicioEl = document.getElementById("regServicio");
   const regSeccionEl = document.getElementById("regSeccion");
   const solServicioEl = document.getElementById("solServicio");
   const solSeccionEl = document.getElementById("solSeccion");
   const adminFilterServicioEl = document.getElementById("adminFilterServicio");
+  const adminStartNumInput = document.getElementById("adminStartNum");
+
+  adminStartNumInput.addEventListener("input", () => {
+    numeroManualEditado = true;
+  });
 
   rellenarSelectServicios(regServicioEl, regSeccionEl);
   rellenarSelectServicios(solServicioEl, solSeccionEl);
@@ -1362,14 +1369,14 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
     const limpio = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
     if (!limpio) return "";
     const sinPrefijo = limpio.startsWith("NA") ? limpio.slice(2) : limpio;
-    if (!/^\d{1,11}$/.test(sinPrefijo)) return limpio;
-    return `NA${sinPrefijo.padStart(11, "0")}`;
+    if (!/^\d+$/.test(sinPrefijo)) return limpio;
+    return `NA${sinPrefijo.padStart(Math.max(11, sinPrefijo.length), "0")}`;
   }
 
   function formatearCodigoNAVisual(raw) {
     const norm = normalizarCodigoNA(raw);
     if (!norm) return "";
-    if (/^NA\d{11}$/.test(norm)) {
+    if (/^NA\d+$/.test(norm)) {
       return `NA ${norm.slice(2)}`;
     }
     return norm;
@@ -1377,8 +1384,8 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
 
   function extraerNumeroDeCodigoNA(raw) {
     const norm = normalizarCodigoNA(raw);
-    const m = /^NA(\d{11})$/.exec(norm);
-    return m ? parseInt(m[1], 10) : null;
+    const m = /^NA(\d+)$/.exec(norm);
+    return m ? BigInt(m[1]) : null;
   }
 
   function formatearRemitenteCorto(reg) {
@@ -1603,8 +1610,8 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
           return;
         }
         const norm = normalizarCodigoNA(raw);
-        if (!/^NA\d{11}$/.test(norm)) {
-          errEl.textContent = "Formato no válido. Introduce hasta 11 dígitos (ej. 62580988 o NA00062580988).";
+        if (!/^NA\d+$/.test(norm)) {
+          errEl.textContent = "Formato no válido. Introduce dígitos (ej. 62580988 o NA00062580988).";
           errEl.classList.remove("hidden");
           return;
         }
@@ -1827,6 +1834,7 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
       currentProfile = null;
       isAdmin = false;
       usuariosMapaCache = {};
+      numeroManualEditado = false;
       authSection.classList.remove("hidden");
       appSection.classList.add("hidden");
       userBar.style.display = "none";
@@ -1891,7 +1899,7 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
 
     if (isAdmin) {
       await cargarCachePerfilesUsuarios();
-      await actualizarNumeroInicialSugerido();
+      await actualizarNumeroInicialSugerido(false);
       await cargarAdminListado();
       await cargarHistorialEmisiones();
     }
@@ -1909,7 +1917,7 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
       if (target === "viewMisEnvios") cargarMisEnvios();
       if (target === "viewAdminConsolidar" && isAdmin) {
         await cargarCachePerfilesUsuarios();
-        await actualizarNumeroInicialSugerido();
+        await actualizarNumeroInicialSugerido(false);
         cargarAdminListado();
       }
       if (target === "viewAdminHistorial" && isAdmin) {
@@ -2554,24 +2562,44 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
   const adminListadoBody = document.getElementById("adminListadoBody");
   const adminMsg = document.getElementById("adminMsg");
 
-  async function actualizarNumeroInicialSugerido() {
+  async function actualizarNumeroInicialSugerido(forzar = false) {
     if (!isAdmin) return;
+    if (numeroManualEditado && !forzar && adminStartNumInput.value.trim() !== "") {
+      return;
+    }
     try {
-      let maxNum = 0;
+      let maxNum = 0n;
+      let anchoConCeros = 0;
+
+      const revisarCodigo = (raw) => {
+        const norm = normalizarCodigoNA(raw);
+        const m = /^NA(\d+)$/.exec(norm);
+        if (!m) return;
+        const n = BigInt(m[1]);
+        if (n > maxNum) {
+          maxNum = n;
+          const rawLimpio = String(raw || "").trim().toUpperCase().replace(/^NA\s*/i, "");
+          if (rawLimpio.startsWith("0")) {
+            anchoConCeros = rawLimpio.length;
+          }
+        }
+      };
+
       const snapNotif = await getDocs(collection(db, "notificaciones"));
-      snapNotif.forEach(d => {
-        const n = extraerNumeroDeCodigoNA(d.data().notifical);
-        if (n !== null && n > maxNum) maxNum = n;
-      });
+      snapNotif.forEach(d => revisarCodigo(d.data().notifical));
 
       const snapEmis = await getDocs(collection(db, "emisiones"));
       snapEmis.forEach(d => {
-        const nFin = extraerNumeroDeCodigoNA(d.data().codigoFinal);
-        if (nFin !== null && nFin > maxNum) maxNum = nFin;
+        revisarCodigo(d.data().codigoInicial);
+        revisarCodigo(d.data().codigoFinal);
       });
 
-      if (maxNum > 0) {
-        document.getElementById("adminStartNum").value = String(maxNum + 1);
+      if (maxNum > 0n) {
+        const siguiente = (maxNum + 1n).toString();
+        adminStartNumInput.value = anchoConCeros > siguiente.length
+          ? siguiente.padStart(anchoConCeros, "0")
+          : siguiente;
+        numeroManualEditado = false;
       }
     } catch (_) {}
   }
@@ -2579,7 +2607,7 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
   document.getElementById("btnAdminRecargar").addEventListener("click", async () => {
     await cargarCachePerfilesUsuarios();
     if (document.getElementById("adminFilterEstado").value === "pendiente") {
-      await actualizarNumeroInicialSugerido();
+      await actualizarNumeroInicialSugerido(false);
     }
     cargarAdminListado();
   });
@@ -2672,10 +2700,11 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
 
     const filtroEstado = document.getElementById("adminFilterEstado").value;
     const filtroServicio = document.getElementById("adminFilterServicio").value;
-    const startNumRaw = document.getElementById("adminStartNum").value.trim();
-    const startNum = parseInt(startNumRaw, 10);
+    const startNumRaw = adminStartNumInput.value.trim();
+    const soloDigitosInicio = startNumRaw.replace(/\D/g, "");
+    const anchoOriginal = soloDigitosInicio.length;
 
-    if (filtroEstado === "pendiente" && (isNaN(startNum) || startNum < 0)) {
+    if (filtroEstado === "pendiente" && !soloDigitosInicio) {
       adminMsg.textContent = "Introduce un número inicial correlativo válido.";
       adminMsg.className = "status-banner err";
       adminMsg.classList.remove("hidden");
@@ -2718,7 +2747,14 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
         conteoDuplicados[clave] = (conteoDuplicados[clave] || 0) + 1;
       });
 
-      let correlativo = isNaN(startNum) ? 0 : startNum;
+      let correlativoActual = soloDigitosInicio ? BigInt(soloDigitosInicio) : 0n;
+
+      function generarSiguienteCorrelativoNA() {
+        const txt = correlativoActual.toString();
+        correlativoActual += 1n;
+        const conCerosConservados = anchoOriginal > txt.length ? txt.padStart(anchoOriginal, "0") : txt;
+        return `NA${conCerosConservados.padStart(Math.max(11, conCerosConservados.length), "0")}`;
+      }
 
       adminListadoActual = registros.map(r => {
         let codigoCompleto = "";
@@ -2727,13 +2763,11 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
         } else if (r.codigoManual && r.notifical) {
           codigoCompleto = normalizarCodigoNA(r.notifical);
           const numManual = extraerNumeroDeCodigoNA(codigoCompleto);
-          if (numManual !== null && numManual >= correlativo) {
-            correlativo = numManual + 1;
+          if (numManual !== null && numManual >= correlativoActual) {
+            correlativoActual = numManual + 1n;
           }
         } else {
-          const numStr = String(correlativo).padStart(11, "0");
-          codigoCompleto = `NA${numStr}`;
-          correlativo++;
+          codigoCompleto = generarSiguienteCorrelativoNA();
         }
 
         const codigoVisual = formatearCodigoNAVisual(codigoCompleto);
@@ -3058,10 +3092,13 @@ function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "")
       const ultimoNum = pendientes.reduce((max, r) => {
         const n = extraerNumeroDeCodigoNA(r._codigoAsignado);
         return (n !== null && n > max) ? n : max;
-      }, 0);
+      }, 0n);
 
-      if (ultimoNum > 0) {
-        document.getElementById("adminStartNum").value = String(ultimoNum + 1);
+      if (ultimoNum > 0n) {
+        const actualRaw = adminStartNumInput.value.trim().replace(/\D/g, "");
+        const sigStr = (ultimoNum + 1n).toString();
+        adminStartNumInput.value = actualRaw.length > sigStr.length ? sigStr.padStart(actualRaw.length, "0") : sigStr;
+        numeroManualEditado = false;
       }
 
       adminMsg.textContent = emisionAActualizar
