@@ -1281,15 +1281,15 @@
   }
 
 function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "") {
-  const todasLasSecciones = [...new Set(Object.values(CATALOGO_SERVICIOS).flat())];
-  selectSec.innerHTML = todasLasSecciones
+  const serv = selectServ.value;
+  const lista = CATALOGO_SERVICIOS[serv] || [serv];
+  selectSec.innerHTML = lista
     .map(sec => `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`)
     .join("");
-  if (seccionPreferida && todasLasSecciones.includes(seccionPreferida)) {
+  if (seccionPreferida && lista.includes(seccionPreferida)) {
     selectSec.value = seccionPreferida;
   }
-}
-  const regServicioEl = document.getElementById("regServicio");
+}  const regServicioEl = document.getElementById("regServicio");
   const regSeccionEl = document.getElementById("regSeccion");
   const solServicioEl = document.getElementById("solServicio");
   const solSeccionEl = document.getElementById("solSeccion");
