@@ -3178,9 +3178,9 @@
       const bloque = registrosParaImprimir.slice(inicio, inicio + filasPorHoja);
       let filasHtml = "";
 
-      for (let i = 0; i < filasPorHoja; i++) {
+   for (let i = 0; i < filasPorHoja; i++) {
         const reg = bloque[i];
-        const numFila = i + 1;
+        const numFila = inicio + i + 1;
 
         if (reg) {
           const codCompleto = reg._codigoAsignado || normalizarCodigoNA(reg.notifical);
