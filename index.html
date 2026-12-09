@@ -668,6 +668,7 @@
         </button>
         <button id="tabAdminHistorial" class="tab-btn hidden" data-view="viewAdminHistorial" type="button">Historial de Emisiones</button>
         <button id="tabAdminUsuarios" class="tab-btn hidden" data-view="viewAdminUsuarios" type="button">Gestión de Usuarios</button>
+        <button id="tabAdminBackup" class="tab-btn hidden" data-view="viewAdminBackup" type="button">Copia de Seguridad</button>
       </div>
 
       <!-- VISTA 1: NUEVA REMESA DE NOTIFICACIONES -->
@@ -964,6 +965,33 @@
           </table>
         </div>
       </div>
+
+      <!-- VISTA 6: COPIA DE SEGURIDAD (ADMINISTRADOR) -->
+      <div id="viewAdminBackup" class="card hidden">
+        <h2>Copia de Seguridad de Datos (Administrador)</h2>
+        <p style="font-size:0.88rem; color:var(--muted); margin-top:0; margin-bottom:14px;">
+          Exporta a un archivo en tu ordenador los registros guardados. Si dejas ambas fechas vacías, se descargará todo lo guardado hasta el momento.
+        </p>
+
+        <div class="grid-2" style="max-width:560px; margin-bottom:14px;">
+          <div>
+            <label for="backupFechaDesde">Fecha desde (opcional)</label>
+            <input id="backupFechaDesde" type="date" />
+          </div>
+          <div>
+            <label for="backupFechaHasta">Fecha hasta (opcional)</label>
+            <input id="backupFechaHasta" type="date" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button id="btnDescargarBackupJson" class="btn btn-primary" type="button">Descargar Backup Completo (.JSON)</button>
+          <button id="btnDescargarBackupCsv" class="btn btn-accent" type="button">Descargar Notificaciones para Excel (.CSV)</button>
+          <button id="btnLimpiarFechasBackup" class="btn btn-outline btn-sm" type="button">Limpiar fechas (Todo)</button>
+        </div>
+
+        <div id="backupMsg" class="status-banner hidden" style="margin-top:14px; margin-bottom:0;"></div>
+      </div>
     </div>
   </div>
 
@@ -1239,15 +1267,15 @@
     actualizarSelectSecciones(selectServ, selectSec, seccionInicial);
   }
 
-  function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "") {
-    const serv = selectServ.value;
-    const lista = CATALOGO_SERVICIOS[serv] || [serv];
-    selectSec.innerHTML = lista.map(sec => `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`).join("");
-    if (seccionPreferida && lista.includes(seccionPreferida)) {
-      selectSec.value = seccionPreferida;
-    }
+function actualizarSelectSecciones(selectServ, selectSec, seccionPreferida = "") {
+  const todasLasSecciones = [...new Set(Object.values(CATALOGO_SERVICIOS).flat())];
+  selectSec.innerHTML = todasLasSecciones
+    .map(sec => `<option value="${escapeHtml(sec)}">${escapeHtml(sec)}</option>`)
+    .join("");
+  if (seccionPreferida && todasLasSecciones.includes(seccionPreferida)) {
+    selectSec.value = seccionPreferida;
   }
-
+}
   const regServicioEl = document.getElementById("regServicio");
   const regSeccionEl = document.getElementById("regSeccion");
   const solServicioEl = document.getElementById("solServicio");
@@ -1832,6 +1860,7 @@
     document.getElementById("tabAdminConsolidar").classList.toggle("hidden", !isAdmin);
     document.getElementById("tabAdminHistorial").classList.toggle("hidden", !isAdmin);
     document.getElementById("tabAdminUsuarios").classList.toggle("hidden", !isAdmin);
+    document.getElementById("tabAdminBackup").classList.toggle("hidden", !isAdmin);
 
     rellenarSelectServicios(solServicioEl, solSeccionEl, currentProfile.servicio || "", currentProfile.seccion || "");
     document.getElementById("solNombre").value = currentProfile.nombre || "";
@@ -1861,7 +1890,7 @@
       document.querySelectorAll(".tab-btn[data-view]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const target = btn.getAttribute("data-view");
-      ["viewSolicitud", "viewMisEnvios", "viewAdminConsolidar", "viewAdminHistorial", "viewAdminUsuarios"].forEach(v => {
+      ["viewSolicitud", "viewMisEnvios", "viewAdminConsolidar", "viewAdminHistorial", "viewAdminUsuarios", "viewAdminBackup"].forEach(v => {
         document.getElementById(v).classList.toggle("hidden", v !== target);
       });
       if (target === "viewMisEnvios") cargarMisEnvios();
@@ -3052,7 +3081,7 @@
     abrirImpresoOficialCorreos(adminListadoActual, fechaSello);
   });
 
-async function obtenerEscudoComoDataUrl() {
+  async function obtenerEscudoComoDataUrl() {
     const urlImagen = "https://artufer.github.io/notificaciones/escudo-correos.png";
     try {
       const resp = await fetch(urlImagen, { cache: "no-store" });
@@ -3068,6 +3097,7 @@ async function obtenerEscudoComoDataUrl() {
     } catch (_) {}
     return urlImagen;
   }
+
   async function abrirImpresoOficialCorreos(registrosParaImprimir, fechaImpreso) {
     const win = window.open("", "_blank");
     if (!win) {
@@ -3910,6 +3940,182 @@ async function obtenerEscudoComoDataUrl() {
   }
 
   document.getElementById("btnRecargarUsuarios").addEventListener("click", cargarUsuariosAdmin);
+
+  // COPIA DE SEGURIDAD / BACKUP (ADMINISTRADOR)
+  const backupMsg = document.getElementById("backupMsg");
+
+  function mostrarAvisoBackup(msg, tipo = "ok") {
+    backupMsg.textContent = msg;
+    backupMsg.className = `status-banner ${tipo}`;
+    backupMsg.classList.remove("hidden");
+  }
+
+  function obtenerFechaRegistroParaBackup(reg) {
+    const fechaTexto = reg.fechaEmision || reg.fechaTramitado || reg.fecha || "";
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(fechaTexto).trim());
+    if (match) {
+      const d = parseInt(match[1], 10);
+      const m = parseInt(match[2], 10);
+      const a = parseInt(match[3], 10);
+      return new Date(a, m - 1, d, 12, 0, 0);
+    }
+    if (reg.creadoEn && typeof reg.creadoEn.toDate === "function") {
+      return reg.creadoEn.toDate();
+    }
+    if (reg.creadoEn) {
+      const dt = new Date(reg.creadoEn);
+      if (!isNaN(dt.getTime())) return dt;
+    }
+    return null;
+  }
+
+  function entraEnRangoBackup(reg, desdeStr, hastaStr) {
+    if (!desdeStr && !hastaStr) return true;
+    const fechaReg = obtenerFechaRegistroParaBackup(reg);
+    if (!fechaReg) return false;
+
+    if (desdeStr) {
+      const [a, m, d] = desdeStr.split("-").map(Number);
+      const fDesde = new Date(a, m - 1, d, 0, 0, 0);
+      if (fechaReg < fDesde) return false;
+    }
+
+    if (hastaStr) {
+      const [a, m, d] = hastaStr.split("-").map(Number);
+      const fHasta = new Date(a, m - 1, d, 23, 59, 59);
+      if (fechaReg > fHasta) return false;
+    }
+
+    return true;
+  }
+
+  function descargarFicheroLocal(contenido, nombreFichero, mimeType) {
+    const blob = new Blob([contenido], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = nombreFichero;
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    URL.revokeObjectURL(url);
+  }
+
+  async function exportarBackup(formato) {
+    if (!isAdmin) return;
+    const desdeStr = document.getElementById("backupFechaDesde").value || "";
+    const hastaStr = document.getElementById("backupFechaHasta").value || "";
+
+    if (desdeStr && hastaStr && desdeStr > hastaStr) {
+      mostrarAvisoBackup("La fecha inicial no puede ser posterior a la fecha final.", "err");
+      return;
+    }
+
+    mostrarAvisoBackup("Preparando copia de seguridad...", "ok");
+
+    try {
+      const [snapNotif, snapEmis, snapUsers] = await Promise.all([
+        getDocs(collection(db, "notificaciones")),
+        getDocs(collection(db, "emisiones")),
+        getDocs(collection(db, "usuarios"))
+      ]);
+
+      const notificaciones = snapNotif.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(r => entraEnRangoBackup(r, desdeStr, hastaStr));
+
+      const emisiones = snapEmis.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(r => entraEnRangoBackup(r, desdeStr, hastaStr));
+
+      const usuarios = snapUsers.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      const sello = fechaHoyDDMMAAAA().replace(/\//g, "-");
+      const tramo = (!desdeStr && !hastaStr)
+        ? "COMPLETO"
+        : `${desdeStr || "INICIO"}_a_${hastaStr || "FIN"}`;
+
+      if (formato === "json") {
+        const payload = {
+          aplicacion: "notificaciones-oficinas",
+          generadoEn: new Date().toISOString(),
+          rangoFechas: { desde: desdeStr || null, hasta: hastaStr || null },
+          totales: {
+            notificaciones: notificaciones.length,
+            emisiones: emisiones.length,
+            usuarios: usuarios.length
+          },
+          notificaciones,
+          emisiones,
+          usuarios
+        };
+
+        descargarFicheroLocal(
+          JSON.stringify(payload, null, 2),
+          `backup_notificaciones_${tramo}_${sello}.json`,
+          "application/json;charset=utf-8"
+        );
+      } else {
+        const cabeceras = [
+          "ID",
+          "Fecha Emision",
+          "Fecha Tramitado",
+          "Servicio",
+          "Seccion",
+          "Remitente",
+          "Correo Usuario",
+          "Destinatario",
+          "Direccion",
+          "CP",
+          "Poblacion",
+          "Provincia",
+          "Pais",
+          "Estado",
+          "Codigo NA"
+        ];
+        const escaparCampo = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+        const filas = notificaciones.map(n => [
+          n.id,
+          n.fechaEmision || "",
+          n.fechaTramitado || "",
+          n.servicio || "",
+          n.seccion || "",
+          n.remitente || "",
+          n.emailUsuario || "",
+          n.destinatario || "",
+          n.direccion || "",
+          n.cp || "",
+          n.poblacion || "",
+          n.provincia || "",
+          n.pais || "",
+          n.estado || "",
+          n.notifical || ""
+        ].map(escaparCampo).join(";"));
+
+        const csvFinal = "\uFEFF" + [cabeceras.join(";"), ...filas].join("\r\n");
+        descargarFicheroLocal(
+          csvFinal,
+          `backup_notificaciones_${tramo}_${sello}.csv`,
+          "text/csv;charset=utf-8"
+        );
+      }
+
+      mostrarAvisoBackup(
+        `Descarga completada: ${notificaciones.length} notificación(es) y ${emisiones.length} emisión(es) guardadas en tu ordenador.`,
+        "ok"
+      );
+    } catch (err) {
+      mostrarAvisoBackup("Error al generar la copia de seguridad: " + err.message, "err");
+    }
+  }
+
+  document.getElementById("btnDescargarBackupJson").addEventListener("click", () => exportarBackup("json"));
+  document.getElementById("btnDescargarBackupCsv").addEventListener("click", () => exportarBackup("csv"));
+  document.getElementById("btnLimpiarFechasBackup").addEventListener("click", () => {
+    document.getElementById("backupFechaDesde").value = "";
+    document.getElementById("backupFechaHasta").value = "";
+    backupMsg.classList.add("hidden");
+  });
 </script>
 </body>
 </html>
