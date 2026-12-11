@@ -9,11 +9,11 @@
   <style>
     :root {
       --primary: #1e3a8a;
-      --primary-hover: #1e40af;
+      --primary-hover: #172554;
       --accent: #0f766e;
       --accent-hover: #115e59;
       --correos-yellow: #facc15;
-      --correos-blue: #003399;
+      --correos-yellow-hover: #eab308;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -21,21 +21,23 @@
       --border: #cbd5e1;
       --danger: #b91c1c;
       --warn: #b45309;
+      --ok: #15803d;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
+      line-height: 1.45;
     }
 
     header {
       background: var(--primary);
       color: #fff;
-      padding: 14px 24px;
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -44,69 +46,139 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
 
-    header h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
 
-    .user-bar { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; flex-wrap: wrap; }
+    #userBar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      flex-wrap: wrap;
+    }
 
     .badge {
       background: rgba(255,255,255,0.16);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.8rem;
+      font-weight: 600;
     }
 
-    .container { max-width: 1240px; margin: 22px auto; padding: 0 16px; }
+    .badge-admin {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    .badge-alert {
+      background: #dc2626;
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 20px auto;
+      padding: 0 16px 36px;
+    }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 20px;
+      padding: 18px 20px;
       margin-bottom: 18px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
 
     .card h2 {
-      margin: 0 0 14px 0;
+      margin: 0 0 14px;
       font-size: 1.05rem;
       color: var(--primary);
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 8px;
     }
 
-    .auth-box { max-width: 460px; margin: 36px auto; }
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .auth-box {
+      max-width: 480px;
+      margin: 36px auto;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+    }
 
     .tab-btn {
       background: transparent;
       border: none;
       padding: 8px 14px;
-      border-radius: 7px;
+      border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
+      font-size: 0.9rem;
       color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .tab-btn.active { background: var(--primary); color: #fff; }
-
-    .tab-badge {
-      background: #dc2626;
+    .tab-btn.active {
+      background: var(--primary);
       color: #fff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 999px;
-      line-height: 1.3;
     }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
 
-    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
 
     input, select {
       width: 100%;
@@ -115,89 +187,130 @@
       border-radius: 7px;
       font-size: 0.92rem;
       background: #fff;
+      color: var(--text);
     }
 
-    input:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+    input:focus, select:focus {
+      outline: 2px solid rgba(30, 58, 138, 0.25);
+      border-color: var(--primary);
+    }
+
+    input[readonly] {
+      background: #f8fafc;
+      color: #334155;
+    }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 16px;
-      border: none;
+      padding: 9px 15px;
       border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
       font-weight: 600;
-      font-size: 0.9rem;
       cursor: pointer;
-      text-decoration: none;
+      transition: 0.15s ease;
     }
 
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
+
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-accent:hover { background: var(--accent-hover); }
-    .btn-correos { background: var(--correos-yellow); color: #0f172a; border: 1px solid #eab308; }
-    .btn-correos:hover { background: #fde047; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+    .btn-correos {
+      background: var(--correos-yellow);
+      color: #111827;
+      border-color: #eab308;
+    }
+    .btn-correos:hover { background: var(--correos-yellow-hover); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
     .btn-outline:hover { background: #f8fafc; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-warn { background: var(--warn); color: #fff; }
+
+    .btn-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .btn-danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
     .btn-xs { padding: 5px 9px; font-size: 0.78rem; }
 
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
-
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
-    th, td { border: 1px solid #e2e8f0; padding: 8px 9px; text-align: left; vertical-align: middle; }
-    th { background: #f8fafc; font-weight: 700; color: #334155; }
-
-    .status-banner { padding: 10px 14px; border-radius: 7px; margin-bottom: 14px; font-size: 0.88rem; }
-    .status-banner.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .status-banner.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-    .status-banner.warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
-    .status-banner.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
-
-    .ocr-box {
-      background: #f8fafc;
-      border: 1px dashed #94a3b8;
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .ocr-row {
+    .actions {
       display: flex;
       gap: 10px;
-      align-items: center;
       flex-wrap: wrap;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .status-banner.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-banner.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .status-banner.warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .status-banner.info { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+
+    .localities-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-top: 6px;
     }
 
-    .ocr-row input[type="file"] {
-      flex: 1;
-      min-width: 220px;
-      padding: 6px 8px;
-      font-size: 0.84rem;
-    }
-
-    .ocr-status {
-      font-size: 0.8rem;
-      color: #475569;
-      margin-top: 6px;
-    }
-
-    .localities-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .chip-btn {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
       border-radius: 999px;
       padding: 3px 10px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .chip-btn:hover { background: #bae6fd; }
+
+    .chip-btn:hover {
+      background: #dbeafe;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 9px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    tr.fila-excluida td {
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .chk-tramitar {
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
 
     .pill-state {
       display: inline-block;
@@ -206,19 +319,27 @@
       font-size: 0.75rem;
       font-weight: 700;
     }
+
     .pill-pendiente { background: #fef3c7; color: #92400e; }
     .pill-tramitado { background: #dcfce7; color: #166534; }
     .pill-activo { background: #dcfce7; color: #166534; }
     .pill-anulado { background: #fee2e2; color: #991b1b; }
-    .pill-dup { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
     .pill-solicitud-borrado { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .pill-dup { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
     .pill-manual { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; margin-left: 4px; }
 
-    .barcode-cell { text-align: center; }
-    .barcode-label { font-family: monospace; font-size: 0.78rem; font-weight: 700; margin-top: 2px; }
+    .barcode-cell { text-align: center; min-width: 175px; }
+    .barcode-svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .barcode-label {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 2px;
+      letter-spacing: 0.03em;
+    }
 
     .emision-item {
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
       margin-bottom: 10px;
       background: #fff;
@@ -229,7 +350,7 @@
       width: 100%;
       background: #f8fafc;
       border: none;
-      padding: 12px 16px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -239,7 +360,9 @@
       font-family: inherit;
     }
 
-    .emision-trigger:hover { background: #eff6ff; }
+    .emision-trigger:hover {
+      background: #eff6ff;
+    }
 
     .emision-fecha-grupo {
       display: flex;
@@ -251,15 +374,15 @@
     .emision-fecha-badge {
       background: var(--primary);
       color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 700;
-      font-size: 0.86rem;
-      padding: 4px 10px;
-      border-radius: 6px;
       font-family: monospace;
     }
 
     .emision-meta {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #334155;
       font-weight: 600;
     }
@@ -277,24 +400,6 @@
       background: #fff;
     }
 
-    .search-bar-inline {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-    }
-
-    .search-bar-inline input {
-      max-width: 320px;
-      padding: 7px 10px;
-      font-size: 0.86rem;
-    }
-
     .hidden { display: none !important; }
 
     .modal-backdrop {
@@ -304,16 +409,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 9999;
       padding: 16px;
+      z-index: 9999;
     }
 
     .modal-card {
       background: #fff;
       border-radius: 10px;
       width: 100%;
-      max-width: 480px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      max-width: 520px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
       overflow: hidden;
       border: 1px solid var(--border);
     }
@@ -327,11 +432,15 @@
       align-items: center;
     }
 
-    .modal-header.tone-danger { background: var(--danger); }
-    .modal-header.tone-warn { background: var(--warn); }
-    .modal-header.tone-accent { background: var(--accent); }
+    .modal-header.tone-danger { background: #991b1b; }
+    .modal-header.tone-warn { background: #b45309; }
+    .modal-header.tone-accent { background: #0f766e; }
 
-    .modal-header h3 { margin: 0; font-size: 1rem; }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
 
     .modal-close-x {
       background: transparent;
@@ -343,23 +452,26 @@
       padding: 0 4px;
     }
 
-    .modal-body { padding: 16px; }
+    .modal-body {
+      padding: 16px;
+    }
 
     .modal-detail-box {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 7px;
       padding: 10px 12px;
-      font-size: 0.84rem;
-      color: #334155;
       margin-top: 10px;
-      line-height: 1.45;
+      font-size: 0.83rem;
+      color: #334155;
+      max-height: 180px;
+      overflow-y: auto;
     }
 
     .modal-footer {
       padding: 12px 16px;
       background: #f8fafc;
-      border-top: 1px solid #e5e7eb;
+      border-top: 1px solid #e2e8f0;
       display: flex;
       justify-content: flex-end;
       gap: 8px;
@@ -375,38 +487,34 @@
       border-left: 5px solid var(--correos-yellow);
       padding: 12px 16px;
       border-radius: 8px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-      z-index: 10000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      font-size: 0.84rem;
       max-width: 390px;
-      font-size: 0.86rem;
-      line-height: 1.4;
+      z-index: 10000;
     }
 
-    .toast-correos strong {
-      color: var(--correos-yellow);
-    }
+    .toast-correos strong { color: var(--correos-yellow); }
 
-    .print-only-header { display: none; }
+    .print-only { display: none; }
 
     @media print {
       body { background: #fff; }
       header, .tabs, .no-print, .modal-backdrop, .toast-correos { display: none !important; }
       .container { max-width: 100%; margin: 0; padding: 0; }
-      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
-      .print-only-header { display: block; margin-bottom: 12px; }
-      .print-only-header h2 { color: #000; border: none; margin: 0 0 4px 0; font-size: 1.15rem; }
-      table { font-size: 0.78rem; }
-      th, td { padding: 5px 6px; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .print-only { display: block; margin-bottom: 10px; }
+      th, td { padding: 5px 6px; font-size: 0.76rem; }
+      .barcode-cell { min-width: 145px; }
     }
   </style>
 </head>
 <body>
   <header>
     <h1>Notificaciones · Diputación de León</h1>
-    <div class="user-bar" id="userBar" style="display:none;">
+    <div id="userBar">
       <span id="userInfoBadge" class="badge"></span>
-      <span id="adminBadge" class="badge hidden" style="background:#f59e0b; color:#111827;">ADMINISTRADOR</span>
-      <button id="btnLogout" class="btn btn-outline btn-xs">Cerrar sesión</button>
+      <span id="adminBadge" class="badge badge-admin hidden">ADMINISTRADOR</span>
+      <button id="btnLogout" type="button" class="btn btn-outline btn-xs">Cerrar sesión</button>
     </div>
   </header>
 
@@ -414,8 +522,8 @@
     <!-- ACCESO / REGISTRO -->
     <div id="authSection" class="card auth-box">
       <div class="tabs">
-        <button id="tabLogin" class="tab-btn active" type="button">Iniciar sesión</button>
-        <button id="tabRegister" class="tab-btn" type="button">Crear cuenta</button>
+        <button id="tabLogin" type="button" class="tab-btn active">Iniciar sesión</button>
+        <button id="tabRegister" type="button" class="tab-btn">Registrarse</button>
       </div>
 
       <div id="authMsg" class="status-banner err hidden"></div>
@@ -453,101 +561,102 @@
         </div>
         <div style="margin-bottom:14px;">
           <label for="regPass">Contraseña (mín. 6 caracteres)</label>
-          <input id="regPass" type="password" minlength="6" required placeholder="Mínimo 6 caracteres" />
+          <input id="regPass" type="password" minlength="6" required placeholder="••••••••" />
         </div>
-        <button type="submit" class="btn btn-accent" style="width:100%;">Registrarme</button>
+        <button type="submit" class="btn btn-accent" style="width:100%;">Crear cuenta</button>
       </form>
     </div>
 
     <!-- APLICACIÓN PRINCIPAL -->
     <div id="appSection" class="hidden">
       <div class="tabs no-print">
-        <button class="tab-btn active" data-view="viewSolicitud" type="button">Preparar remesa</button>
-        <button class="tab-btn" data-view="viewMisEnvios" type="button">Mis remesas enviadas</button>
-        <button id="tabAdminConsolidar" class="tab-btn hidden" data-view="viewAdminConsolidar" type="button">
-          Consolidar y códigos NA <span id="badgeSolicitudesTab" class="tab-badge hidden">0</span>
+        <button type="button" class="tab-btn active" data-view="viewSolicitud">Preparar remesa</button>
+        <button type="button" class="tab-btn" data-view="viewMisEnvios">Mis remesas enviadas</button>
+        <button id="tabAdminConsolidar" type="button" class="tab-btn hidden" data-view="viewAdminConsolidar">
+          Consolidar y códigos NA<span id="badgeSolicitudesTab" class="badge-alert hidden">0</span>
         </button>
-        <button id="tabAdminHistorial" class="tab-btn hidden" data-view="viewAdminHistorial" type="button">Historial de emisiones</button>
-        <button id="tabAdminUsuarios" class="tab-btn hidden" data-view="viewAdminUsuarios" type="button">Usuarios</button>
-        <button id="tabAdminBackup" class="tab-btn hidden" data-view="viewAdminBackup" type="button">Copia de seguridad</button>
+        <button id="tabAdminHistorial" type="button" class="tab-btn hidden" data-view="viewAdminHistorial">Historial de emisiones</button>
+        <button id="tabAdminUsuarios" type="button" class="tab-btn hidden" data-view="viewAdminUsuarios">Usuarios</button>
+        <button id="tabAdminBackup" type="button" class="tab-btn hidden" data-view="viewAdminBackup">Copia de seguridad</button>
       </div>
 
-      <!-- VISTA 1: PREPARAR REMESA EN LOTE -->
+      <!-- VISTA 1: PREPARAR REMESA EN 3 PASOS -->
       <div id="viewSolicitud">
-        <div id="perfilAviso" class="status-banner info hidden"></div>
+        <div id="perfilAviso" class="status-banner warn hidden"></div>
+        <div id="envioStatusBanner" class="status-banner ok hidden"></div>
 
-        <!-- PASO 1: DATOS DEL REMITENTE -->
+        <!-- PASO 1: REMITENTE -->
         <div class="card">
-          <h2>1. Datos del remitente de la remesa</h2>
+          <div class="step-title"><span class="step-num">1</span> Datos del remitente (quien manda la remesa)</div>
           <div class="grid-3">
             <div>
-              <label for="solServicio">Servicio</label>
+              <label for="solServicio">Servicio *</label>
               <select id="solServicio" required></select>
             </div>
             <div>
-              <label for="solSeccion">Sección</label>
+              <label for="solSeccion">Sección *</label>
               <select id="solSeccion" required></select>
             </div>
             <div>
-              <label for="solNombre">Nombre de quien lo manda</label>
+              <label for="solNombre">Nombre de quien lo manda *</label>
               <input id="solNombre" type="text" required placeholder="Nombre y apellidos" />
             </div>
           </div>
           <div class="actions">
-            <button id="btnGuardarPerfilRemitente" type="button" class="btn btn-outline btn-xs">Guardar datos en mi perfil</button>
+            <button id="btnGuardarPerfilRemitente" type="button" class="btn btn-outline btn-xs">Guardar estos datos en mi perfil</button>
           </div>
         </div>
 
-        <!-- PASO 2: AÑADIR DESTINATARIOS UNO A UNO -->
+        <!-- PASO 2: DESTINATARIO ACTUAL -->
         <div class="card">
-          <h2>2. Añadir destinatarios a la remesa</h2>
+          <div class="step-title"><span class="step-num">2</span> Añadir destinatario a la remesa</div>
 
-          <div id="envioStatusBanner" class="status-banner ok hidden"></div>
-
-          <div class="ocr-box">
-            <label for="ocrImagenJpg">Cargar foto de hoja de envíos (.jpg) — solo casillas de filas con pegatina NA al final</label>
-            <div class="ocr-row">
-              <input id="ocrImagenJpg" type="file" accept=".jpg,.jpeg,image/jpeg" />
-              <button id="btnLeerImagenOcr" type="button" class="btn btn-outline btn-xs">Extraer filas con NA</button>
+          <div class="card" style="background:#f8fafc; margin-bottom:14px; padding:12px 14px;">
+            <label for="ocrImagenJpg" style="margin-bottom:6px;">Rellenar desde foto de casillas con pegatina NA al final (.jpg)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input id="ocrImagenJpg" type="file" accept=".jpg,.jpeg,image/jpeg" style="max-width:340px; padding:6px;" />
+              <button id="btnLeerImagenOcr" type="button" class="btn btn-outline btn-xs">Leer casillas con NA</button>
             </div>
-            <div id="ocrEstadoTexto" class="ocr-status">Selecciona un archivo .jpg con las filas de casillas y el código NA al final.</div>
+            <div id="ocrEstadoTexto" style="font-size:0.78rem; color:var(--muted); margin-top:6px;">
+              Selecciona un archivo .jpg con las filas de casillas y el código NA al final.
+            </div>
           </div>
 
           <div id="cpHelperBanner" class="status-banner info">
             Introduce el Código Postal para detectar automáticamente la población, la provincia y el país. La dirección es opcional.
           </div>
 
-          <div class="grid-2">
+          <div class="grid-2" style="margin-bottom:12px;">
             <div>
               <label for="destNombre">Nombre y apellidos / Razón social del destinatario *</label>
-              <input id="destNombre" type="text" required placeholder="Ej. Juan Pérez Martínez" />
+              <input id="destNombre" type="text" placeholder="Nombre completo o entidad" />
             </div>
             <div>
-              <label for="destDireccion">Dirección completa (opcional)</label>
-              <input id="destDireccion" type="text" placeholder="Opcional · Ej. C/ Ancha, 12, 3º B" />
+              <label for="destDireccion">Dirección (opcional)</label>
+              <input id="destDireccion" type="text" placeholder="Calle, plaza, nº, piso... (opcional)" />
             </div>
           </div>
 
-          <div class="grid-2" style="margin-top:12px;">
+          <div class="grid-2" style="margin-bottom:12px;">
             <div>
               <label for="destCP">Código Postal *</label>
-              <input id="destCP" type="text" required placeholder="Ej. 24001 (ES) o 1000-001 (PT)" />
-              <div id="cpLocalitiesContainer" class="localities-chips hidden"></div>
+              <input id="destCP" type="text" placeholder="Ej. 24001 (España) o 1000-001" />
             </div>
             <div>
-              <label for="destPoblacion">Población / Localidad *</label>
-              <input id="destPoblacion" type="text" required placeholder="Se detecta automáticamente o escríbela" />
+              <label for="destPoblacion">Población *</label>
+              <input id="destPoblacion" type="text" placeholder="Se autocompleta con el C.P. o escríbelo" />
+              <div id="cpLocalitiesContainer" class="localities-box hidden"></div>
             </div>
           </div>
 
-          <div class="grid-2" style="margin-top:12px;">
+          <div class="grid-2">
             <div>
-              <label for="destProvincia">Provincia / Estado</label>
+              <label for="destProvincia">Provincia</label>
               <input id="destProvincia" type="text" placeholder="Se detecta automáticamente" />
             </div>
             <div>
               <label for="destPais">País</label>
-              <input id="destPais" type="text" placeholder="España por defecto o internacional" />
+              <input id="destPais" type="text" placeholder="España u otro país" />
             </div>
           </div>
 
@@ -559,12 +668,16 @@
 
         <!-- PASO 3: LISTA PREPARADA DE LA REMESA -->
         <div class="card">
-          <h2>3. Destinatarios preparados en esta remesa (<span id="remesaCount">0</span>)</h2>
+          <div class="step-title">
+            <span class="step-num">3</span>
+            Destinatarios preparados en esta remesa (<span id="remesaCount">0</span>)
+          </div>
+
           <div style="overflow-x:auto;">
             <table>
               <thead>
                 <tr>
-                  <th style="width:45px;">#</th>
+                  <th style="width:48px; text-align:center;">Nº</th>
                   <th>Destinatario</th>
                   <th>Dirección</th>
                   <th style="width:85px;">C.P.</th>
@@ -580,7 +693,7 @@
             </table>
           </div>
 
-          <div class="actions" style="margin-top:18px; justify-content:flex-end;">
+          <div class="actions" style="margin-top:16px;">
             <button id="btnFinalizarEnviar" type="button" class="btn btn-accent">Finalizar y enviar remesa al Registro</button>
           </div>
         </div>
@@ -591,12 +704,16 @@
         <h2>Mis remesas enviadas</h2>
         <div id="misEnviosMsg" class="status-banner ok hidden"></div>
 
-        <div class="search-bar-inline">
-          <label for="misEnviosSearchDest" style="margin:0;">Buscar destinatario:</label>
-          <input id="misEnviosSearchDest" type="text" placeholder="Escribe nombre o apellidos del destinatario..." />
+        <div class="actions" style="margin-top:0; margin-bottom:12px; gap:8px;">
+          <input
+            id="misEnviosSearchDest"
+            type="text"
+            style="max-width:320px;"
+            placeholder="Buscar destinatario en mis remesas..."
+          />
           <button id="btnLimpiarBusquedaMisEnvios" type="button" class="btn btn-outline btn-xs">Limpiar</button>
+          <button id="btnRefrescarMisEnvios" type="button" class="btn btn-outline btn-xs">Actualizar</button>
           <span id="misEnviosSearchInfo" style="font-size:0.8rem; color:var(--muted); font-weight:600;"></span>
-          <button id="btnRefrescarMisEnvios" type="button" class="btn btn-outline btn-xs" style="margin-left:auto;">Actualizar</button>
         </div>
 
         <div id="misEnviosContenedor">
@@ -606,26 +723,28 @@
 
       <!-- VISTA 3: ADMINISTRADOR - CONSOLIDACIÓN Y CÓDIGOS NA -->
       <div id="viewAdminConsolidar" class="card hidden">
-        <div class="print-only-header">
-          <h2>Relación de Notificaciones · Diputación de León</h2>
-          <div id="adminPrintDate"></div>
+        <div class="print-only">
+          <h2 style="margin:0 0 4px;">Relación de notificaciones · Diputación de León</h2>
+          <div id="adminPrintDate" style="font-size:0.82rem;"></div>
         </div>
 
         <h2>Consolidación de notificaciones y generación de códigos NA</h2>
 
-        <!-- SOLICITUDES DE BORRADO PENDIENTES -->
-        <div id="adminSolicitudesBorradoBox" class="card hidden" style="border-color:#fca5a5; background:#fffafa; margin-bottom:18px;">
-          <h2 style="color:#991b1b; border-bottom-color:#fecaca;">Solicitudes de borrado de envíos tramitados (<span id="adminSolicitudesCount">0</span>)</h2>
+        <!-- SOLICITUDES DE BORRADO PENDIENTES DE APROBACIÓN -->
+        <div id="adminSolicitudesBorradoBox" class="card hidden" style="background:#fef2f2; border-color:#fca5a5; margin-bottom:16px;">
+          <h2 style="color:#991b1b; border-bottom-color:#fecaca;">
+            Solicitudes de borrado de notificaciones tramitadas (<span id="adminSolicitudesCount">0</span>)
+          </h2>
           <div style="overflow-x:auto;">
             <table>
               <thead>
                 <tr>
-                  <th>Solicitante</th>
+                  <th>Remitente</th>
                   <th>Servicio / Sección</th>
                   <th>Destinatario</th>
-                  <th>Destino</th>
+                  <th>Dirección / CP / Población</th>
                   <th>Estado / NA</th>
-                  <th style="width:170px;">Resolución</th>
+                  <th style="width:190px;">Resolución</th>
                 </tr>
               </thead>
               <tbody id="adminSolicitudesBody"></tbody>
@@ -639,8 +758,8 @@
           <div>
             <label for="adminFilterEstado">Estado</label>
             <select id="adminFilterEstado">
-              <option value="pendiente">Pendientes de tramitar</option>
-              <option value="tramitado">Ya tramitados</option>
+              <option value="pendiente" selected>Pendientes de tramitar</option>
+              <option value="tramitado">Tramitados</option>
               <option value="todos">Todos</option>
             </select>
           </div>
@@ -652,7 +771,7 @@
           </div>
           <div>
             <label for="adminStartNum">Número correlativo inicial (NA)</label>
-            <input id="adminStartNum" type="text" value="00062580001" placeholder="Ej. 00062580001" />
+            <input id="adminStartNum" type="text" value="00062580036" />
           </div>
         </div>
 
@@ -664,14 +783,20 @@
           <button id="btnAdminRecargar" type="button" class="btn btn-outline">Recargar</button>
         </div>
 
-        <div style="margin-top:12px; font-size:0.88rem; color:var(--muted);">
-          Total en listado: <strong id="adminTotalCount">0</strong>
+        <div class="actions no-print" style="margin-top:10px; margin-bottom:4px; font-size:0.84rem;">
+          <span>Total en listado: <strong id="adminTotalCount">0</strong></span>
+          <span>· Seleccionados para tramitar / impreso: <strong id="adminSelectedCount">0</strong></span>
+          <button id="btnSeleccionarTodosAdmin" type="button" class="btn btn-outline btn-xs">Seleccionar todos</button>
+          <button id="btnDeseleccionarTodosAdmin" type="button" class="btn btn-outline btn-xs">Desmarcar todos</button>
         </div>
 
-        <div style="overflow-x:auto;">
+        <div style="overflow-x:auto; margin-top:8px;">
           <table>
             <thead>
               <tr>
+                <th class="no-print" style="width:44px; text-align:center;" title="Seleccionar para tramitar o imprimir">
+                  <input id="chkSelectAllAdmin" type="checkbox" class="chk-tramitar" />
+                </th>
                 <th style="width:42px;">#</th>
                 <th>Remitente</th>
                 <th>Servicio / Sección</th>
@@ -685,7 +810,7 @@
               </tr>
             </thead>
             <tbody id="adminListadoBody">
-              <tr><td colspan="10" style="text-align:center; color:var(--muted);">Pulsa "Generar listado y códigos" para cargar las notificaciones.</td></tr>
+              <tr><td colspan="11" style="text-align:center; color:var(--muted);">Pulsa "Generar listado y códigos" para cargar las notificaciones.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1074,6 +1199,7 @@
   let remesaBorrador = [];
   let editandoBorradorIdx = -1;
   let adminListadoActual = [];
+  let adminSeleccionadosIds = new Set();
   let detalleEmisionActual = null;
   let usuariosMapaCache = {};
   let numeroManualEditado = false;
@@ -1649,6 +1775,7 @@
       isAdmin = false;
       usuariosMapaCache = {};
       numeroManualEditado = false;
+      adminSeleccionadosIds = new Set();
       authSection.classList.remove("hidden");
       appSection.classList.add("hidden");
       userBar.style.display = "none";
@@ -1714,7 +1841,7 @@
     if (isAdmin) {
       await cargarCachePerfilesUsuarios();
       await actualizarNumeroInicialSugerido(false);
-      await cargarAdminListado();
+      await cargarAdminListado(true);
       await cargarHistorialEmisiones();
     }
   });
@@ -1732,7 +1859,7 @@
       if (target === "viewAdminConsolidar" && isAdmin) {
         await cargarCachePerfilesUsuarios();
         await actualizarNumeroInicialSugerido(false);
-        cargarAdminListado();
+        cargarAdminListado(false);
       }
       if (target === "viewAdminHistorial" && isAdmin) {
         await cargarCachePerfilesUsuarios();
@@ -1951,7 +2078,6 @@
     });
     if (!maxX) maxX = 1000;
 
-    // Agrupar palabras por fila/casilla horizontal
     const ordenadasY = [...words].sort((a, b) => ((a.bbox?.y0 || 0) + (a.bbox?.y1 || 0)) / 2 - ((b.bbox?.y0 || 0) + (b.bbox?.y1 || 0)) / 2);
     const bandas = [];
 
@@ -1984,12 +2110,10 @@
       const enFila = [...banda.words].sort((a, b) => (a.bbox?.x0 || 0) - (b.bbox?.x0 || 0));
       const textoFila = enFila.map(w => w.text.trim()).join(" ");
 
-      // Solo filas que al final tengan la pegatina de Correos con el NA...
       if (!tienePegatinaNAAlFinal(textoFila, enFila, maxX)) {
         continue;
       }
 
-      // Tomar solo el área de casillas de la tabla (excluyendo pegatina NA / modalidad / origen / remitente a la derecha)
       const palabrasCasillas = enFila.filter(w => {
         const cx = ((w.bbox?.x0 || 0) + (w.bbox?.x1 || 0)) / 2;
         const txt = String(w.text || "").trim().toUpperCase();
@@ -2007,7 +2131,6 @@
         const txt = String(w.text || "").trim();
         const cx = ((w.bbox?.x0 || 0) + (w.bbox?.x1 || 0)) / 2;
 
-        // Ignorar número de fila inicial en el margen izquierdo
         if (/^\d{1,2}$/.test(txt) && cx < maxX * 0.08) {
           continue;
         }
@@ -2385,7 +2508,7 @@
       limpiarFormularioDestinatario();
       mostrarAvisoEnvio(`Remesa enviada correctamente (${totalEnviados} notificación/es registradas para hoy ${fechaEmision}).`, "ok");
       cargarMisEnvios();
-      if (isAdmin) cargarAdminListado();
+      if (isAdmin) cargarAdminListado(false);
     } catch (err) {
       mostrarAvisoEnvio("Error al enviar la remesa: " + err.message, "err");
     } finally {
@@ -2649,6 +2772,7 @@
   // CONSOLIDACIÓN Y CÓDIGOS NA (ADMINISTRADOR)
   const adminListadoBody = document.getElementById("adminListadoBody");
   const adminMsg = document.getElementById("adminMsg");
+  let adminRegistrosBrutos = [];
 
   async function actualizarNumeroInicialSugerido(forzar = false) {
     if (!isAdmin) return;
@@ -2697,17 +2821,37 @@
     if (document.getElementById("adminFilterEstado").value === "pendiente") {
       await actualizarNumeroInicialSugerido(false);
     }
-    cargarAdminListado();
+    cargarAdminListado(false);
   });
 
   document.getElementById("btnGenerarListado").addEventListener("click", async () => {
     await cargarCachePerfilesUsuarios();
-    cargarAdminListado();
+    cargarAdminListado(false);
   });
 
   document.getElementById("btnImprimirListado").addEventListener("click", () => {
     document.getElementById("adminPrintDate").textContent = `Fecha de impresión: ${fechaHoyDDMMAAAA()}`;
     window.print();
+  });
+
+  document.getElementById("chkSelectAllAdmin").addEventListener("change", (e) => {
+    const marcar = e.target.checked;
+    if (marcar) {
+      adminRegistrosBrutos.forEach(r => adminSeleccionadosIds.add(r.id));
+    } else {
+      adminRegistrosBrutos.forEach(r => adminSeleccionadosIds.delete(r.id));
+    }
+    recalcularYRenderizarAdminTabla();
+  });
+
+  document.getElementById("btnSeleccionarTodosAdmin").addEventListener("click", () => {
+    adminRegistrosBrutos.forEach(r => adminSeleccionadosIds.add(r.id));
+    recalcularYRenderizarAdminTabla();
+  });
+
+  document.getElementById("btnDeseleccionarTodosAdmin").addEventListener("click", () => {
+    adminRegistrosBrutos.forEach(r => adminSeleccionadosIds.delete(r.id));
+    recalcularYRenderizarAdminTabla();
   });
 
   async function cargarSolicitudesBorradoAdmin() {
@@ -2768,7 +2912,7 @@
         });
         if (!ok) return;
         await deleteDoc(doc(db, "notificaciones", id));
-        cargarAdminListado();
+        cargarAdminListado(false);
       });
     });
 
@@ -2776,12 +2920,232 @@
       btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-id");
         await updateDoc(doc(db, "notificaciones", id), { solicitudBorrado: false });
-        cargarAdminListado();
+        cargarAdminListado(false);
       });
     });
   }
 
-  async function cargarAdminListado() {
+  function recalcularYRenderizarAdminTabla() {
+    const startNumRaw = adminStartNumInput.value.trim();
+    const soloDigitosInicio = startNumRaw.replace(/\D/g, "");
+    const anchoOriginal = soloDigitosInicio.length;
+
+    const conteoDuplicados = {};
+    adminRegistrosBrutos.forEach(r => {
+      const clave = `${normalizarTexto(r.destinatario)}|${String(r.cp || "").trim()}`;
+      conteoDuplicados[clave] = (conteoDuplicados[clave] || 0) + 1;
+    });
+
+    let correlativoActual = soloDigitosInicio ? BigInt(soloDigitosInicio) : 0n;
+
+    function generarSiguienteCorrelativoNA() {
+      const txt = correlativoActual.toString();
+      correlativoActual += 1n;
+      const conCerosConservados = anchoOriginal > txt.length ? txt.padStart(anchoOriginal, "0") : txt;
+      return `NA${conCerosConservados.padStart(Math.max(11, conCerosConservados.length), "0")}`;
+    }
+
+    adminListadoActual = adminRegistrosBrutos.map(r => {
+      const seleccionado = adminSeleccionadosIds.has(r.id);
+      let codigoCompleto = "";
+
+      if (r.estado === "tramitado" && r.notifical) {
+        codigoCompleto = normalizarCodigoNA(r.notifical);
+      } else if (r.codigoManual && r.notifical) {
+        codigoCompleto = normalizarCodigoNA(r.notifical);
+        if (seleccionado) {
+          const numManual = extraerNumeroDeCodigoNA(codigoCompleto);
+          if (numManual !== null && numManual >= correlativoActual) {
+            correlativoActual = numManual + 1n;
+          }
+        }
+      } else if (seleccionado) {
+        codigoCompleto = generarSiguienteCorrelativoNA();
+      } else {
+        codigoCompleto = "";
+      }
+
+      const codigoVisual = codigoCompleto ? formatearCodigoNAVisual(codigoCompleto) : "";
+      const claveDup = `${normalizarTexto(r.destinatario)}|${String(r.cp || "").trim()}`;
+      const esDuplicado = conteoDuplicados[claveDup] > 1;
+
+      return {
+        ...r,
+        _seleccionado: seleccionado,
+        _codigoAsignado: codigoCompleto,
+        _codigoVisual: codigoVisual,
+        _esDuplicado: esDuplicado
+      };
+    });
+
+    const totalSeleccionados = adminListadoActual.filter(x => x._seleccionado).length;
+    document.getElementById("adminTotalCount").textContent = adminListadoActual.length;
+    document.getElementById("adminSelectedCount").textContent = totalSeleccionados;
+
+    const chkAll = document.getElementById("chkSelectAllAdmin");
+    if (chkAll) {
+      chkAll.checked = adminListadoActual.length > 0 && totalSeleccionados === adminListadoActual.length;
+      chkAll.indeterminate = totalSeleccionados > 0 && totalSeleccionados < adminListadoActual.length;
+    }
+
+    if (adminListadoActual.length === 0) {
+      adminListadoBody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted);">No hay notificaciones para los filtros seleccionados.</td></tr>`;
+      return;
+    }
+
+    adminListadoBody.innerHTML = adminListadoActual.map((r, idx) => {
+      const badgeDup = r._esDuplicado ? `<br/><span class="pill-state pill-dup">Posible duplicado</span>` : "";
+      const badgeSol = r.solicitudBorrado ? `<br/><span class="pill-state pill-solicitud-borrado">Borrado solicitado</span>` : "";
+      const badgeManual = r.codigoManual ? `<span class="pill-state pill-manual">Manual</span>` : "";
+      const provPais = [r.provincia, r.pais && r.pais !== "España" ? r.pais : ""].filter(Boolean).join(" · ");
+
+      const celdaCodigoHtml = r._codigoAsignado
+        ? `
+          <svg class="barcode-svg" data-code="${escapeHtml(r._codigoAsignado)}"></svg>
+          <div class="barcode-label">${escapeHtml(r._codigoVisual)}${badgeManual}</div>
+          <div class="no-print" style="margin-top:4px; display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-correos btn-xs btn-correos-web" data-idx="${idx}" title="Copia el código y abre el localizador de Correos">Seguir en Correos</button>
+            <button type="button" class="btn btn-outline btn-xs btn-cambiar-na" data-idx="${idx}" title="Asignar o corregir este código NA">Cambiar NA</button>
+          </div>
+        `
+        : `
+          <div style="font-size:0.78rem; color:#64748b; font-style:italic; padding:6px 0;">No seleccionado (queda pendiente)</div>
+          <div class="no-print" style="margin-top:2px;">
+            <button type="button" class="btn btn-outline btn-xs btn-cambiar-na" data-idx="${idx}" title="Asignar código NA manual">Cambiar NA</button>
+          </div>
+        `;
+
+      return `
+        <tr class="${r._seleccionado ? "" : "fila-excluida"}">
+          <td class="no-print" style="text-align:center;">
+            <input type="checkbox" class="chk-tramitar chk-fila-admin" data-id="${r.id}" ${r._seleccionado ? "checked" : ""} />
+          </td>
+          <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+          <td><strong>${escapeHtml(r.remitente || "")}</strong><br/><small style="color:#64748b;">${escapeHtml(r.emailUsuario || "")}</small></td>
+          <td>${escapeHtml(r.servicio || "")}<br/><small style="color:#475569;">${escapeHtml(r.seccion || "")}</small></td>
+          <td><strong>${escapeHtml(r.destinatario || "")}</strong>${badgeDup}${badgeSol}</td>
+          <td>${escapeHtml(r.direccion || "")}</td>
+          <td>${escapeHtml(r.cp || "")}</td>
+          <td>${escapeHtml(r.poblacion || "")}</td>
+          <td>${escapeHtml(provPais)}</td>
+          <td class="barcode-cell">${celdaCodigoHtml}</td>
+          <td class="no-print" style="text-align:center; white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-xs btn-admin-edit" data-id="${r.id}">Editar</button>
+            <button type="button" class="btn btn-danger btn-xs btn-admin-del" data-id="${r.id}">Borrar</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    adminListadoBody.querySelectorAll(".barcode-svg").forEach(svg => {
+      const code = svg.getAttribute("data-code");
+      if (code && typeof JsBarcode === "function") {
+        JsBarcode(svg, code, {
+          format: "CODE128",
+          width: 1.25,
+          height: 36,
+          displayValue: false,
+          margin: 2
+        });
+      }
+    });
+
+    adminListadoBody.querySelectorAll(".chk-fila-admin").forEach(chk => {
+      chk.addEventListener("change", (e) => {
+        const id = e.target.getAttribute("data-id");
+        if (e.target.checked) {
+          adminSeleccionadosIds.add(id);
+        } else {
+          adminSeleccionadosIds.delete(id);
+        }
+        recalcularYRenderizarAdminTabla();
+      });
+    });
+
+    adminListadoBody.querySelectorAll(".btn-correos-web").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.getAttribute("data-idx"), 10);
+        const reg = adminListadoActual[idx];
+        if (reg) abrirLocalizadorCorreos(reg);
+      });
+    });
+
+    adminListadoBody.querySelectorAll(".btn-cambiar-na").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const idx = parseInt(btn.getAttribute("data-idx"), 10);
+        const reg = adminListadoActual[idx];
+        if (!reg) return;
+        const res = await pedirCambioCodigoNAModal(reg);
+        if (!res) return;
+
+        if (res.accion === "vaciar") {
+          await updateDoc(doc(db, "notificaciones", reg.id), {
+            notifical: "",
+            codigoManual: false
+          });
+          adminMsg.textContent = "Código manual eliminado. Se asignará de nuevo por correlativo.";
+          adminMsg.className = "status-banner ok";
+          adminMsg.classList.remove("hidden");
+          cargarAdminListado(false);
+          return;
+        }
+
+        await updateDoc(doc(db, "notificaciones", reg.id), {
+          notifical: res.codigo,
+          codigoManual: true
+        });
+        adminSeleccionadosIds.add(reg.id);
+
+        if (reg.estado === "tramitado") {
+          await sincronizarCodigoEnHistorialEmisiones(reg.id, res.codigo);
+        }
+
+        adminMsg.textContent = `Código actualizado a ${formatearCodigoNAVisual(res.codigo)} para ${reg.destinatario}.`;
+        adminMsg.className = "status-banner ok";
+        adminMsg.classList.remove("hidden");
+        cargarAdminListado(false);
+      });
+    });
+
+    adminListadoBody.querySelectorAll(".btn-admin-edit").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-id");
+        const reg = adminListadoActual.find(x => x.id === id);
+        if (!reg) return;
+        const nuevos = await pedirEdicionNotificacionModal(reg);
+        if (!nuevos) return;
+        await updateDoc(doc(db, "notificaciones", id), nuevos);
+        adminMsg.textContent = "Registro actualizado correctamente.";
+        adminMsg.className = "status-banner ok";
+        adminMsg.classList.remove("hidden");
+        cargarAdminListado(false);
+      });
+    });
+
+    adminListadoBody.querySelectorAll(".btn-admin-del").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-id");
+        const reg = adminListadoActual.find(x => x.id === id);
+        if (!reg) return;
+        const ok = await mostrarDialogo({
+          titulo: "Eliminar notificación",
+          mensaje: `¿Seguro que deseas borrar la notificación de "${reg.destinatario}"?`,
+          tono: "danger",
+          textoAceptar: "Eliminar",
+          textoCancelar: "Cancelar"
+        });
+        if (!ok) return;
+        await deleteDoc(doc(db, "notificaciones", id));
+        adminSeleccionadosIds.delete(id);
+        adminMsg.textContent = "Notificación eliminada.";
+        adminMsg.className = "status-banner ok";
+        adminMsg.classList.remove("hidden");
+        cargarAdminListado(false);
+      });
+    });
+  }
+
+  async function cargarAdminListado(reiniciarSeleccion = false) {
     if (!isAdmin) return;
     adminMsg.classList.add("hidden");
 
@@ -2791,7 +3155,6 @@
     const filtroServicio = document.getElementById("adminFilterServicio").value;
     const startNumRaw = adminStartNumInput.value.trim();
     const soloDigitosInicio = startNumRaw.replace(/\D/g, "");
-    const anchoOriginal = soloDigitosInicio.length;
 
     if (filtroEstado === "pendiente" && !soloDigitosInicio) {
       adminMsg.textContent = "Introduce un número inicial correlativo válido.";
@@ -2800,7 +3163,7 @@
       return;
     }
 
-    adminListadoBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted);">Cargando notificaciones...</td></tr>`;
+    adminListadoBody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted);">Cargando notificaciones...</td></tr>`;
 
     try {
       const snap = await getDocs(collection(db, "notificaciones"));
@@ -2830,180 +3193,26 @@
         return (a.ordenEnRemesa || 0) - (b.ordenEnRemesa || 0);
       });
 
-      const conteoDuplicados = {};
-      registros.forEach(r => {
-        const clave = `${normalizarTexto(r.destinatario)}|${String(r.cp || "").trim()}`;
-        conteoDuplicados[clave] = (conteoDuplicados[clave] || 0) + 1;
-      });
+      const idsPreviosConocidos = new Set(adminRegistrosBrutos.map(x => x.id));
+      adminRegistrosBrutos = registros;
 
-      let correlativoActual = soloDigitosInicio ? BigInt(soloDigitosInicio) : 0n;
-
-      function generarSiguienteCorrelativoNA() {
-        const txt = correlativoActual.toString();
-        correlativoActual += 1n;
-        const conCerosConservados = anchoOriginal > txt.length ? txt.padStart(anchoOriginal, "0") : txt;
-        return `NA${conCerosConservados.padStart(Math.max(11, conCerosConservados.length), "0")}`;
+      if (reiniciarSeleccion || idsPreviosConocidos.size === 0) {
+        adminSeleccionadosIds = new Set(registros.map(r => r.id));
+      } else {
+        const idsActuales = new Set(registros.map(r => r.id));
+        for (const id of [...adminSeleccionadosIds]) {
+          if (!idsActuales.has(id)) adminSeleccionadosIds.delete(id);
+        }
+        registros.forEach(r => {
+          if (!idsPreviosConocidos.has(r.id)) {
+            adminSeleccionadosIds.add(r.id);
+          }
+        });
       }
 
-      adminListadoActual = registros.map(r => {
-        let codigoCompleto = "";
-        if (r.estado === "tramitado" && r.notifical) {
-          codigoCompleto = normalizarCodigoNA(r.notifical);
-        } else if (r.codigoManual && r.notifical) {
-          codigoCompleto = normalizarCodigoNA(r.notifical);
-          const numManual = extraerNumeroDeCodigoNA(codigoCompleto);
-          if (numManual !== null && numManual >= correlativoActual) {
-            correlativoActual = numManual + 1n;
-          }
-        } else {
-          codigoCompleto = generarSiguienteCorrelativoNA();
-        }
-
-        const codigoVisual = formatearCodigoNAVisual(codigoCompleto);
-        const claveDup = `${normalizarTexto(r.destinatario)}|${String(r.cp || "").trim()}`;
-        const esDuplicado = conteoDuplicados[claveDup] > 1;
-
-        return {
-          ...r,
-          _codigoAsignado: codigoCompleto,
-          _codigoVisual: codigoVisual,
-          _esDuplicado: esDuplicado
-        };
-      });
-
-      document.getElementById("adminTotalCount").textContent = adminListadoActual.length;
-
-      if (adminListadoActual.length === 0) {
-        adminListadoBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted);">No hay notificaciones para los filtros seleccionados.</td></tr>`;
-        return;
-      }
-
-      adminListadoBody.innerHTML = adminListadoActual.map((r, idx) => {
-        const badgeDup = r._esDuplicado ? `<br/><span class="pill-state pill-dup">Posible duplicado</span>` : "";
-        const badgeSol = r.solicitudBorrado ? `<br/><span class="pill-state pill-solicitud-borrado">Borrado solicitado</span>` : "";
-        const badgeManual = r.codigoManual ? `<span class="pill-state pill-manual">Manual</span>` : "";
-        const provPais = [r.provincia, r.pais && r.pais !== "España" ? r.pais : ""].filter(Boolean).join(" · ");
-
-        return `
-          <tr>
-            <td style="text-align:center; font-weight:700;">${idx + 1}</td>
-            <td><strong>${escapeHtml(r.remitente || "")}</strong><br/><small style="color:#64748b;">${escapeHtml(r.emailUsuario || "")}</small></td>
-            <td>${escapeHtml(r.servicio || "")}<br/><small style="color:#475569;">${escapeHtml(r.seccion || "")}</small></td>
-            <td><strong>${escapeHtml(r.destinatario || "")}</strong>${badgeDup}${badgeSol}</td>
-            <td>${escapeHtml(r.direccion || "")}</td>
-            <td>${escapeHtml(r.cp || "")}</td>
-            <td>${escapeHtml(r.poblacion || "")}</td>
-            <td>${escapeHtml(provPais)}</td>
-            <td class="barcode-cell">
-              <svg class="barcode-svg" data-code="${escapeHtml(r._codigoAsignado)}"></svg>
-              <div class="barcode-label">${escapeHtml(r._codigoVisual)}${badgeManual}</div>
-              <div class="no-print" style="margin-top:4px; display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
-                <button type="button" class="btn btn-correos btn-xs btn-correos-web" data-idx="${idx}" title="Copia el código y abre el localizador de Correos">Seguir en Correos</button>
-                <button type="button" class="btn btn-outline btn-xs btn-cambiar-na" data-idx="${idx}" title="Asignar o corregir este código NA">Cambiar NA</button>
-              </div>
-            </td>
-            <td class="no-print" style="text-align:center; white-space:nowrap;">
-              <button type="button" class="btn btn-outline btn-xs btn-admin-edit" data-id="${r.id}">Editar</button>
-              <button type="button" class="btn btn-danger btn-xs btn-admin-del" data-id="${r.id}">Borrar</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      adminListadoBody.querySelectorAll(".barcode-svg").forEach(svg => {
-        const code = svg.getAttribute("data-code");
-        if (code && typeof JsBarcode === "function") {
-          JsBarcode(svg, code, {
-            format: "CODE128",
-            width: 1.25,
-            height: 36,
-            displayValue: false,
-            margin: 2
-          });
-        }
-      });
-
-      adminListadoBody.querySelectorAll(".btn-correos-web").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const idx = parseInt(btn.getAttribute("data-idx"), 10);
-          const reg = adminListadoActual[idx];
-          if (reg) abrirLocalizadorCorreos(reg);
-        });
-      });
-
-      adminListadoBody.querySelectorAll(".btn-cambiar-na").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const idx = parseInt(btn.getAttribute("data-idx"), 10);
-          const reg = adminListadoActual[idx];
-          if (!reg) return;
-          const res = await pedirCambioCodigoNAModal(reg);
-          if (!res) return;
-
-          if (res.accion === "vaciar") {
-            await updateDoc(doc(db, "notificaciones", reg.id), {
-              notifical: "",
-              codigoManual: false
-            });
-            adminMsg.textContent = "Código manual eliminado. Se asignará de nuevo por correlativo.";
-            adminMsg.className = "status-banner ok";
-            adminMsg.classList.remove("hidden");
-            cargarAdminListado();
-            return;
-          }
-
-          await updateDoc(doc(db, "notificaciones", reg.id), {
-            notifical: res.codigo,
-            codigoManual: true
-          });
-
-          if (reg.estado === "tramitado") {
-            await sincronizarCodigoEnHistorialEmisiones(reg.id, res.codigo);
-          }
-
-          adminMsg.textContent = `Código actualizado a ${formatearCodigoNAVisual(res.codigo)} para ${reg.destinatario}.`;
-          adminMsg.className = "status-banner ok";
-          adminMsg.classList.remove("hidden");
-          cargarAdminListado();
-        });
-      });
-
-      adminListadoBody.querySelectorAll(".btn-admin-edit").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const id = btn.getAttribute("data-id");
-          const reg = adminListadoActual.find(x => x.id === id);
-          if (!reg) return;
-          const nuevos = await pedirEdicionNotificacionModal(reg);
-          if (!nuevos) return;
-          await updateDoc(doc(db, "notificaciones", id), nuevos);
-          adminMsg.textContent = "Registro actualizado correctamente.";
-          adminMsg.className = "status-banner ok";
-          adminMsg.classList.remove("hidden");
-          cargarAdminListado();
-        });
-      });
-
-      adminListadoBody.querySelectorAll(".btn-admin-del").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const id = btn.getAttribute("data-id");
-          const reg = adminListadoActual.find(x => x.id === id);
-          if (!reg) return;
-          const ok = await mostrarDialogo({
-            titulo: "Eliminar notificación",
-            mensaje: `¿Seguro que deseas borrar la notificación de "${reg.destinatario}"?`,
-            tono: "danger",
-            textoAceptar: "Eliminar",
-            textoCancelar: "Cancelar"
-          });
-          if (!ok) return;
-          await deleteDoc(doc(db, "notificaciones", id));
-          adminMsg.textContent = "Notificación eliminada.";
-          adminMsg.className = "status-banner ok";
-          adminMsg.classList.remove("hidden");
-          cargarAdminListado();
-        });
-      });
+      recalcularYRenderizarAdminTabla();
     } catch (err) {
-      adminListadoBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#b91c1c;">Error: ${escapeHtml(err.message)}</td></tr>`;
+      adminListadoBody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#b91c1c;">Error: ${escapeHtml(err.message)}</td></tr>`;
     }
   }
 
@@ -3054,13 +3263,15 @@
     window.open(urlCorreos, "_blank", "noopener");
   }
 
-  // GUARDAR CÓDIGOS NA, MARCAR TRAMITADOS Y ANEXAR O CREAR EMISIÓN DIARIA
+  // GUARDAR CÓDIGOS NA, MARCAR TRAMITADOS Y ANEXAR O CREAR EMISIÓN DIARIA (SOLO LOS SELECCIONADOS)
   document.getElementById("btnMarcarTramitados").addEventListener("click", async () => {
     if (!isAdmin || adminListadoActual.length === 0) return;
 
-    const pendientes = adminListadoActual.filter(r => r.estado === "pendiente");
-    if (pendientes.length === 0) {
-      adminMsg.textContent = "No hay envíos pendientes en el listado actual para marcar como tramitados.";
+    const pendientesSeleccionados = adminListadoActual.filter(r => r.estado === "pendiente" && r._seleccionado);
+    const pendientesNoSeleccionados = adminListadoActual.filter(r => r.estado === "pendiente" && !r._seleccionado);
+
+    if (pendientesSeleccionados.length === 0) {
+      adminMsg.textContent = "Marca al menos una notificación pendiente en la primera columna para tramitarla.";
       adminMsg.className = "status-banner warn";
       adminMsg.classList.remove("hidden");
       return;
@@ -3089,8 +3300,8 @@
 
       const anexar = await mostrarDialogo({
         titulo: `Ya existe una emisión el ${fechaEmision}`,
-        mensaje: `El día ${fechaEmision} ya tiene registrada una hoja de emisión con ${totalPrevio} envío(s) (${formatearCodigoNAVisual(datosCand.codigoInicial)} a ${formatearCodigoNAVisual(datosCand.codigoFinal)}). ¿Deseas añadir estos ${pendientes.length} envío(s) nuevos a esa misma emisión?`,
-        detalle: `• <strong>Añadir a la emisión existente:</strong> suma los nuevos envíos a la relación del ${fechaEmision} para imprimir el lote completo junto.<br/>• <strong>Crear hoja independiente:</strong> guarda una emisión separada para esta misma fecha.`,
+        mensaje: `El día ${fechaEmision} ya tiene registrada una hoja de emisión con ${totalPrevio} envío(s) (${formatearCodigoNAVisual(datosCand.codigoInicial)} a ${formatearCodigoNAVisual(datosCand.codigoFinal)}). ¿Deseas añadir estos ${pendientesSeleccionados.length} envío(s) seleccionados a esa misma emisión?`,
+        detalle: `• <strong>Añadir a la emisión existente:</strong> suma los envíos seleccionados a la relación del ${fechaEmision}.<br/>• <strong>Crear hoja independiente:</strong> guarda una emisión separada para esta misma fecha.${pendientesNoSeleccionados.length > 0 ? `<br/>• Quedarán <strong>${pendientesNoSeleccionados.length}</strong> notificación(es) sin marcar en estado pendiente.` : ""}`,
         tono: "accent",
         textoAceptar: "Añadir a la emisión del día",
         textoCancelar: "Crear hoja independiente"
@@ -3100,9 +3311,14 @@
         emisionAActualizar = { id: candidato.id, data: datosCand };
       }
     } else {
+      const avisoPendientesRestantes = pendientesNoSeleccionados.length > 0
+        ? `Las <strong>${pendientesNoSeleccionados.length}</strong> notificación(es) desmarcadas permanecerán pendientes para otro día.`
+        : "";
+
       const confirmar = await mostrarDialogo({
         titulo: "Consolidar y marcar como tramitados",
-        mensaje: `Se guardarán ${pendientes.length} código(s) NA como tramitados con fecha ${fechaEmision} y se archivará la emisión en el historial.`,
+        mensaje: `Se guardarán ${pendientesSeleccionados.length} código(s) NA seleccionados como tramitados con fecha ${fechaEmision} y se archivará la emisión en el historial.`,
+        detalle: avisoPendientesRestantes,
         tono: "accent",
         textoAceptar: "Guardar y consolidar",
         textoCancelar: "Cancelar"
@@ -3114,7 +3330,7 @@
       const batch = writeBatch(db);
       const nuevosItemsSnapshot = [];
 
-      pendientes.forEach(r => {
+      pendientesSeleccionados.forEach(r => {
         const ref = doc(db, "notificaciones", r.id);
         batch.update(ref, {
           estado: "tramitado",
@@ -3178,7 +3394,7 @@
 
       await batch.commit();
 
-      const ultimoNum = pendientes.reduce((max, r) => {
+      const ultimoNum = pendientesSeleccionados.reduce((max, r) => {
         const n = extraerNumeroDeCodigoNA(r._codigoAsignado);
         return (n !== null && n > max) ? n : max;
       }, 0n);
@@ -3190,13 +3406,17 @@
         numeroManualEditado = false;
       }
 
+      const textoExtraRestantes = pendientesNoSeleccionados.length > 0
+        ? ` (${pendientesNoSeleccionados.length} quedan pendientes)`
+        : "";
+
       adminMsg.textContent = emisionAActualizar
-        ? `${pendientes.length} envío(s) añadidos a la emisión del ${fechaEmision} (total acumulado: ${(emisionAActualizar.data.items || []).length + pendientes.length} envíos).`
-        : `${pendientes.length} envío(s) guardados como tramitados y archivados con fecha ${fechaEmision}.`;
+        ? `${pendientesSeleccionados.length} envío(s) añadidos a la emisión del ${fechaEmision} (total acumulado: ${(emisionAActualizar.data.items || []).length + pendientesSeleccionados.length} envíos)${textoExtraRestantes}.`
+        : `${pendientesSeleccionados.length} envío(s) guardados como tramitados y archivados con fecha ${fechaEmision}${textoExtraRestantes}.`;
       adminMsg.className = "status-banner ok";
       adminMsg.classList.remove("hidden");
 
-      cargarAdminListado();
+      cargarAdminListado(false);
       cargarHistorialEmisiones();
     } catch (err) {
       adminMsg.textContent = "Error al actualizar registros: " + err.message;
@@ -3205,10 +3425,11 @@
     }
   });
 
-  // IMPRESO OFICIAL DE CORREOS (10 FILAS POR HOJA A4, NUMERACIÓN CORRELATIVA Y COLUMNA REMITENTE)
+  // IMPRESO OFICIAL DE CORREOS (SOLO LOS SELECCIONADOS EN EL LISTADO)
   document.getElementById("btnImpresoCorreos").addEventListener("click", async () => {
-    if (adminListadoActual.length === 0) {
-      adminMsg.textContent = "No hay registros en el listado actual para generar el impreso.";
+    const seleccionados = adminListadoActual.filter(r => r._seleccionado);
+    if (seleccionados.length === 0) {
+      adminMsg.textContent = "Marca al menos un envío en la tabla para generar el impreso de Correos.";
       adminMsg.className = "status-banner warn";
       adminMsg.classList.remove("hidden");
       return;
@@ -3217,7 +3438,7 @@
     const fechaSello = await pedirFechaModal("Fecha para el sello de admisión en el impreso", fechaHoyDDMMAAAA());
     if (!fechaSello) return;
 
-    abrirImpresoOficialCorreos(adminListadoActual, fechaSello);
+    abrirImpresoOficialCorreos(seleccionados, fechaSello);
   });
 
   async function obtenerEscudoComoDataUrl() {
